@@ -1,10 +1,10 @@
-name: Auto 221-F&O Dual-Strategy Scanner & Paper Trader (GitHub Pages)
+name: Unified 221-F&O Dual-Strategy Web, CSV & Instant Telegram Alerts
 
 on:
   workflow_dispatch:
     inputs:
       run_mode:
-        description: 'Mode: live_day (morning to 3:20 PM continuous), seed60d (60-day history), live (1 run), or test'
+        description: 'Mode: live_day (morning to 3:20 PM continuous + instant TG alerts), seed60d (60-day history), live (1 run), or test'
         required: true
         default: 'live_day'
         type: choice
@@ -37,7 +37,7 @@ jobs:
       - name: Install dependencies
         run: pip install -r requirements.txt
 
-      - name: Run Continuous Market-Hours Dual-Strategy Engine
+      - name: Run Unified Dual-Strategy Web + Instant Telegram Engine
         env:
           DHAN_CLIENT_ID: ${{ secrets.DHAN_CLIENT_ID }}
           DHAN_ACCESS_TOKEN: ${{ secrets.DHAN_ACCESS_TOKEN }}
