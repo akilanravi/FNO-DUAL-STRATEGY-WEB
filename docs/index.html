@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>221 F&O Dual-Strategy Live Scanner & Unlimited Paper Trading</title>
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --panel: #131a26;
+      --border: #233044;
+      --text: #e2e8f0;
+      --muted: #8b9bb4;
+      --green: #10b981;
+      --green-bg: rgba(16, 185, 129, 0.22);
+      --red: #ef4444;
+      --red-bg: rgba(239, 68, 68, 0.22);
+      --amber: #f59e0b;
+      --amber-bg: rgba(245, 158, 11, 0.16);
+      --blue: #3b82f6;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+    body { background: var(--bg); color: var(--text); padding: 14px; }
+    .topbar {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      background: var(--panel); border: 1px solid var(--border); border-radius: 10px;
+      padding: 12px 18px; margin-bottom: 14px; gap: 10px;
+    }
+    .topbar h1 { font-size: 18px; font-weight: 700; color: #fff; }
+    .live-badge {
+      display: inline-flex; align-items: center; gap: 8px; font-size: 12px;
+      background: rgba(16,185,129,0.14); border: 1px solid var(--green); color: #6ee7b7;
+      padding: 5px 12px; border-radius: 20px;
+    }
+    .pulse {
+      width: 8px; height: 8px; border-radius: 50%; background: var(--green);
+      animation: pulse 1.5s infinite;
+    }
+    @keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.25; } 100% { opacity: 1; } }
+
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    .tab-btn {
+      background: var(--panel); color: var(--muted); border: 1px solid var(--border);
+      padding: 10px 16px; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 13px;
+      transition: all 0.15s;
+    }
+    .tab-btn:hover { color: #fff; border-color: var(--blue); }
+    .tab-btn.active { background: var(--blue); color: #fff; border-color: var(--blue); }
+
+    .tab-content { display: none; }
+    .tab-content.active { display: block; }
+
+    /* Controls & KPI Strip */
+    .controls {
+      display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;
+      background: var(--panel); border: 1px solid var(--border); border-radius: 10px;
+      padding: 10px 14px; margin-bottom: 12px;
+    }
+    .search-box {
+      background: #0b0f17; border: 1px solid var(--border); color: #fff;
+      padding: 7px 12px; border-radius: 6px; font-size: 13px; width: 220px;
+    }
+    .filter-pills { display: flex; gap: 6px; flex-wrap: wrap; }
+    .pill {
+      background: #1c2636; border: 1px solid var(--border); color: var(--muted);
+      padding: 5px 11px; border-radius: 6px; font-size: 12px; cursor: pointer; font-weight: 600;
+    }
+    .pill.active { background: #2b3b54; color: #fff; border-color: #60a5fa; }
+
+    /* 221-Block Grid (Matches Pine Script Scanner Boxes) */
+    .block-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(128px, 1fr));
+      gap: 7px;
+    }
+    .sym-card {
+      background: #151d2b; border: 1px solid #243247; border-radius: 7px;
+      padding: 8px 9px; cursor: pointer; transition: transform 0.1s;
+    }
+    .sym-card:hover { transform: translateY(-2px); border-color: #60a5fa; }
+    .sym-card.ACTIVE_CE {
+      background: var(--green-bg); border: 2px solid var(--green);
+      box-shadow: 0 0 12px rgba(16,185,129,0.28);
+    }
+    .sym-card.ACTIVE_PE {
+      background: var(--red-bg); border: 2px solid var(--red);
+      box-shadow: 0 0 12px rgba(239,68,68,0.28);
+    }
+    .sym-card.CLOSED_TODAY {
+      background: var(--amber-bg); border: 1px solid var(--amber);
+    }
+    .sym-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
+    .sym-name { font-weight: 700; font-size: 12px; color: #fff; }
+    .sym-badge { font-size: 10px; font-weight: 700; padding: 1px 5px; border-radius: 4px; }
+    .ACTIVE_CE .sym-badge { background: var(--green); color: #042f2e; }
+    .ACTIVE_PE .sym-badge { background: var(--red); color: #fff; }
+    .CLOSED_TODAY .sym-badge { background: var(--amber); color: #1f1600; }
+    .IDLE .sym-badge { background: #263245; color: var(--muted); }
+    .sym-meta { font-size: 11px; color: #cbd5e1; display: flex; justify-content: space-between; }
+    .sym-sub { font-size: 10px; color: var(--muted); margin-top: 3px; }
+
+    /* Paper Trading & Calendar Layout */
+    .kpi-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 10px; margin-bottom: 14px;
+    }
+    .kpi-card {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 9px; padding: 12px 14px;
+    }
+    .kpi-label { font-size: 11px; color: var(--muted); text-transform: uppercase; margin-bottom: 4px; }
+    .kpi-val { font-size: 19px; font-weight: 700; color: #fff; }
+    .pos { color: #34d399 !important; }
+    .neg { color: #f87171 !important; }
+
+    .cal-split {
+      display: grid; grid-template-columns: 360px 1fr; gap: 14px; margin-bottom: 14px;
+    }
+    @media (max-width: 900px) { .cal-split { grid-template-columns: 1fr; } }
+
+    .cal-box, .day-detail-box, .table-box {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 14px;
+    }
+    .cal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .cal-nav { background: #1e293b; border: 1px solid var(--border); color: #fff; padding: 4px 10px; border-radius: 5px; cursor: pointer; }
+    .cal-weekdays, .cal-days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; text-align: center; }
+    .cal-weekdays div { font-size: 11px; color: var(--muted); font-weight: 600; padding-bottom: 4px; }
+    .cal-day {
+      background: #0e141f; border: 1px solid #1e293b; border-radius: 6px;
+      padding: 6px 2px; min-height: 52px; cursor: pointer; font-size: 11px;
+      display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .cal-day.empty { background: transparent; border: none; cursor: default; }
+    .cal-day.green-day { background: rgba(16,185,129,0.20); border-color: var(--green); }
+    .cal-day.red-day { background: rgba(239,68,68,0.20); border-color: var(--red); }
+    .cal-day.selected { outline: 2px solid #60a5fa; }
+    .cal-pnl { font-size: 9.5px; font-weight: 700; }
+
+    .csv-btn {
+      display: inline-block; background: #059669; color: #fff; text-decoration: none;
+      padding: 8px 14px; border-radius: 7px; font-size: 12px; font-weight: 700;
+    }
+    .csv-btn:hover { background: #10b981; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 8px; }
+    th, td { padding: 8px 10px; border-bottom: 1px solid var(--border); text-align: left; }
+    th { background: #182232; color: #93c5fd; position: sticky; top: 0; }
+    .scroll-table { max-height: 420px; overflow-y: auto; }
+  </style>
+</head>
+<body>
+
+  <div class="topbar">
+    <div>
+      <h1>221 F&O Dual-Strategy Live Scanner & Unlimited Paper Trading</h1>
+      <div style="font-size:12px; color:var(--muted); margin-top:3px;" id="subtitle">
+        Loading latest DhanHQ 5m scanner & CSV paper trades...
+      </div>
+    </div>
+    <div class="live-badge">
+      <span class="pulse"></span>
+      <span id="autoStatus">Auto-Sync Active (Every 15s — No Refresh Needed)</span>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('tab1', this)">1. Strategy 1 Blocks (221 F&O)</button>
+    <button class="tab-btn" onclick="switchTab('tab2', this)">2. Strategy 2 Blocks (Anti-SL)</button>
+    <button class="tab-btn" onclick="switchTab('tab3', this)">3. Strategy 1 Paper + Calendar + CSV</button>
+    <button class="tab-btn" onclick="switchTab('tab4', this)">4. Strategy 2 Paper + Calendar + CSV</button>
+  </div>
+
+  <!-- TAB 1: STRATEGY 1 BLOCKS -->
+  <div id="tab1" class="tab-content active">
+    <div class="controls">
+      <div id="s1BlockStats" style="font-size:13px; font-weight:600;"></div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <div class="filter-pills" id="s1Filters">
+          <button class="pill active" onclick="setBlockFilter(1, 'ALL', this)">All 221</button>
+          <button class="pill" onclick="setBlockFilter(1, 'ACTIVE', this)">Active Entry (Green/Red)</button>
+          <button class="pill" onclick="setBlockFilter(1, 'CLOSED', this)">Closed Today</button>
+        </div>
+        <input class="search-box" type="text" placeholder="Search symbol (e.g. RECLTD)..." oninput="setBlockSearch(1, this.value)" />
+      </div>
+    </div>
+    <div id="grid1" class="block-grid"></div>
+  </div>
+
+  <!-- TAB 2: STRATEGY 2 BLOCKS -->
+  <div id="tab2" class="tab-content">
+    <div class="controls">
+      <div id="s2BlockStats" style="font-size:13px; font-weight:600;"></div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <div class="filter-pills" id="s2Filters">
+          <button class="pill active" onclick="setBlockFilter(2, 'ALL', this)">All 221</button>
+          <button class="pill" onclick="setBlockFilter(2, 'ACTIVE', this)">Active Entry (Green/Red)</button>
+          <button class="pill" onclick="setBlockFilter(2, 'CLOSED', this)">Closed Today</button>
+        </div>
+        <input class="search-box" type="text" placeholder="Search symbol (e.g. HAL)..." oninput="setBlockSearch(2, this.value)" />
+      </div>
+    </div>
+    <div id="grid2" class="block-grid"></div>
+  </div>
+
+  <!-- TAB 3: STRATEGY 1 UNLIMITED PAPER + CALENDAR + CSV -->
+  <div id="tab3" class="tab-content">
+    <div id="paperView1"></div>
+  </div>
+
+  <!-- TAB 4: STRATEGY 2 UNLIMITED PAPER + CALENDAR + CSV -->
+  <div id="tab4" class="tab-content">
+    <div id="paperView2"></div>
+  </div>
+
+<script>
+  let APP_DATA = null;
+  const blockState = {
+    1: { filter: 'ALL', search: '' },
+    2: { filter: 'ALL', search: '' }
+  };
+  const calState = {
+    1: { year: new Date().getFullYear(), month: new Date().getMonth(), selectedDate: null },
+    2: { year: new Date().getFullYear(), month: new Date().getMonth(), selectedDate: null }
+  };
+
+  function switchTab(tabId, btn) {
+    document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+    document.getElementById(tabId).classList.add('active');
+    btn.classList.add('active');
+  }
+
+  function setBlockFilter(stratId, f, btn) {
+    blockState[stratId].filter = f;
+    btn.parentElement.querySelectorAll('.pill').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    renderBlocks(stratId);
+  }
+
+  function setBlockSearch(stratId, val) {
+    blockState[stratId].search = val.trim().toUpperCase();
+    renderBlocks(stratId);
+  }
+
+  function renderBlocks(stratId) {
+    if (!APP_DATA) return;
+    const stratObj = stratId === 1 ? APP_DATA.strategy1 : APP_DATA.strategy2;
+    const blocks = stratObj.blocks || [];
+    const { filter, search } = blockState[stratId];
+
+    const activeCe = blocks.filter(b => b.status === 'ACTIVE_CE').length;
+    const activePe = blocks.filter(b => b.status === 'ACTIVE_PE').length;
+    const closedTd = blocks.filter(b => b.status === 'CLOSED_TODAY').length;
+
+    document.getElementById(`s${stratId}BlockStats`).innerHTML =
+      `${stratObj.name} &nbsp;|&nbsp; <span class="pos">BUY CE: ${activeCe}</span> &nbsp;|&nbsp; <span class="neg">BUY PE: ${activePe}</span> &nbsp;|&nbsp; <span style="color:var(--amber)">Closed Today: ${closedTd}</span>`;
+
+    const filtered = blocks.filter(b => {
+      if (search && !b.symbol.includes(search)) return false;
+      if (filter === 'ACTIVE' && !(b.status === 'ACTIVE_CE' || b.status === 'ACTIVE_PE')) return false;
+      if (filter === 'CLOSED' && b.status !== 'CLOSED_TODAY') return false;
+      return true;
+    });
+
+    const gridEl = document.getElementById(`grid${stratId}`);
+    gridEl.innerHTML = filtered.map(b => {
+      let badgeTxt = 'WAIT';
+      if (b.status === 'ACTIVE_CE') badgeTxt = `BUY CE (${b.setup})`;
+      else if (b.status === 'ACTIVE_PE') badgeTxt = `BUY PE (${b.setup})`;
+      else if (b.status === 'CLOSED_TODAY') badgeTxt = `DONE ${b.side}`;
+
+      const subLine = b.entry_px
+        ? `Ent: ${b.entry_px} | SL: ${b.sl_px} | TP: ${b.tp_px}`
+        : `${b.tier}`;
+
+      return `
+        <div class="sym-card ${b.status}" title="${b.symbol}: ${badgeTxt} | ${subLine}">
+          <div class="sym-top">
+            <span class="sym-name">${b.symbol}</span>
+            <span class="sym-badge">${badgeTxt}</span>
+          </div>
+          <div class="sym-meta">
+            <span>LTP: ₹${b.ltp}</span>
+            <span>${b.entry_time !== '-' ? b.entry_time : ''}</span>
+          </div>
+          <div class="sym-sub">${subLine}</div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function changeMonth(stratId, delta) {
+    const st = calState[stratId];
+    st.month += delta;
+    if (st.month < 0) { st.month = 11; st.year--; }
+    if (st.month > 11) { st.month = 0; st.year++; }
+    renderPaperTab(stratId);
+  }
+
+  function selectCalDate(stratId, dateStr) {
+    calState[stratId].selectedDate = dateStr;
+    renderPaperTab(stratId);
+  }
+
+  function renderPaperTab(stratId) {
+    if (!APP_DATA) return;
+    const stratObj = stratId === 1 ? APP_DATA.strategy1 : APP_DATA.strategy2;
+    const p = stratObj.paper;
+    const calMap = p.daily_calendar || {};
+    const allDates = Object.keys(calMap).sort();
+
+    const st = calState[stratId];
+    if (!st.selectedDate && allDates.length > 0) {
+      st.selectedDate = allDates[allDates.length - 1];
+      const parts = st.selectedDate.split('-');
+      st.year = parseInt(parts[0], 10);
+      st.month = parseInt(parts[1], 10) - 1;
+    }
+
+    const netCls = p.net_pnl >= 0 ? 'pos' : 'neg';
+    const monthNames = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+
+    // Build calendar cells
+    const firstDay = new Date(st.year, st.month, 1).getDay();
+    const daysInMonth = new Date(st.year, st.month + 1, 0).getDate();
+    let calCellsHtml = '';
+    for (let i = 0; i < firstDay; i++) calCellsHtml += `<div class="cal-day empty"></div>`;
+
+    for (let d = 1; d <= daysInMonth; d++) {
+      const mm = String(st.month + 1).padStart(2, '0');
+      const dd = String(d).padStart(2, '0');
+      const dStr = `${st.year}-${mm}-${dd}`;
+      const info = calMap[dStr];
+      let cls = 'cal-day';
+      let pnlHtml = `<span class="cal-pnl" style="color:var(--muted)">-</span>`;
+      if (info) {
+        cls += info.net_pnl >= 0 ? ' green-day' : ' red-day';
+        const sign = info.net_pnl >= 0 ? '+' : '';
+        pnlHtml = `<span class="cal-pnl ${info.net_pnl >= 0 ? 'pos' : 'neg'}">${sign}₹${Math.round(info.net_pnl).toLocaleString()}</span><span style="font-size:9px;color:#cbd5e1">${info.trades} trd</span>`;
+      }
+      if (st.selectedDate === dStr) cls += ' selected';
+      calCellsHtml += `<div class="${cls}" onclick="selectCalDate(${stratId}, '${dStr}')"><strong>${d}</strong>${pnlHtml}</div>`;
+    }
+
+    // Selected Date Summary & Trades
+    const selInfo = st.selectedDate ? calMap[st.selectedDate] : null;
+    let dayDetailHtml = `<div style="color:var(--muted);font-size:13px;">Click any highlighted date on the calendar to view that day's profit, trade count, and individual trades.</div>`;
+    if (selInfo) {
+      const dCls = selInfo.net_pnl >= 0 ? 'pos' : 'neg';
+      const rowsHtml = (selInfo.items || []).map(tr => `
+        <tr>
+          <td><strong>${tr.Symbol}</strong></td>
+          <td>${tr.Setup}</td>
+          <td>${tr.Side}</td>
+          <td>${tr.Entry_Time} → ${tr.Exit_Time}</td>
+          <td>₹${tr.Opt_Entry} → ₹${tr.Opt_Exit}</td>
+          <td>${tr.Exit_Reason}</td>
+          <td class="${tr.Net_PnL_Rs >= 0 ? 'pos' : 'neg'}"><strong>₹${tr.Net_PnL_Rs.toLocaleString()}</strong></td>
+        </tr>
+      `).join('');
+
+      dayDetailHtml = `
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+          <div>
+            <h3 style="font-size:16px;">Date: ${selInfo.date}</h3>
+            <div style="font-size:12px; color:var(--muted);">Trades: <strong>${selInfo.trades}</strong> (Wins: ${selInfo.wins} | Losses: ${selInfo.losses}) | Charges: ₹${selInfo.charges.toLocaleString()}</div>
+          </div>
+          <div style="font-size:20px; font-weight:700;" class="${dCls}">
+            Day Net P&L: ${selInfo.net_pnl >= 0 ? '+' : ''}₹${selInfo.net_pnl.toLocaleString()}
+          </div>
+        </div>
+        <div class="scroll-table">
+          <table>
+            <thead><tr><th>Symbol</th><th>Setup</th><th>Side</th><th>Time</th><th>ATM Opt</th><th>Exit</th><th>Net P&L</th></tr></thead>
+            <tbody>${rowsHtml}</tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    const container = document.getElementById(`paperView${stratId}`);
+    container.innerHTML = `
+      <div class="controls">
+        <div><strong>${stratObj.name}</strong> — Unlimited Paper Trading (₹20,000/slot, ATM 0.50Δ + NSE Brokerage)</div>
+        <a class="csv-btn" href="${stratObj.csv_url}" download>⬇ Download Unlimited Trades CSV</a>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi-card"><div class="kpi-label">Unlimited Total Trades</div><div class="kpi-val">${p.total_trades.toLocaleString()}</div></div>
+        <div class="kpi-card"><div class="kpi-label">Win Rate</div><div class="kpi-val">${p.win_rate}% (${p.wins}W / ${p.losses}L)</div></div>
+        <div class="kpi-card"><div class="kpi-label">Gross P&L</div><div class="kpi-val">₹${p.gross_pnl.toLocaleString()}</div></div>
+        <div class="kpi-card"><div class="kpi-label">Brokerage & Taxes</div><div class="kpi-val">₹${p.total_charges.toLocaleString()}</div></div>
+        <div class="kpi-card"><div class="kpi-label">Total Net P&L</div><div class="kpi-val ${netCls}">${p.net_pnl >= 0 ? '+' : ''}₹${p.net_pnl.toLocaleString()}</div></div>
+      </div>
+
+      <div class="cal-split">
+        <div class="cal-box">
+          <div class="cal-header">
+            <button class="cal-nav" onclick="changeMonth(${stratId}, -1)">◀</button>
+            <strong>${monthNames[st.month]} ${st.year}</strong>
+            <button class="cal-nav" onclick="changeMonth(${stratId}, 1)">▶</button>
+          </div>
+          <div class="cal-weekdays"><div>Sun</div><div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div></div>
+          <div class="cal-days" style="margin-top:6px;">${calCellsHtml}</div>
+        </div>
+        <div class="day-detail-box">${dayDetailHtml}</div>
+      </div>
+    `;
+  }
+
+  async function fetchLiveData() {
+    try {
+      const res = await fetch(`data.json?t=${Date.now()}`, { cache: 'no-store' });
+      if (!res.ok) return;
+      APP_DATA = await res.json();
+      document.getElementById('subtitle').textContent =
+        `Last DhanHQ Sync: ${APP_DATA.updated_ist} | Universe: ${APP_DATA.total_symbols} NSE F&O Symbols | Auto-updating every 15 seconds`;
+      renderBlocks(1);
+      renderBlocks(2);
+      renderPaperTab(1);
+      renderPaperTab(2);
+    } catch (e) {
+      console.error("Sync error:", e);
+    }
+  }
+
+  fetchLiveData();
+  setInterval(fetchLiveData, 15000);
+</script>
+</body>
+</html>
