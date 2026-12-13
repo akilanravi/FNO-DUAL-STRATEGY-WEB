@@ -1,1 +1,61 @@
+name: Auto 221-F&O Dual-Strategy Scanner & Paper Trader (GitHub Pages)
 
+on:
+  schedule:
+    # Runs every 5 minutes during NSE market hours (09:20 to 15:25 IST = 03:50 to 09:55 UTC), Mon-Fri
+    - cron: '50-55/5 3 * * 1-5'
+    - cron: '*/5 4-8 * * 1-5'
+    - cron: '0-55/5 9 * * 1-5'
+  workflow_dispatch:
+    inputs:
+      run_mode:
+        description: 'Mode: live (5-min scan & paper trade), seed60d (populate 60-day history & calendar), or test'
+        required: true
+        default: 'seed60d'
+        type: choice
+        options:
+          - 'seed60d'
+          - 'live'
+          - 'test'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: dual-strategy-web-algo
+  cancel-in-progress: false
+
+jobs:
+  run-algo:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run Dual-Strategy Scanner & Unlimited Paper Trading Engine
+        env:
+          DHAN_CLIENT_ID: ${{ secrets.DHAN_CLIENT_ID }}
+          DHAN_ACCESS_TOKEN: ${{ secrets.DHAN_ACCESS_TOKEN }}
+          TG_BOT_TOKEN: ${{ secrets.TG_BOT_TOKEN }}
+          TG_CHAT_ID: ${{ secrets.TG_CHAT_ID }}
+          RUN_MODE: ${{ github.event.inputs.run_mode || 'live' }}
+        run: python scanner_engine.py
+
+      - name: Commit CSVs & Live Web Dashboard Data
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add data/ docs/data.json
+          if ! git diff --staged --quiet; then
+            git commit -m "chore: auto-update 221 F&O scanner blocks, paper trades & CSVs [skip ci]"
+            git pull --rebase origin main
+            git push
+          fi
