@@ -20,7 +20,7 @@
       --blue: #3b82f6;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
-    body { background: var(--bg); color: var(--text); padding: 14px; }
+    html, body { background: #0b0f17 !important; color: #e2e8f0 !important; min-height: 100vh; padding: 14px; }
     .topbar {
       display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
       background: var(--panel); border: 1px solid var(--border); border-radius: 10px;
@@ -182,7 +182,7 @@
         <input class="search-box" type="text" placeholder="Search symbol (e.g. RECLTD)..." oninput="setBlockSearch(1, this.value)" />
       </div>
     </div>
-    <div id="grid1" class="block-grid"></div>
+    <div id="grid1" class="block-grid"><div style="color:#94a3b8;padding:16px;">Loading 221 F&O blocks... (Run seed60d or live_day in GitHub Actions to populate)</div></div>
   </div>
 
   <!-- TAB 2: STRATEGY 2 BLOCKS -->
