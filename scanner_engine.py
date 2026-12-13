@@ -961,6 +961,23 @@ def build_strategy_summary(df: pd.DataFrame) -> dict:
     }
 
 
+import threading
+_STATE_LOCK = threading.Lock()
+
+def load_engine_state(today_str: str) -> dict:
+    if STATE_JSON_FILE.exists():
+        try:
+            d = json.loads(STATE_JSON_FILE.read_text(encoding="utf-8"))
+            if d.get("date") == today_str:
+                d.setdefault("sent_keys", [])
+                return d
+        except Exception:
+            pass
+    return {"date": today_str, "sent_keys": []}
+
+def save_engine_state(state: dict):
+    STATE_JSON_FILE.write_text(json.dumps(state, indent=2), encoding="utf-8")
+
 def send_telegram(msg: str):
     if not TG_BOT_TOKEN or not TG_CHAT_ID:
         return
@@ -968,7 +985,7 @@ def send_telegram(msg: str):
         requests.post(
             f"https://api.telegram.org/bot{TG_BOT_TOKEN}/sendMessage",
             json={"chat_id": TG_CHAT_ID, "text": msg, "parse_mode": "HTML"},
-            timeout=15,
+            timeout=10,
         )
     except Exception:
         pass
@@ -1007,10 +1024,12 @@ def main():
         except Exception as ge:
             print(f"[GIT WARN] {ge}")
 
-    def execute_scan_cycle(days_back: int):
+    def execute_scan_cycle(days_back: int, send_live_alerts: bool = False):
         cycle_now = datetime.now(IST)
         cycle_today = cycle_now.strftime("%Y-%m-%d")
-        print(f"[{cycle_now.strftime('%H:%M:%S IST')}] Starting 221-symbol scan (days_back={days_back})...")
+        engine_state = load_engine_state(cycle_today)
+        sent_set = set(engine_state.get("sent_keys", []))
+        print(f"[{cycle_now.strftime('%H:%M:%S IST')}] Starting 221-symbol scan (days_back={days_back}, alerts={send_live_alerts})...")
 
         # Build NIFTY 50 regime dataframe for Strategy 2
         nifty_reg = pd.DataFrame()
@@ -1027,7 +1046,7 @@ def main():
 
         def _process_symbol(item):
             sym, info = item
-            time.sleep(0.22)
+            time.sleep(0.15)
             df_raw = fetch_dhan_intraday_5m(info, days_back=days_back)
             if df_raw.empty or len(df_raw) < 35:
                 idle_b = {"symbol": sym, "tier": get_symbol_tier_info(sym)[0], "ltp": 0.0, "status": "IDLE", "side": "-", "setup": "-", "entry_px": None, "sl_px": None, "tp_px": None, "entry_time": "-", "live_pnl_pct": 0.0}
@@ -1043,9 +1062,47 @@ def main():
             lot_sz = int(info.get("lotSize", 1))
             t1, b1 = simulate_strategy_on_symbol(sym, df_prep, lot_sz, strat_id=1)
             t2, b2 = simulate_strategy_on_symbol(sym, df_prep, lot_sz, strat_id=2)
+
+            if send_live_alerts:
+                # 1. Instant BUY CE / BUY PE Entry Alerts (fired immediately without waiting for other symbols)
+                for s_lbl, blk in [("Strategy 1", b1), ("Strategy 2 (Anti-SL)", b2)]:
+                    if blk["status"] in ("ACTIVE_CE", "ACTIVE_PE"):
+                        e_key = f"ENTRY_{cycle_today}_{s_lbl}_{sym}_{blk['side']}_{blk['entry_time']}"
+                        with _STATE_LOCK:
+                            is_new_entry = e_key not in sent_set
+                            if is_new_entry:
+                                sent_set.add(e_key)
+                        if is_new_entry:
+                            emoji = "🟢" if blk["side"] == "CE" else "🔴"
+                            send_telegram("\n".join([
+                                f"{emoji} <b>BUY {blk['side']} SIGNAL — {sym}</b> [{s_lbl}]",
+                                f"📌 <b>Setup:</b> {blk['setup']} | <b>Time:</b> {blk['entry_time']} IST",
+                                f"🎯 <b>Spot Entry:</b> ₹{blk['entry_px']} | <b>LTP:</b> ₹{blk['ltp']}",
+                                f"🛑 <b>SL:</b> ₹{blk['sl_px']} | 🎯 <b>Target:</b> ₹{blk['tp_px']}",
+                                f"📊 <b>Tier:</b> {blk['tier']} | <b>Lot Size:</b> {lot_sz}",
+                            ]))
+
+                # 2. Instant Paper Trade Exit Alerts for today's closed trades
+                for s_lbl, tr_list in [("Strategy 1", t1), ("Strategy 2 (Anti-SL)", t2)]:
+                    for tr in tr_list:
+                        if tr["Date"] == cycle_today:
+                            x_key = f"EXIT_{tr['Trade_ID']}_{tr['Exit_Time']}"
+                            with _STATE_LOCK:
+                                is_new_exit = x_key not in sent_set
+                                if is_new_exit:
+                                    sent_set.add(x_key)
+                            if is_new_exit:
+                                x_icon = "✅" if tr["Net_PnL_Rs"] > 0 else "❌"
+                                send_telegram("\n".join([
+                                    f"{x_icon} <b>PAPER EXIT — {sym} {tr['Side']}</b> [{s_lbl} • {tr['Setup']}]",
+                                    f"⏱ <b>Time:</b> {tr['Entry_Time']} → {tr['Exit_Time']} ({tr['Exit_Reason']})",
+                                    f"💵 <b>ATM {tr['Strike_ATM']}:</b> ₹{tr['Opt_Entry']} → ₹{tr['Opt_Exit']} (Qty: {tr['Qty']})",
+                                    f"💰 <b>Net P&L:</b> ₹{tr['Net_PnL_Rs']:+,.2f} ({tr['Net_ROI_%']:+.1f}%)",
+                                ]))
+
             return sym, t1, b1, t2, b2
 
-        with ThreadPoolExecutor(max_workers=3) as pool:
+        with ThreadPoolExecutor(max_workers=5) as pool:
             futures = [pool.submit(_process_symbol, kv) for kv in inst_map.items()]
             done = 0
             for fut in as_completed(futures):
@@ -1057,6 +1114,9 @@ def main():
                 s2_blocks_map[sym] = b2
                 if done % 40 == 0 or done == len(inst_map):
                     print(f"[PROGRESS] Processed {done}/{len(inst_map)} symbols...")
+
+        engine_state["sent_keys"] = sorted(list(sent_set))
+        save_engine_state(engine_state)
 
         # Preserve exact 221-symbol grid order
         s1_blocks_ordered = [s1_blocks_map.get(s, {"symbol": s, "tier": get_symbol_tier_info(s)[0], "ltp": 0.0, "status": "IDLE", "side": "-", "setup": "-", "entry_px": None, "sl_px": None, "tp_px": None, "entry_time": "-", "live_pnl_pct": 0.0}) for s in WATCHLIST]
@@ -1088,12 +1148,12 @@ def main():
         print(f"[DONE] Saved {WEB_DATA_JSON} | S1 Total Trades: {len(df_s1_full)} | S2 Total Trades: {len(df_s2_full)}")
 
     if RUN_MODE == "seed60d":
-        execute_scan_cycle(days_back=60)
+        execute_scan_cycle(days_back=60, send_live_alerts=False)
         git_push_updates("chore: seed 60-day dual-strategy history & CSVs [skip ci]")
         return
 
     if RUN_MODE == "live":
-        execute_scan_cycle(days_back=5)
+        execute_scan_cycle(days_back=5, send_live_alerts=True)
         git_push_updates("chore: single live dual-strategy scan update [skip ci]")
         return
 
@@ -1104,20 +1164,20 @@ def main():
         mins_now = cur_ist.hour * 60 + cur_ist.minute
         if mins_now > (15 * 60 + 20):
             print(f"[{cur_ist.strftime('%H:%M:%S IST')}] Market closed (>15:20 IST). Final sync & exit.")
-            execute_scan_cycle(days_back=5)
+            execute_scan_cycle(days_back=5, send_live_alerts=True)
             git_push_updates("chore: final EOD dual-strategy update [skip ci]")
             break
 
         if mins_now >= (9 * 60 + 15):
-            execute_scan_cycle(days_back=5)
+            execute_scan_cycle(days_back=5, send_live_alerts=True)
             git_push_updates(f"chore: live 5m scan {cur_ist.strftime('%H:%M IST')} [skip ci]")
         else:
             print(f"[{cur_ist.strftime('%H:%M:%S IST')}] Waiting for market open (09:15 IST)...")
 
         # Sleep until next 5-minute boundary + 8 seconds buffer for Dhan candle close
         now_sec = datetime.now(IST)
-        sec_to_next_5m = 300 - ((now_sec.minute % 5) * 60 + now_sec.second) + 8
-        time.sleep(max(15, sec_to_next_5m))
+        sec_to_next_5m = 300 - ((now_sec.minute % 5) * 60 + now_sec.second) + 2
+        time.sleep(max(5, sec_to_next_5m))
 
 
 if __name__ == "__main__":
