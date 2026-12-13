@@ -1,19 +1,15 @@
 name: Auto 221-F&O Dual-Strategy Scanner & Paper Trader (GitHub Pages)
 
 on:
-  schedule:
-    # Runs every 5 minutes during NSE market hours (09:20 to 15:25 IST = 03:50 to 09:55 UTC), Mon-Fri
-    - cron: '50-55/5 3 * * 1-5'
-    - cron: '*/5 4-8 * * 1-5'
-    - cron: '0-55/5 9 * * 1-5'
   workflow_dispatch:
     inputs:
       run_mode:
-        description: 'Mode: live (5-min scan & paper trade), seed60d (populate 60-day history & calendar), or test'
+        description: 'Mode: live_day (morning to 3:20 PM continuous), seed60d (60-day history), live (1 run), or test'
         required: true
-        default: 'seed60d'
+        default: 'live_day'
         type: choice
         options:
+          - 'live_day'
           - 'seed60d'
           - 'live'
           - 'test'
@@ -28,6 +24,7 @@ concurrency:
 jobs:
   run-algo:
     runs-on: ubuntu-latest
+    timeout-minutes: 390
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -40,22 +37,11 @@ jobs:
       - name: Install dependencies
         run: pip install -r requirements.txt
 
-      - name: Run Dual-Strategy Scanner & Unlimited Paper Trading Engine
+      - name: Run Continuous Market-Hours Dual-Strategy Engine
         env:
           DHAN_CLIENT_ID: ${{ secrets.DHAN_CLIENT_ID }}
           DHAN_ACCESS_TOKEN: ${{ secrets.DHAN_ACCESS_TOKEN }}
           TG_BOT_TOKEN: ${{ secrets.TG_BOT_TOKEN }}
           TG_CHAT_ID: ${{ secrets.TG_CHAT_ID }}
-          RUN_MODE: ${{ github.event.inputs.run_mode || 'live' }}
+          RUN_MODE: ${{ github.event.inputs.run_mode || 'live_day' }}
         run: python scanner_engine.py
-
-      - name: Commit CSVs & Live Web Dashboard Data
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add data/ docs/data.json
-          if ! git diff --staged --quiet; then
-            git commit -m "chore: auto-update 221 F&O scanner blocks, paper trades & CSVs [skip ci]"
-            git pull --rebase origin main
-            git push
-          fi
