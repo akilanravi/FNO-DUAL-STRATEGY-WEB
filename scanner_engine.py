@@ -1,6 +1,8 @@
 import os
 import io
 import json
+import shutil
+import subprocess
 import math
 import time
 import pytz
@@ -19,7 +21,7 @@ DHAN_CLIENT_ID     = os.environ.get("DHAN_CLIENT_ID", "").strip()
 DHAN_ACCESS_TOKEN  = os.environ.get("DHAN_ACCESS_TOKEN", "").strip()
 TG_BOT_TOKEN       = os.environ.get("TG_BOT_TOKEN", "").strip()
 TG_CHAT_ID         = os.environ.get("TG_CHAT_ID", "").strip()
-RUN_MODE           = os.environ.get("RUN_MODE", "live").strip().lower()  # "live", "seed60d", "test"
+RUN_MODE           = os.environ.get("RUN_MODE", "live_day").strip().lower()  # "live_day", "live", "seed60d", "test"
 
 DHAN_BASE_URL      = "https://api.dhan.co/v2"
 SCRIP_MASTER_URL   = "https://images.dhan.co/api-data/api-scrip-master.csv"
@@ -911,6 +913,7 @@ def merge_and_save_csv(new_trades: list, csv_path: Path) -> pd.DataFrame:
         combined = combined.drop_duplicates(subset=["Trade_ID"], keep="last")
         combined = combined.sort_values(["Date", "Entry_Time", "Symbol"], ascending=[False, False, True]).reset_index(drop=True)
     combined.to_csv(csv_path, index=False)
+    shutil.copyfile(csv_path, DOCS_DIR / csv_path.name)
     return combined
 
 
@@ -984,87 +987,137 @@ def main():
         return
 
     inst_map = load_dhan_instrument_map(WATCHLIST)
-    days_back = 60 if RUN_MODE == "seed60d" else 5
 
     if RUN_MODE == "test":
         df_n = fetch_dhan_intraday_5m(inst_map["NIFTY"], days_back=5)
         send_telegram(f"🧪 Dual-Strategy Web Engine TEST OK | Mapped: {len(inst_map)}/221 | NIFTY Bars: {len(df_n)}")
         return
 
-    # Build NIFTY 50 regime dataframe for Strategy 2
-    nifty_reg = pd.DataFrame()
-    if "NIFTY" in inst_map:
-        df_n = fetch_dhan_intraday_5m(inst_map["NIFTY"], days_back=days_back)
-        if not df_n.empty:
-            df_n = prepare_symbol_df(df_n)
-            df_n["nifty_bull"] = (df_n["close"] > df_n["vwap"]) | (df_n["st_dir"] == -1)
-            df_n["nifty_bear"] = (df_n["close"] < df_n["vwap"]) | (df_n["st_dir"] == 1)
-            nifty_reg = df_n[["datetime", "nifty_bull", "nifty_bear"]].sort_values("datetime").reset_index(drop=True)
+    def git_push_updates(msg: str):
+        try:
+            subprocess.run(["git", "config", "user.name", "github-actions[bot]"], check=False)
+            subprocess.run(["git", "config", "user.email", "github-actions[bot]@users.noreply.github.com"], check=False)
+            subprocess.run(["git", "add", "data/", "docs/"], check=False)
+            diff = subprocess.run(["git", "diff", "--staged", "--quiet"])
+            if diff.returncode != 0:
+                subprocess.run(["git", "commit", "-m", msg], check=False)
+                subprocess.run(["git", "pull", "--rebase", "origin", "main"], check=False)
+                subprocess.run(["git", "push"], check=False)
+                print(f"[GIT] Pushed update: {msg}")
+        except Exception as ge:
+            print(f"[GIT WARN] {ge}")
 
-    s1_trades_all, s2_trades_all = [], []
-    s1_blocks_map, s2_blocks_map = {}, {}
+    def execute_scan_cycle(days_back: int):
+        cycle_now = datetime.now(IST)
+        cycle_today = cycle_now.strftime("%Y-%m-%d")
+        print(f"[{cycle_now.strftime('%H:%M:%S IST')}] Starting 221-symbol scan (days_back={days_back})...")
 
-    def _process_symbol(item):
-        sym, info = item
-        time.sleep(0.22)
-        df_raw = fetch_dhan_intraday_5m(info, days_back=days_back)
-        if df_raw.empty or len(df_raw) < 35:
-            idle_b = {"symbol": sym, "tier": get_symbol_tier_info(sym)[0], "ltp": 0.0, "status": "IDLE", "side": "-", "setup": "-", "entry_px": None, "sl_px": None, "tp_px": None, "entry_time": "-", "live_pnl_pct": 0.0}
-            return sym, [], idle_b, [], idle_b
+        # Build NIFTY 50 regime dataframe for Strategy 2
+        nifty_reg = pd.DataFrame()
+        if "NIFTY" in inst_map:
+            df_n = fetch_dhan_intraday_5m(inst_map["NIFTY"], days_back=days_back)
+            if not df_n.empty:
+                df_n = prepare_symbol_df(df_n)
+                df_n["nifty_bull"] = (df_n["close"] > df_n["vwap"]) | (df_n["st_dir"] == -1)
+                df_n["nifty_bear"] = (df_n["close"] < df_n["vwap"]) | (df_n["st_dir"] == 1)
+                nifty_reg = df_n[["datetime", "nifty_bull", "nifty_bear"]].sort_values("datetime").reset_index(drop=True)
 
-        df_prep = prepare_symbol_df(df_raw)
-        if not nifty_reg.empty and sym != "NIFTY":
-            df_prep = pd.merge_asof(df_prep, nifty_reg, on="datetime", direction="backward")
+        s1_trades_all, s2_trades_all = [], []
+        s1_blocks_map, s2_blocks_map = {}, {}
+
+        def _process_symbol(item):
+            sym, info = item
+            time.sleep(0.22)
+            df_raw = fetch_dhan_intraday_5m(info, days_back=days_back)
+            if df_raw.empty or len(df_raw) < 35:
+                idle_b = {"symbol": sym, "tier": get_symbol_tier_info(sym)[0], "ltp": 0.0, "status": "IDLE", "side": "-", "setup": "-", "entry_px": None, "sl_px": None, "tp_px": None, "entry_time": "-", "live_pnl_pct": 0.0}
+                return sym, [], idle_b, [], idle_b
+
+            df_prep = prepare_symbol_df(df_raw)
+            if not nifty_reg.empty and sym != "NIFTY":
+                df_prep = pd.merge_asof(df_prep, nifty_reg, on="datetime", direction="backward")
+            else:
+                df_prep["nifty_bull"] = True
+                df_prep["nifty_bear"] = True
+
+            lot_sz = int(info.get("lotSize", 1))
+            t1, b1 = simulate_strategy_on_symbol(sym, df_prep, lot_sz, strat_id=1)
+            t2, b2 = simulate_strategy_on_symbol(sym, df_prep, lot_sz, strat_id=2)
+            return sym, t1, b1, t2, b2
+
+        with ThreadPoolExecutor(max_workers=3) as pool:
+            futures = [pool.submit(_process_symbol, kv) for kv in inst_map.items()]
+            done = 0
+            for fut in as_completed(futures):
+                done += 1
+                sym, t1, b1, t2, b2 = fut.result()
+                s1_trades_all.extend(t1)
+                s2_trades_all.extend(t2)
+                s1_blocks_map[sym] = b1
+                s2_blocks_map[sym] = b2
+                if done % 40 == 0 or done == len(inst_map):
+                    print(f"[PROGRESS] Processed {done}/{len(inst_map)} symbols...")
+
+        # Preserve exact 221-symbol grid order
+        s1_blocks_ordered = [s1_blocks_map.get(s, {"symbol": s, "tier": get_symbol_tier_info(s)[0], "ltp": 0.0, "status": "IDLE", "side": "-", "setup": "-", "entry_px": None, "sl_px": None, "tp_px": None, "entry_time": "-", "live_pnl_pct": 0.0}) for s in WATCHLIST]
+        s2_blocks_ordered = [s2_blocks_map.get(s, {"symbol": s, "tier": get_symbol_tier_info(s)[0], "ltp": 0.0, "status": "IDLE", "side": "-", "setup": "-", "entry_px": None, "sl_px": None, "tp_px": None, "entry_time": "-", "live_pnl_pct": 0.0}) for s in WATCHLIST]
+
+        # Merge into permanent unlimited paper-trading CSVs
+        df_s1_full = merge_and_save_csv(s1_trades_all, CSV_S1_FILE)
+        df_s2_full = merge_and_save_csv(s2_trades_all, CSV_S2_FILE)
+
+        # Export docs/data.json consumed by GitHub Pages auto-refreshing UI
+        web_payload = {
+            "updated_ist": now_ist.strftime("%Y-%m-%d %H:%M:%S IST"),
+            "date": today_str,
+            "total_symbols": len(WATCHLIST),
+            "strategy1": {
+                "name": "Strategy 1 — Classic Trend-Day v2 (09:25 IST, 0.5x ATR SL)",
+                "blocks": s1_blocks_ordered,
+                "paper": build_strategy_summary(df_s1_full),
+                "csv_url": "strategy1_unlimited_trades.csv",
+            },
+            "strategy2": {
+                "name": "Strategy 2 — Anti-SL Shielded v2 (09:40 IST, RSI + 20EMA + NIFTY + BE Lock)",
+                "blocks": s2_blocks_ordered,
+                "paper": build_strategy_summary(df_s2_full),
+                "csv_url": "strategy2_unlimited_trades.csv",
+            },
+        }
+        WEB_DATA_JSON.write_text(json.dumps(web_payload, indent=2), encoding="utf-8")
+        print(f"[DONE] Saved {WEB_DATA_JSON} | S1 Total Trades: {len(df_s1_full)} | S2 Total Trades: {len(df_s2_full)}")
+
+    if RUN_MODE == "seed60d":
+        execute_scan_cycle(days_back=60)
+        git_push_updates("chore: seed 60-day dual-strategy history & CSVs [skip ci]")
+        return
+
+    if RUN_MODE == "live":
+        execute_scan_cycle(days_back=5)
+        git_push_updates("chore: single live dual-strategy scan update [skip ci]")
+        return
+
+    # RUN_MODE == "live_day": Continuous 5-minute loop from morning until 15:20 IST
+    print("[LIVE_DAY] Starting continuous market-hours loop until 15:20 IST...")
+    while True:
+        cur_ist = datetime.now(IST)
+        mins_now = cur_ist.hour * 60 + cur_ist.minute
+        if mins_now > (15 * 60 + 20):
+            print(f"[{cur_ist.strftime('%H:%M:%S IST')}] Market closed (>15:20 IST). Final sync & exit.")
+            execute_scan_cycle(days_back=5)
+            git_push_updates("chore: final EOD dual-strategy update [skip ci]")
+            break
+
+        if mins_now >= (9 * 60 + 15):
+            execute_scan_cycle(days_back=5)
+            git_push_updates(f"chore: live 5m scan {cur_ist.strftime('%H:%M IST')} [skip ci]")
         else:
-            df_prep["nifty_bull"] = True
-            df_prep["nifty_bear"] = True
+            print(f"[{cur_ist.strftime('%H:%M:%S IST')}] Waiting for market open (09:15 IST)...")
 
-        lot_sz = int(info.get("lotSize", 1))
-        t1, b1 = simulate_strategy_on_symbol(sym, df_prep, lot_sz, strat_id=1)
-        t2, b2 = simulate_strategy_on_symbol(sym, df_prep, lot_sz, strat_id=2)
-        return sym, t1, b1, t2, b2
-
-    with ThreadPoolExecutor(max_workers=3) as pool:
-        futures = [pool.submit(_process_symbol, kv) for kv in inst_map.items()]
-        done = 0
-        for fut in as_completed(futures):
-            done += 1
-            sym, t1, b1, t2, b2 = fut.result()
-            s1_trades_all.extend(t1)
-            s2_trades_all.extend(t2)
-            s1_blocks_map[sym] = b1
-            s2_blocks_map[sym] = b2
-            if done % 40 == 0 or done == len(inst_map):
-                print(f"[PROGRESS] Processed {done}/{len(inst_map)} symbols...")
-
-    # Preserve exact 221-symbol grid order
-    s1_blocks_ordered = [s1_blocks_map.get(s, {"symbol": s, "tier": get_symbol_tier_info(s)[0], "ltp": 0.0, "status": "IDLE", "side": "-", "setup": "-", "entry_px": None, "sl_px": None, "tp_px": None, "entry_time": "-", "live_pnl_pct": 0.0}) for s in WATCHLIST]
-    s2_blocks_ordered = [s2_blocks_map.get(s, {"symbol": s, "tier": get_symbol_tier_info(s)[0], "ltp": 0.0, "status": "IDLE", "side": "-", "setup": "-", "entry_px": None, "sl_px": None, "tp_px": None, "entry_time": "-", "live_pnl_pct": 0.0}) for s in WATCHLIST]
-
-    # Merge into permanent unlimited paper-trading CSVs
-    df_s1_full = merge_and_save_csv(s1_trades_all, CSV_S1_FILE)
-    df_s2_full = merge_and_save_csv(s2_trades_all, CSV_S2_FILE)
-
-    # Export docs/data.json consumed by GitHub Pages auto-refreshing UI
-    web_payload = {
-        "updated_ist": now_ist.strftime("%Y-%m-%d %H:%M:%S IST"),
-        "date": today_str,
-        "total_symbols": len(WATCHLIST),
-        "strategy1": {
-            "name": "Strategy 1 — Classic Trend-Day v2 (09:25 IST, 0.5x ATR SL)",
-            "blocks": s1_blocks_ordered,
-            "paper": build_strategy_summary(df_s1_full),
-            "csv_url": "../data/strategy1_unlimited_trades.csv",
-        },
-        "strategy2": {
-            "name": "Strategy 2 — Anti-SL Shielded v2 (09:40 IST, RSI + 20EMA + NIFTY + BE Lock)",
-            "blocks": s2_blocks_ordered,
-            "paper": build_strategy_summary(df_s2_full),
-            "csv_url": "../data/strategy2_unlimited_trades.csv",
-        },
-    }
-    WEB_DATA_JSON.write_text(json.dumps(web_payload, indent=2), encoding="utf-8")
-    print(f"[DONE] Saved {WEB_DATA_JSON} | S1 Total Trades: {len(df_s1_full)} | S2 Total Trades: {len(df_s2_full)}")
+        # Sleep until next 5-minute boundary + 8 seconds buffer for Dhan candle close
+        now_sec = datetime.now(IST)
+        sec_to_next_5m = 300 - ((now_sec.minute % 5) * 60 + now_sec.second) + 8
+        time.sleep(max(15, sec_to_next_5m))
 
 
 if __name__ == "__main__":
