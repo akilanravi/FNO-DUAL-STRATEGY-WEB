@@ -1,4 +1,4 @@
-name: Unified 221-F&O Dual-Strategy Web, CSV & Instant Telegram Alerts
+name: Unified 221-F&O Tri-Strategy Web, CSV & Instant Telegram Alerts
 
 on:
   workflow_dispatch:
@@ -37,7 +37,7 @@ jobs:
       - name: Install dependencies
         run: pip install -r requirements.txt
 
-      - name: Run Unified Dual-Strategy Web + Instant Telegram Engine
+      - name: Run Unified Tri-Strategy (S1/S2/S3) Web + Instant Telegram Engine
         env:
           DHAN_CLIENT_ID: ${{ secrets.DHAN_CLIENT_ID }}
           DHAN_ACCESS_TOKEN: ${{ secrets.DHAN_ACCESS_TOKEN }}
