@@ -339,7 +339,7 @@ def fetch_dhan_intraday_5m(inst_info: dict, days_back: int = 5, drop_unclosed_ba
         mins = df["datetime"].dt.hour * 60 + df["datetime"].dt.minute
         df = df[(mins >= 9 * 60 + 15) & (mins <= 15 * 60 + 29)].reset_index(drop=True)
 
-        # CRITICAL FIX: Drop the currently forming unclosed 5m bar so we NEVER take phantom entries on unconfirmed bars
+        # Drop the currently forming unclosed 5m bar to avoid unconfirmed entries
         if drop_unclosed_bar and not df.empty:
             last_bar_end = df["datetime"].iloc[-1] + timedelta(minutes=5)
             if now_ist < last_bar_end:
@@ -551,16 +551,6 @@ def prepare_symbol_df(df: pd.DataFrame) -> pd.DataFrame:
 
 
 def simulate_strategy_on_symbol(sym: str, df_prep: pd.DataFrame, lot_size: int, strat_id: int) -> tuple:
-    """
-    Exact 1:1 port of Pine Script v5 Strategy 1, Strategy 2, and Strategy 3:
-      - Strategy 1 (strat_id=1): Classic Trend-Day v2 (09:25 IST, 9 EMA Retest + FLIP EMA9, 0.5x ATR SL)
-      - Strategy 2 (strat_id=2): Anti-SL Shielded v2 (09:40 IST, RSI >=55/<=45 + 20EMA slope + NIFTY 50 + 1.0x ATR SL + BE Lock)
-      - Strategy 3 (strat_id=3): SMC Retracement (FVG + Order Block Pullback with 2-of-4 Confluence Score, 0.5x ATR SL)
-    CRITICAL FIX:
-      - Removed `trade_state = 0` silent reset on `cur_day != d` without closing, and enforced `is_today_bar`
-        only on the true latest date (`today_str`), preventing historical yesterday trades from appearing as ACTIVE today.
-      - Strict `not np.isnan(...)` checks on HTF 15m, NIFTY 50, ADX, and CPR so missing bars never bypass filters.
-    """
     tier_name, tgt_pct = get_symbol_tier_info(sym)
     n = len(df_prep)
     if n < 30:
@@ -721,7 +711,6 @@ def simulate_strategy_on_symbol(sym: str, df_prep: pd.DataFrame, lot_size: int, 
         else:
             in_entry_time = base_time_ok and (mins_from_open >= 5)
 
-        # A. CHECK ENTRIES (Strict non-NaN validation matching TradingView)
         if trade_state == 0 and in_entry_time and daily_trades < MAX_TRADES_PER_SYM_DAY and not is_eod_bar:
             if not np.isnan(atrs[i - 1]) and not np.isnan(cpr_t[i]) and not np.isnan(st_v[i - 1]) and not np.isnan(adxs[i - 1]):
                 htf_bull = (not USE_HTF) or ((not np.isnan(htf_d[i])) and (htf_d[i] == -1) and (htf_c[i] > htf_e[i]))
@@ -737,7 +726,6 @@ def simulate_strategy_on_symbol(sym: str, df_prep: pd.DataFrame, lot_size: int, 
                 vwap_ce  = closes[i - 1] > vwaps[i - 1]
                 vwap_pe  = closes[i - 1] < vwaps[i - 1]
 
-                # 1. 9 EMA Touch & Return Retest
                 c1_rng  = highs[i - 2] - lows[i - 2]
                 c1_body = abs(closes[i - 2] - opens[i - 2])
                 imp_ce  = (closes[i - 2] > opens[i - 2]) and (c1_body >= atrs[i - 2] * C1_MIN_ATR) and (c1_body >= c1_rng * C1_BODY_RATIO) and vol_ok
@@ -749,7 +737,6 @@ def simulate_strategy_on_symbol(sym: str, df_prep: pd.DataFrame, lot_size: int, 
                 core_ret_ce = imp_ce and c2_ema9_ce and (st_d[i - 1] == -1) and cpr_ce and vwap_ce and adx_ce
                 core_ret_pe = imp_pe and c2_ema9_pe and (st_d[i - 1] == 1)  and cpr_pe and vwap_pe and adx_pe
 
-                # 2. FLIP EMA9
                 age_up   = (i - 1) - flip_bar_up
                 age_dn   = (i - 1) - flip_bar_dn
                 adx_d_ce = (not USE_ADX) or (dip[i - 1] > dim[i - 1])
@@ -913,7 +900,6 @@ def simulate_strategy_on_symbol(sym: str, df_prep: pd.DataFrame, lot_size: int, 
                     daily_trades += 1
                     last_day_signal = {"side": "PE", "setup": entry_setup, "entry_px": round(entry_px, 2), "sl_px": round(sl_px, 2), "tp_px": round(tp_px, 2), "entry_time": dt.strftime("%H:%M")}
 
-        # B. CHECK EXITS
         exit_window = (i > entry_bar_idx) or entry_at_open
         use_be_lock = (strat_id == 2)
         be_offset   = S2_BE_LOCK_PCT if strat_id == 2 else 0.05
@@ -1048,7 +1034,6 @@ def simulate_strategy_on_symbol(sym: str, df_prep: pd.DataFrame, lot_size: int, 
                         if new_trail < sl_px:
                             sl_px = new_trail
 
-    # CRITICAL FIX: Only mark ACTIVE if the trade belongs to the actual calendar today (IST)
     today_ist_date = datetime.now(IST).date()
     last_ltp = round(float(closes[-1]), 2)
     last_dt_date = dates[-1]
@@ -1200,7 +1185,7 @@ def main():
 
     if RUN_MODE == "test":
         df_n = fetch_dhan_intraday_5m(inst_map["NIFTY"], days_back=5)
-        send_telegram(f"🧪 Tri-Strategy (S1/S2/S3) Engine TEST OK | Mapped: {len(inst_map)}/221 | NIFTY Closed Bars: {len(df_n)}")
+        send_telegram(f"Tri-Strategy (S1/S2/S3) Engine TEST OK | Mapped: {len(inst_map)}/221 | NIFTY Closed Bars: {len(df_n)}")
         return
 
     def git_push_updates(msg: str):
@@ -1224,10 +1209,31 @@ def main():
         sent_set = set(engine_state.get("sent_keys", []))
         print(f"[{cycle_now.strftime('%H:%M:%S IST')}] Starting 221-symbol scan (days_back={days_back}, alerts={send_live_alerts})...")
 
-        # Exact Pine f_nifty_align(): (nStD[1] == -1 and close[1] > nEma[1])
+        # Preflight check on NIFTY so an expired DHAN_ACCESS_TOKEN (401) is logged clearly instead of silently returning 0 trades
         nifty_reg = pd.DataFrame()
         if "NIFTY" in inst_map:
+            try:
+                test_payload = {
+                    "securityId": "13",
+                    "exchangeSegment": "IDX_I",
+                    "instrument": "INDEX",
+                    "interval": "5",
+                    "oi": False,
+                    "fromDate": (cycle_now - timedelta(days=5)).strftime("%Y-%m-%d"),
+                    "toDate": (cycle_now + timedelta(days=1)).strftime("%Y-%m-%d"),
+                }
+                r_chk = requests.post(f"{DHAN_BASE_URL}/charts/intraday", headers=dhan_headers(), json=test_payload, timeout=15)
+                if r_chk.status_code != 200:
+                    print(f"[FATAL DHAN API ERROR] HTTP {r_chk.status_code}: {r_chk.text[:300]}")
+                    print("[ACTION REQUIRED] Your DHAN_ACCESS_TOKEN has likely expired (Dhan tokens expire every 24h). Generate a new token in DhanHQ Web -> My Profile -> DhanHQ Trading APIs and update GitHub Secret DHAN_ACCESS_TOKEN.")
+                    send_telegram(f"DhanHQ API Error (HTTP {r_chk.status_code}) — renew DHAN_ACCESS_TOKEN in GitHub Secrets.")
+                    return
+            except Exception as chk_e:
+                print(f"[FATAL DHAN CONNECTION ERROR] {chk_e}")
+                return
+
             df_n = fetch_dhan_intraday_5m(inst_map["NIFTY"], days_back=days_back, drop_unclosed_bar=True)
+            print(f"[PREFLIGHT OK] Mapped {len(inst_map)}/221 symbols | NIFTY 5m bars fetched: {len(df_n)}")
             if not df_n.empty:
                 df_n = prepare_symbol_df(df_n)
                 df_n["nifty_bull"] = (df_n["st_dir"].shift(1) == -1) & (df_n["close"].shift(1) > df_n["ema20"].shift(1))
@@ -1266,13 +1272,13 @@ def main():
                             if is_new_entry:
                                 sent_set.add(e_key)
                         if is_new_entry:
-                            emoji = "🟢" if blk["side"] == "CE" else "🔴"
+                            emoji = "GREEN" if blk["side"] == "CE" else "RED"
                             send_telegram("\n".join([
                                 f"{emoji} <b>BUY {blk['side']} SIGNAL — {sym}</b> [{s_lbl}]",
-                                f"📌 <b>Setup:</b> {blk['setup']} | <b>Time:</b> {blk['entry_time']} IST",
-                                f"🎯 <b>Spot Entry:</b> ₹{blk['entry_px']} | <b>LTP:</b> ₹{blk['ltp']}",
-                                f"🛑 <b>SL:</b> ₹{blk['sl_px']} | 🎯 <b>Target:</b> ₹{blk['tp_px']}",
-                                f"📊 <b>Tier:</b> {blk['tier']} | <b>Lot Size:</b> {lot_sz}",
+                                f"<b>Setup:</b> {blk['setup']} | <b>Time:</b> {blk['entry_time']} IST",
+                                f"<b>Spot Entry:</b> INR {blk['entry_px']} | <b>LTP:</b> INR {blk['ltp']}",
+                                f"<b>SL:</b> INR {blk['sl_px']} | <b>Target:</b> INR {blk['tp_px']}",
+                                f"<b>Tier:</b> {blk['tier']} | <b>Lot Size:</b> {lot_sz}",
                             ]))
 
                 for s_lbl, tr_list in [("Strategy 1", t1), ("Strategy 2 (Anti-SL)", t2), ("Strategy 3 (SMC)", t3)]:
@@ -1284,12 +1290,12 @@ def main():
                                 if is_new_exit:
                                     sent_set.add(x_key)
                             if is_new_exit:
-                                x_icon = "✅" if tr["Net_PnL_Rs"] > 0 else "❌"
+                                x_icon = "WIN" if tr["Net_PnL_Rs"] > 0 else "LOSS"
                                 send_telegram("\n".join([
                                     f"{x_icon} <b>PAPER EXIT — {sym} {tr['Side']}</b> [{s_lbl} • {tr['Setup']}]",
-                                    f"⏱ <b>Time:</b> {tr['Entry_Time']} → {tr['Exit_Time']} ({tr['Exit_Reason']})",
-                                    f"💵 <b>ATM {tr['Strike_ATM']}:</b> ₹{tr['Opt_Entry']} → ₹{tr['Opt_Exit']} (Qty: {tr['Qty']})",
-                                    f"💰 <b>Net P&L:</b> ₹{tr['Net_PnL_Rs']:+,.2f} ({tr['Net_ROI_%']:+.1f}%)",
+                                    f"<b>Time:</b> {tr['Entry_Time']} -> {tr['Exit_Time']} ({tr['Exit_Reason']})",
+                                    f"<b>ATM {tr['Strike_ATM']}:</b> INR {tr['Opt_Entry']} -> INR {tr['Opt_Exit']} (Qty: {tr['Qty']})",
+                                    f"<b>Net P&L:</b> INR {tr['Net_PnL_Rs']:+,.2f} ({tr['Net_ROI_%']:+.1f}%)",
                                 ]))
 
             return sym, t1, b1, t2, b2, t3, b3
@@ -1347,7 +1353,6 @@ def main():
         print(f"[DONE] Saved {WEB_DATA_JSON} | S1: {len(df_s1_full)} | S2: {len(df_s2_full)} | S3: {len(df_s3_full)}")
 
     if RUN_MODE == "seed60d":
-        # Overwrites old deviated CSVs with clean 1:1 Pine-matched 60-day history
         execute_scan_cycle(days_back=60, send_live_alerts=False, overwrite_csv=True)
         git_push_updates("chore: seed clean 60-day S1/S2/S3 history & CSVs [skip ci]")
         return
