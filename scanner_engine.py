@@ -5,6 +5,7 @@ import shutil
 import subprocess
 import math
 import time
+import threading
 import pytz
 import requests
 import numpy as np
@@ -34,20 +35,31 @@ DOCS_DIR.mkdir(exist_ok=True)
 
 CSV_S1_FILE        = DATA_DIR / "strategy1_unlimited_trades.csv"
 CSV_S2_FILE        = DATA_DIR / "strategy2_unlimited_trades.csv"
+CSV_S3_FILE        = DATA_DIR / "strategy3_unlimited_trades.csv"
 STATE_JSON_FILE    = DATA_DIR / "engine_state.json"
 WEB_DATA_JSON      = DOCS_DIR / "data.json"
 
-CAPITAL_PER_TRADE  = 20000.0   # Rs 20,000 per option slot (UNLIMITED concurrent/daily trades)
-MAX_TRADES_PER_SYM_DAY = 2     # Max 2 signals per symbol per day (matches Pine maxDailyTrd = 2)
-LAST_ENTRY_HOUR    = 14
-LAST_ENTRY_MIN     = 15
-EOD_HOUR, EOD_MIN  = 15, 15
+CAPITAL_PER_TRADE      = 20000.0   # Rs 20,000 per option slot
+MAX_TRADES_PER_SYM_DAY = 3         # Matches Pine maxDailyTrd = 3
+LAST_ENTRY_HOUR        = 14
+LAST_ENTRY_MIN         = 15
+EOD_HOUR, EOD_MIN      = 15, 15
 
-# Shared Core Strategy Parameters
+# Exact Pine Script v5 Shared Parameters (DO NOT DEVIATE FROM PINE)
 ST_PERIOD          = 10
 ST_FACTOR          = 2.0
+EMA9_LEN           = 9
+EMA20_LEN          = 20
 C1_MIN_ATR         = 0.8
 C1_BODY_RATIO      = 0.55
+TOUCH_TOL          = 0.15
+
+USE_FLIP_EMA9      = True
+FLIP_MIN_BARS      = 1
+FLIP_MAX_BARS      = 6
+FLIP_TOUCH_TOL     = 0.15
+FLIP_USE_CHOP      = False
+
 USE_CHOP_IDX       = True
 CHOP_LEN           = 14
 CHOP_MAX           = 50.0
@@ -61,17 +73,38 @@ USE_ADX            = True
 ADX_LEN            = 14
 ADX_MIN            = 22.0
 ADX_RISING         = True
+ADX_RISE_BARS      = 1
 USE_VOL            = True
 VOL_MULT           = 1.1
 USE_CPR            = True
-USE_FLIP_50        = True
-FLIP_MIN_BARS      = 1
-FLIP_MAX_BARS      = 6
-FLIP_TOUCH_TOL     = 0.15
-SWING_LEN          = 5
-BOX_EXTEND         = 35
 
-# Post-Target Trailing Parameters
+# SMC Suite Parameters
+SWING_LEN          = 5
+FVG_MIN_ATR        = 0.35
+PD_LOOKBACK        = 100
+BOX_EXTEND         = 35
+SMC_USE_PD         = False
+
+# Strategy 2 Dedicated Shield Parameters
+S2_START_MINS      = 25        # 25 mins from open = 09:40 NSE / 09:25 MCX
+S2_RSI_LEN         = 14
+S2_RSI_BULL        = 55.0
+S2_RSI_BEAR        = 45.0
+S2_SL_MULT         = 1.0
+S2_BE_LOCK_PCT     = 0.05
+
+# Strategy 3 (SMC FVG + OB Retracement) Parameters
+S3_USE_FVG         = True
+S3_USE_OB          = True
+S3_OWN_OB          = True      # Route Order Block entries exclusively to S3
+S3_MIN_SCORE       = 2         # Out of 4 (Vol, RSI, VWAP/EMA, Sweep)
+S3_SWEEP_BARS      = 5
+S3_REQ_ADX         = False
+S3_USE_CHOP        = False
+S3_USE_CPR         = False
+S3_SL_MULT         = 0.5
+
+# Post-Target & Pre-Target Trailing Parameters
 TRAIL_AFTER_TGT    = True
 POST_TGT_LOCK_FRAC = 0.50
 POST_TGT_MUL       = 1.0
@@ -80,34 +113,36 @@ ATR_TRAIL_MUL      = 1.2
 TRAIL_ACT_PCT      = 0.30
 
 # ==========================================
-# 2. ALL 221 F&O SYMBOLS & TIER TARGETS
+# 2. ALL 221 F&O SYMBOLS + TIER MAPPER
 # ==========================================
 INDEX_SECURITY_IDS = {
-    "NIFTY":     {"securityId": "13", "exchangeSegment": "IDX_I", "instrument": "INDEX", "lotSize": 75},
-    "BANKNIFTY": {"securityId": "25", "exchangeSegment": "IDX_I", "instrument": "INDEX", "lotSize": 30},
-    "FINNIFTY":  {"securityId": "27", "exchangeSegment": "IDX_I", "instrument": "INDEX", "lotSize": 65},
+    "NIFTY":     {"securityId": "13", "exchangeSegment": "IDX_I", "instrument": "INDEX", "lotSize": 75, "is_mcx": False},
+    "BANKNIFTY": {"securityId": "25", "exchangeSegment": "IDX_I", "instrument": "INDEX", "lotSize": 30, "is_mcx": False},
+    "FINNIFTY":  {"securityId": "27", "exchangeSegment": "IDX_I", "instrument": "INDEX", "lotSize": 65, "is_mcx": False},
 }
 
 TIER_1_SYMS = {
-    "NIFTY", "BANKNIFTY", "FINNIFTY",
+    "NIFTY", "BANKNIFTY", "FINNIFTY", "NIFTY1!", "BANKNIFTY1!",
     "HDFCBANK", "ICICIBANK", "KOTAKBANK", "INFY", "HCLTECH",
     "WIPRO", "ITC", "HINDUNILVR", "BHARTIARTL", "LT",
     "ASIANPAINT", "NTPC", "POWERGRID", "IOC", "NESTLEIND",
     "BRITANNIA", "CIPLA", "DRREDDY", "GRASIM", "MARICO",
     "COLPAL", "DABUR", "SBILIFE", "ICICIGI", "TATACONSUM",
-    "TORNTPHARM", "ULTRACEMCO", "PETRONET"
+    "TORNTPHARM", "ULTRACEMCO", "PETRONET", "GOLDBEES", "GOLD", "GOLDM"
 }
 
 TIER_2_SYMS = {
-    "RELIANCE", "TCS", "SBIN", "M&M", "MARUTI",
-    "BAJAJ-AUTO", "BAJAJFINSV", "TITAN", "TECHM", "JSWSTEEL",
-    "TATAPOWER", "BEL", "GAIL", "ONGC", "BPCL",
+    "RELIANCE", "TCS", "SBIN", "M&M", "M_M", "MARUTI",
+    "BAJAJ-AUTO", "BAJAJ_AUTO", "BAJAJFINSV", "TITAN", "TECHM", "JSWSTEEL",
+    "TATAPOWER", "BEL", "GAIL", "ONGC", "BPCL", "OIL",
+    "IGL", "MGL", "GSPL", "CASTROLIND", "COALINDIA",
     "LUPIN", "DIVISLAB", "INDUSINDBK", "HEROMOTOCO", "TVSMOTOR",
     "UPL", "ZYDUSLIFE", "SUNPHARMA", "ABB", "ALKEM",
     "ASHOKLEY", "CUMMINSIND", "DMART", "HAVELLS", "HDFCAMC",
     "HDFCLIFE", "HINDZINC", "ICICILIFE", "INDHOTEL", "IRFC",
     "LICI", "LTM", "MUTHOOTFIN", "NHPC", "OFSS",
-    "PAGEIND", "PIDILITIND", "SHREECEM", "SOLARINDS", "360ONE"
+    "PAGEIND", "PIDILITIND", "SHREECEM", "SOLARINDS", "360ONE",
+    "COROMANDEL", "CHAMBLFERT", "SRF"
 }
 
 TIER_4_SYMS = {
@@ -118,7 +153,12 @@ TIER_4_SYMS = {
     "DELHIVERY", "FORTIS", "GLENMARK", "GMRAIRPORT", "HINDPETRO",
     "IDEA", "INDIANB", "INOXWIND", "KEI", "KFINTECH",
     "LODHA", "MAHABANK", "MAXHEALTH", "MPHASIS", "NBCC",
-    "PIIND", "PNBHOUSING", "SUZLON", "TIINDIA", "YESBANK"
+    "PIIND", "PNBHOUSING", "SUZLON", "TIINDIA", "YESBANK",
+    "HINDCOPPER", "NATIONALUM", "NMDC", "VEDL", "JINDALSTEL",
+    "HINDALCO", "TATASTEEL", "SAIL", "WELCORP", "RATNAMANI",
+    "MRPL", "CHENNPETRO", "BALRAMCHIN", "EIDPARRY", "RENUKA",
+    "TRIVENI", "DEEPAKNTR", "TATACHEM", "NAVINFLUOR",
+    "SILVER", "SILVERM", "CRUDEOIL", "NATURALGAS", "NATGAS", "COPPER"
 }
 
 WATCHLIST = [
@@ -150,11 +190,11 @@ WATCHLIST = [
 
 def get_symbol_tier_info(sym: str) -> tuple:
     t = sym.upper().strip()
-    if t in TIER_1_SYMS:
+    if t in TIER_1_SYMS or "GOLD" in t:
         return "Tier 1 (0.45%)", 0.45
     elif t in TIER_2_SYMS:
         return "Tier 2 (0.55%)", 0.55
-    elif t in TIER_4_SYMS:
+    elif t in TIER_4_SYMS or any(k in t for k in ("SILVER", "CRUDE", "NATURALGAS", "NATGAS", "COPPER")):
         return "Tier 4 (0.85%)", 0.85
     else:
         return "Tier 3 (0.70%)", 0.70
@@ -171,10 +211,10 @@ def dhan_headers() -> dict:
     }
 
 
-def load_dhan_instrument_map(symbols: list) -> dict:
+def load_dhan_instrument_map(nse_symbols: list) -> dict:
     inst_map = {}
     for idx_sym, info in INDEX_SECURITY_IDS.items():
-        if idx_sym in symbols:
+        if idx_sym in nse_symbols:
             inst_map[idx_sym] = info.copy()
 
     eq_lookup = {}
@@ -239,9 +279,9 @@ def load_dhan_instrument_map(symbols: list) -> dict:
                 opt_df["ROOT_SYM"] = opt_df["SEM_CUSTOM_SYMBOL"].astype(str).str.split().str[0].str.strip().str.upper()
                 lot_lookup.update(opt_df.groupby("ROOT_SYM")["SEM_LOT_SIZE"].first().to_dict())
         except Exception as e:
-            print(f"[WARN] Scrip master fallback error: {e}")
+            print(f"[WARN] Scrip master error: {e}")
 
-    for sym in symbols:
+    for sym in nse_symbols:
         if sym in inst_map:
             continue
         s_up = sym.upper().strip()
@@ -252,11 +292,12 @@ def load_dhan_instrument_map(symbols: list) -> dict:
                 "exchangeSegment": "NSE_EQ",
                 "instrument": "EQUITY",
                 "lotSize": int(float(lot_lookup.get(s_up, 1) or 1)),
+                "is_mcx": False,
             }
     return inst_map
 
 
-def fetch_dhan_intraday_5m(inst_info: dict, days_back: int = 5) -> pd.DataFrame:
+def fetch_dhan_intraday_5m(inst_info: dict, days_back: int = 5, drop_unclosed_bar: bool = True) -> pd.DataFrame:
     now_ist = datetime.now(IST)
     from_dt = (now_ist - timedelta(days=days_back)).strftime("%Y-%m-%d")
     to_dt   = (now_ist + timedelta(days=1)).strftime("%Y-%m-%d")
@@ -292,7 +333,19 @@ def fetch_dhan_intraday_5m(inst_info: dict, days_back: int = 5) -> pd.DataFrame:
             "close": np.array(data["close"], dtype=float),
             "volume": np.array(data.get("volume", [0] * len(ts)), dtype=float),
         })
-        return df.dropna(subset=["open", "high", "low", "close"]).reset_index(drop=True)
+        df = df.dropna(subset=["open", "high", "low", "close"]).sort_values("datetime").reset_index(drop=True)
+
+        # Keep strictly inside NSE session hours (09:15 to 15:29 IST)
+        mins = df["datetime"].dt.hour * 60 + df["datetime"].dt.minute
+        df = df[(mins >= 9 * 60 + 15) & (mins <= 15 * 60 + 29)].reset_index(drop=True)
+
+        # CRITICAL FIX: Drop the currently forming unclosed 5m bar so we NEVER take phantom entries on unconfirmed bars
+        if drop_unclosed_bar and not df.empty:
+            last_bar_end = df["datetime"].iloc[-1] + timedelta(minutes=5)
+            if now_ist < last_bar_end:
+                df = df.iloc[:-1].reset_index(drop=True)
+
+        return df
     except Exception:
         return pd.DataFrame()
 
@@ -365,7 +418,7 @@ def calc_atm_option_leg(spot_entry: float, spot_exit: float, hold_mins: float, i
 
 
 # ==========================================
-# 5. INDICATORS & DUAL-STRATEGY ENGINE
+# 5. INDICATORS & EXACT PINE TRI-STRATEGY ENGINE (S1, S2 & S3)
 # ==========================================
 def wilder_rma(series: pd.Series, length: int) -> pd.Series:
     return series.ewm(alpha=1.0 / length, min_periods=length, adjust=False).mean()
@@ -448,11 +501,12 @@ def prepare_symbol_df(df: pd.DataFrame) -> pd.DataFrame:
 
     prev_close = df["close"].shift(1)
     tr1 = pd.concat([df["high"] - df["low"], (df["high"] - prev_close).abs(), (df["low"] - prev_close).abs()], axis=1).max(axis=1)
-    df["atr1"] = tr1
-    df["atr"]  = wilder_rma(tr1, 14)
+    df["atr1"]  = tr1
+    df["atr"]   = wilder_rma(tr1, 14)
     df["di_plus"], df["di_minus"], df["adx"] = calc_adx(df["high"], df["low"], df["close"], ADX_LEN)
-    df["rsi"]   = calc_rsi(df["close"], 14)
-    df["ema20"] = df["close"].ewm(span=20, adjust=False).mean()
+    df["rsi"]   = calc_rsi(df["close"], S2_RSI_LEN)
+    df["ema9"]  = df["close"].ewm(span=EMA9_LEN, adjust=False).mean()
+    df["ema20"] = df["close"].ewm(span=EMA20_LEN, adjust=False).mean()
     df["st_val"], df["st_dir"] = calc_supertrend(df["high"], df["low"], df["close"], ST_PERIOD, ST_FACTOR)
 
     log_ret = np.log(df["close"] / df["close"].shift(1))
@@ -476,6 +530,8 @@ def prepare_symbol_df(df: pd.DataFrame) -> pd.DataFrame:
     st_flip = df["st_dir"].diff().fillna(0) != 0
     df["bars_since_flip"] = df.groupby(st_flip.cumsum()).cumcount()
 
+    df["pd_eq"] = (df["high"].rolling(PD_LOOKBACK).max() + df["low"].rolling(PD_LOOKBACK).min()) / 2.0
+
     df_15 = (
         df.set_index("datetime")
         .resample("15min", origin="start_day", offset="15min")
@@ -485,7 +541,7 @@ def prepare_symbol_df(df: pd.DataFrame) -> pd.DataFrame:
     if len(df_15) >= 20:
         _, htf_st_dir = calc_supertrend(df_15["high"], df_15["low"], df_15["close"], ST_PERIOD, ST_FACTOR)
         df_15["conf_st_dir"] = pd.Series(htf_st_dir, index=df_15.index).shift(1)
-        df_15["conf_ema"]    = df_15["close"].ewm(span=20, adjust=False).mean().shift(1)
+        df_15["conf_ema"]    = df_15["close"].ewm(span=EMA20_LEN, adjust=False).mean().shift(1)
         df_15["conf_close"]  = df_15["close"].shift(1)
         df = pd.merge_asof(df, df_15[["conf_st_dir", "conf_ema", "conf_close"]].reset_index(), on="datetime", direction="backward")
     else:
@@ -496,62 +552,74 @@ def prepare_symbol_df(df: pd.DataFrame) -> pd.DataFrame:
 
 def simulate_strategy_on_symbol(sym: str, df_prep: pd.DataFrame, lot_size: int, strat_id: int) -> tuple:
     """
-    Runs either Strategy 1 or Strategy 2 on df_prep:
-      - Strategy 1 (strat_id=1): Classic Trend-Day v2 (09:25 IST start, 0.50x ATR SL, no RSI/EMA20/NIFTY cap)
-      - Strategy 2 (strat_id=2): Anti-SL Shielded v2 (09:40 IST start, 0.75x ATR SL + next-bar exit, RSI 55-72/28-45, 20 EMA slope + 2.0x ATR cap, NIFTY regime, BE Lock)
-    Returns:
-      (closed_trades_list, live_block_status_dict)
+    Exact 1:1 port of Pine Script v5 Strategy 1, Strategy 2, and Strategy 3:
+      - Strategy 1 (strat_id=1): Classic Trend-Day v2 (09:25 IST, 9 EMA Retest + FLIP EMA9, 0.5x ATR SL)
+      - Strategy 2 (strat_id=2): Anti-SL Shielded v2 (09:40 IST, RSI >=55/<=45 + 20EMA slope + NIFTY 50 + 1.0x ATR SL + BE Lock)
+      - Strategy 3 (strat_id=3): SMC Retracement (FVG + Order Block Pullback with 2-of-4 Confluence Score, 0.5x ATR SL)
+    CRITICAL FIX:
+      - Removed `trade_state = 0` silent reset on `cur_day != d` without closing, and enforced `is_today_bar`
+        only on the true latest date (`today_str`), preventing historical yesterday trades from appearing as ACTIVE today.
+      - Strict `not np.isnan(...)` checks on HTF 15m, NIFTY 50, ADX, and CPR so missing bars never bypass filters.
     """
     tier_name, tgt_pct = get_symbol_tier_info(sym)
     n = len(df_prep)
     if n < 30:
         return [], {
             "symbol": sym, "tier": tier_name, "ltp": 0.0, "status": "IDLE",
-            "side": "-", "setup": "-", "entry_px": None, "sl_px": None, "tp_px": None, "entry_time": "-"
+            "side": "-", "setup": "-", "entry_px": None, "sl_px": None, "tp_px": None, "entry_time": "-", "live_pnl_pct": 0.0
         }
 
-    first_min_day = 565 if strat_id == 1 else 580   # 09:25 vs 09:40 IST
-    atr_sl_mult   = 0.50 if strat_id == 1 else 0.75
-    use_shields   = (strat_id == 2)
-    use_be_lock   = (strat_id == 2)
-    next_bar_only = (strat_id == 2)
+    sess_start_mins = 9 * 60 + 15
+    eff_last_hr     = LAST_ENTRY_HOUR
+    eff_last_mn     = LAST_ENTRY_MIN
 
-    highs  = df_prep["high"].to_numpy()
-    lows   = df_prep["low"].to_numpy()
-    opens  = df_prep["open"].to_numpy()
-    closes = df_prep["close"].to_numpy()
-    vols   = df_prep["volume"].to_numpy()
-    atrs   = df_prep["atr"].to_numpy()
-    st_v   = df_prep["st_val"].to_numpy()
-    st_d   = df_prep["st_dir"].to_numpy()
-    adxs   = df_prep["adx"].to_numpy()
-    rsis   = df_prep["rsi"].to_numpy()
-    ema20s = df_prep["ema20"].to_numpy()
-    n_bull = df_prep["nifty_bull"].fillna(True).to_numpy()
-    n_bear = df_prep["nifty_bear"].fillna(True).to_numpy()
-    dip    = df_prep["di_plus"].to_numpy()
-    dim    = df_prep["di_minus"].to_numpy()
-    vwaps  = df_prep["vwap"].to_numpy()
-    chops  = df_prep["chop"].to_numpy()
-    bsf    = df_prep["bars_since_flip"].to_numpy()
-    vsma   = df_prep["vol_sma"].to_numpy()
-    cpr_t  = df_prep["cpr_top"].to_numpy()
-    cpr_b  = df_prep["cpr_bot"].to_numpy()
-    htf_d  = df_prep["conf_st_dir"].to_numpy()
-    htf_e  = df_prep["conf_ema"].to_numpy()
-    htf_c  = df_prep["conf_close"].to_numpy()
-    ivs    = df_prep["iv"].to_numpy()
-    dts    = df_prep["datetime"].tolist()
-    dates  = df_prep["date"].tolist()
+    highs   = df_prep["high"].to_numpy()
+    lows    = df_prep["low"].to_numpy()
+    opens   = df_prep["open"].to_numpy()
+    closes  = df_prep["close"].to_numpy()
+    vols    = df_prep["volume"].to_numpy()
+    atrs    = df_prep["atr"].to_numpy()
+    st_v    = df_prep["st_val"].to_numpy()
+    st_d    = df_prep["st_dir"].to_numpy()
+    adxs    = df_prep["adx"].to_numpy()
+    rsis    = df_prep["rsi"].to_numpy()
+    ema9s   = df_prep["ema9"].to_numpy()
+    ema20s  = df_prep["ema20"].to_numpy()
+    n_bull  = df_prep["nifty_bull"].fillna(False).to_numpy()
+    n_bear  = df_prep["nifty_bear"].fillna(False).to_numpy()
+    dip     = df_prep["di_plus"].to_numpy()
+    dim     = df_prep["di_minus"].to_numpy()
+    vwaps   = df_prep["vwap"].to_numpy()
+    chops   = df_prep["chop"].to_numpy()
+    bsf     = df_prep["bars_since_flip"].to_numpy()
+    vsma    = df_prep["vol_sma"].to_numpy()
+    cpr_t   = df_prep["cpr_top"].to_numpy()
+    cpr_b   = df_prep["cpr_bot"].to_numpy()
+    pd_eq   = df_prep["pd_eq"].to_numpy()
+    htf_d   = df_prep["conf_st_dir"].to_numpy()
+    htf_e   = df_prep["conf_ema"].to_numpy()
+    htf_c   = df_prep["conf_close"].to_numpy()
+    ivs     = df_prep["iv"].to_numpy()
+    dts     = df_prep["datetime"].tolist()
+    dates   = df_prep["date"].tolist()
     has_vol = bool(df_prep["has_vol"].iloc[0])
 
     last_sh, sh_broken = np.nan, False
     last_sl, sl_broken = np.nan, False
-    bull_ob_top, bull_ob_bot, bull_ob_exp, bull_ob_used = np.nan, np.nan, -1, True
-    bear_ob_top, bear_ob_bot, bear_ob_exp, bear_ob_used = np.nan, np.nan, -1, True
+    last_ssl_sweep_bar = -999
+    last_bsl_sweep_bar = -999
 
-    flip_mid_up, flip_bar_up, flip_up_broke, flip_up_used = np.nan, -1, False, False
-    flip_mid_dn, flip_bar_dn, flip_dn_broke, flip_dn_used = np.nan, -1, False, False
+    bull_ob_top, bull_ob_bot, bull_ob_bar, bull_ob_exp, bull_ob_used = np.nan, np.nan, -1, -1, True
+    bear_ob_top, bear_ob_bot, bear_ob_bar, bear_ob_exp, bear_ob_used = np.nan, np.nan, -1, -1, True
+
+    bull_fvg_top, bull_fvg_bot, bull_fvg_bar, bull_fvg_exp, bull_fvg_used = np.nan, np.nan, -1, -1, True
+    bear_fvg_top, bear_fvg_bot, bear_fvg_bar, bear_fvg_exp, bear_fvg_used = np.nan, np.nan, -1, -1, True
+
+    flip_bar_up, flip_up_used = -999, False
+    flip_bar_dn, flip_dn_used = -999, False
+
+    is_choppy_mkt_arr  = np.ones(n, dtype=bool)
+    is_choppy_flip_arr = np.ones(n, dtype=bool)
 
     trade_state = 0
     entry_px, sl_px, tp_px = np.nan, np.nan, np.nan
@@ -574,6 +642,21 @@ def simulate_strategy_on_symbol(sym: str, df_prep: pd.DataFrame, lot_size: int, 
             cur_day = d
             last_day_signal = None
 
+        if not np.isnan(atrs[i]) and not np.isnan(cpr_t[i]) and not np.isnan(chops[i]):
+            cpr_w_pct  = ((cpr_t[i] - cpr_b[i]) / closes[i]) * 100.0
+            vwap_d_pct = (abs(closes[i] - vwaps[i]) / closes[i]) * 100.0
+            chop_ok = (not USE_CHOP_IDX) or (chops[i] < CHOP_MAX)
+            cool_ok = (not USE_ST_COOL) or (bsf[i] >= ST_MIN_BARS)
+            cprw_ok = (not USE_CPR_WIDTH) or (cpr_w_pct <= MAX_CPR_PCT)
+            vwpd_ok = vwap_d_pct >= MIN_VWAP_DIST
+            is_choppy_no_cool    = not (chop_ok and cprw_ok and vwpd_ok)
+            is_choppy_mkt_arr[i] = is_choppy_no_cool or (not cool_ok)
+            is_choppy_flip_arr[i] = not (cprw_ok and vwpd_ok and ((not FLIP_USE_CHOP) or chop_ok))
+        else:
+            is_choppy_no_cool = True
+            is_choppy_mkt_arr[i] = True
+            is_choppy_flip_arr[i] = True
+
         piv_idx = i - SWING_LEN
         if piv_idx >= SWING_LEN:
             win_h = highs[piv_idx - SWING_LEN : piv_idx + SWING_LEN + 1]
@@ -582,6 +665,13 @@ def simulate_strategy_on_symbol(sym: str, df_prep: pd.DataFrame, lot_size: int, 
                 last_sh, sh_broken = highs[piv_idx], False
             if lows[piv_idx] == np.min(win_l):
                 last_sl, sl_broken = lows[piv_idx], False
+
+        ssl_sweep = (not np.isnan(last_sl)) and (not sl_broken) and (lows[i] < last_sl) and (closes[i] > last_sl)
+        bsl_sweep = (not np.isnan(last_sh)) and (not sh_broken) and (highs[i] > last_sh) and (closes[i] < last_sh)
+        if ssl_sweep:
+            last_ssl_sweep_bar = i
+        if bsl_sweep:
+            last_bsl_sweep_bar = i
 
         if not bull_ob_used and not np.isnan(bull_ob_bot) and closes[i] < bull_ob_bot:
             bull_ob_used = True
@@ -592,166 +682,260 @@ def simulate_strategy_on_symbol(sym: str, df_prep: pd.DataFrame, lot_size: int, 
             sh_broken = True
             for k in range(1, 11):
                 if i - k >= 0 and closes[i - k] < opens[i - k]:
-                    bull_ob_top, bull_ob_bot, bull_ob_exp, bull_ob_used = highs[i - k], lows[i - k], i + BOX_EXTEND, False
+                    bull_ob_top, bull_ob_bot, bull_ob_bar, bull_ob_exp, bull_ob_used = highs[i - k], lows[i - k], i, i + BOX_EXTEND, False
                     break
 
         if not np.isnan(last_sl) and not sl_broken and closes[i] < last_sl and closes[i - 1] >= last_sl:
             sl_broken = True
             for k in range(1, 11):
                 if i - k >= 0 and closes[i - k] > opens[i - k]:
-                    bear_ob_top, bear_ob_bot, bear_ob_exp, bear_ob_used = highs[i - k], lows[i - k], i + BOX_EXTEND, False
+                    bear_ob_top, bear_ob_bot, bear_ob_bar, bear_ob_exp, bear_ob_used = highs[i - k], lows[i - k], i, i + BOX_EXTEND, False
                     break
 
-        if st_d[i] == -1 and st_d[i - 1] == 1:
-            flip_mid_up, flip_bar_up, flip_up_broke, flip_up_used = (highs[i] + lows[i]) / 2.0, i, False, False
-        elif not np.isnan(flip_mid_up) and closes[i] < flip_mid_up:
-            flip_up_broke = True
+        if not bull_fvg_used and not np.isnan(bull_fvg_bot) and closes[i] < bull_fvg_bot:
+            bull_fvg_used = True
+        if not bear_fvg_used and not np.isnan(bear_fvg_top) and closes[i] > bear_fvg_top:
+            bear_fvg_used = True
 
+        if not np.isnan(atrs[i]):
+            if (lows[i] > highs[i - 2]) and ((lows[i] - highs[i - 2]) >= (atrs[i] * FVG_MIN_ATR)):
+                bull_fvg_top, bull_fvg_bot, bull_fvg_bar, bull_fvg_exp, bull_fvg_used = lows[i], highs[i - 2], i, i + BOX_EXTEND, False
+            if (highs[i] < lows[i - 2]) and ((lows[i - 2] - highs[i]) >= (atrs[i] * FVG_MIN_ATR)):
+                bear_fvg_top, bear_fvg_bot, bear_fvg_bar, bear_fvg_exp, bear_fvg_used = lows[i - 2], highs[i], i, i + BOX_EXTEND, False
+
+        if st_d[i] == -1 and st_d[i - 1] == 1:
+            flip_bar_up, flip_up_used = i, False
         if st_d[i] == 1 and st_d[i - 1] == -1:
-            flip_mid_dn, flip_bar_dn, flip_dn_broke, flip_dn_used = (highs[i] + lows[i]) / 2.0, i, False, False
-        elif not np.isnan(flip_mid_dn) and closes[i] > flip_mid_dn:
-            flip_dn_broke = True
+            flip_bar_dn, flip_dn_used = i, False
 
         hr, mn = dt.hour, dt.minute
-        mins_day = hr * 60 + mn
-        in_entry_time = (first_min_day <= mins_day <= (LAST_ENTRY_HOUR * 60 + LAST_ENTRY_MIN))
-        is_eod_bar    = (hr == EOD_HOUR and mn >= EOD_MIN) or (hr > EOD_HOUR)
+        mins_day       = hr * 60 + mn
+        mins_from_open = mins_day - sess_start_mins
+        base_time_ok   = (hr < eff_last_hr) or (hr == eff_last_hr and mn <= eff_last_mn)
+        is_eod_bar     = (hr == EOD_HOUR and mn >= EOD_MIN) or (hr > EOD_HOUR)
 
-        # A. CHECK ENTRIES
+        if strat_id == 1:
+            in_entry_time = base_time_ok and (mins_from_open >= 10)
+        elif strat_id == 2:
+            in_entry_time = base_time_ok and (mins_from_open >= S2_START_MINS)
+        else:
+            in_entry_time = base_time_ok and (mins_from_open >= 5)
+
+        # A. CHECK ENTRIES (Strict non-NaN validation matching TradingView)
         if trade_state == 0 and in_entry_time and daily_trades < MAX_TRADES_PER_SYM_DAY and not is_eod_bar:
-            if not np.isnan(atrs[i - 1]) and not np.isnan(cpr_t[i - 1]) and not np.isnan(st_v[i - 1]):
-                cpr_w_pct  = ((cpr_t[i - 1] - cpr_b[i - 1]) / closes[i - 1]) * 100.0
-                vwap_d_pct = (abs(closes[i - 1] - vwaps[i - 1]) / closes[i - 1]) * 100.0
+            if not np.isnan(atrs[i - 1]) and not np.isnan(cpr_t[i]) and not np.isnan(st_v[i - 1]) and not np.isnan(adxs[i - 1]):
+                htf_bull = (not USE_HTF) or ((not np.isnan(htf_d[i])) and (htf_d[i] == -1) and (htf_c[i] > htf_e[i]))
+                htf_bear = (not USE_HTF) or ((not np.isnan(htf_d[i])) and (htf_d[i] == 1)  and (htf_c[i] < htf_e[i]))
 
-                chop_ok = chops[i - 1] < CHOP_MAX
-                cool_ok = bsf[i - 1] >= ST_MIN_BARS
-                cprw_ok = cpr_w_pct <= MAX_CPR_PCT
-                vwpd_ok = vwap_d_pct >= MIN_VWAP_DIST
+                vol_ok   = (not USE_VOL) or (not has_vol) or ((not np.isnan(vsma[i - 2])) and (vols[i - 2] >= vsma[i - 2] * VOL_MULT))
+                adx_base = (adxs[i - 1] >= ADX_MIN) and ((not ADX_RISING) or (adxs[i - 1] > adxs[i - 1 - ADX_RISE_BARS]))
+                adx_ce   = (not USE_ADX) or (adx_base and (dip[i - 1] > dim[i - 1]))
+                adx_pe   = (not USE_ADX) or (adx_base and (dim[i - 1] > dip[i - 1]))
 
-                is_choppy_mkt  = not (chop_ok and cool_ok and cprw_ok and vwpd_ok)
-                is_choppy_flip = not (cprw_ok and vwpd_ok)
-
-                htf_bull = (np.isnan(htf_d[i - 1])) or ((htf_d[i - 1] == -1) and (htf_c[i - 1] > htf_e[i - 1]))
-                htf_bear = (np.isnan(htf_d[i - 1])) or ((htf_d[i - 1] == 1)  and (htf_c[i - 1] < htf_e[i - 1]))
-
-                vol_ok   = (not has_vol) or (np.isnan(vsma[i - 2])) or (vols[i - 2] >= vsma[i - 2] * VOL_MULT)
-                adx_base = (adxs[i - 1] >= ADX_MIN) and (adxs[i - 1] > adxs[i - 2])
-                adx_ce   = adx_base and (dip[i - 1] > dim[i - 1])
-                adx_pe   = adx_base and (dim[i - 1] > dip[i - 1])
-
-                cpr_ce   = closes[i - 1] > cpr_t[i - 1]
-                cpr_pe   = closes[i - 1] < cpr_b[i - 1]
+                cpr_ce   = (not USE_CPR) or (closes[i - 1] > cpr_t[i])
+                cpr_pe   = (not USE_CPR) or (closes[i - 1] < cpr_b[i])
                 vwap_ce  = closes[i - 1] > vwaps[i - 1]
                 vwap_pe  = closes[i - 1] < vwaps[i - 1]
 
-                if use_shields:
-                    rsi_ce = (not np.isnan(rsis[i - 1])) and (55.0 <= rsis[i - 1] <= 72.0)
-                    rsi_pe = (not np.isnan(rsis[i - 1])) and (28.0 <= rsis[i - 1] <= 45.0)
-                    ema_ce = (not np.isnan(ema20s[i - 1])) and (closes[i - 1] > ema20s[i - 1]) and (ema20s[i - 1] > ema20s[i - 2]) and ((closes[i - 1] - ema20s[i - 1]) <= atrs[i - 1] * 2.0)
-                    ema_pe = (not np.isnan(ema20s[i - 1])) and (closes[i - 1] < ema20s[i - 1]) and (ema20s[i - 1] < ema20s[i - 2]) and ((ema20s[i - 1] - closes[i - 1]) <= atrs[i - 1] * 2.0)
-                    shield_ce = rsi_ce and ema_ce and bool(n_bull[i - 1])
-                    shield_pe = rsi_pe and ema_pe and bool(n_bear[i - 1])
-                else:
-                    shield_ce = True
-                    shield_pe = True
-
-                # 1. RETEST
+                # 1. 9 EMA Touch & Return Retest
                 c1_rng  = highs[i - 2] - lows[i - 2]
                 c1_body = abs(closes[i - 2] - opens[i - 2])
-                c1_mid  = (highs[i - 2] + lows[i - 2]) / 2.0
-                imp_ce  = (closes[i - 2] > opens[i - 2]) and (closes[i - 2] > st_v[i - 2]) and (c1_body >= atrs[i - 2] * C1_MIN_ATR) and (c1_body >= c1_rng * C1_BODY_RATIO) and vol_ok
-                imp_pe  = (closes[i - 2] < opens[i - 2]) and (closes[i - 2] < st_v[i - 2]) and (c1_body >= atrs[i - 2] * C1_MIN_ATR) and (c1_body >= c1_rng * C1_BODY_RATIO) and vol_ok
+                imp_ce  = (closes[i - 2] > opens[i - 2]) and (c1_body >= atrs[i - 2] * C1_MIN_ATR) and (c1_body >= c1_rng * C1_BODY_RATIO) and vol_ok
+                imp_pe  = (closes[i - 2] < opens[i - 2]) and (c1_body >= atrs[i - 2] * C1_MIN_ATR) and (c1_body >= c1_rng * C1_BODY_RATIO) and vol_ok
 
-                ret_ce  = imp_ce and (closes[i - 1] >= c1_mid) and (lows[i - 1] >= lows[i - 2]) and (st_d[i - 1] == -1) and cpr_ce and vwap_ce and adx_ce and (not is_choppy_mkt) and htf_bull and shield_ce
-                ret_pe  = imp_pe and (closes[i - 1] <= c1_mid) and (highs[i - 1] <= highs[i - 2]) and (st_d[i - 1] == 1)  and cpr_pe and vwap_pe and adx_pe and (not is_choppy_mkt) and htf_bear and shield_pe
+                c2_ema9_ce = (lows[i - 1] <= ema9s[i - 1] + atrs[i - 1] * TOUCH_TOL) and (closes[i - 1] > ema9s[i - 1]) and (closes[i - 1] > opens[i - 1]) and (lows[i - 1] >= lows[i - 2])
+                c2_ema9_pe = (highs[i - 1] >= ema9s[i - 1] - atrs[i - 1] * TOUCH_TOL) and (closes[i - 1] < ema9s[i - 1]) and (closes[i - 1] < opens[i - 1]) and (highs[i - 1] <= highs[i - 2])
 
-                # 2. SMC OB
-                ob_ce   = (not bull_ob_used) and (not np.isnan(bull_ob_top)) and (i <= bull_ob_exp) and (lows[i] <= bull_ob_top) and (closes[i] > bull_ob_bot) and (closes[i] > opens[i]) and (st_d[i] == -1) and (closes[i] > vwaps[i]) and adx_ce and cpr_ce and (not is_choppy_mkt) and htf_bull and shield_ce
-                ob_pe   = (not bear_ob_used) and (not np.isnan(bear_ob_top)) and (i <= bear_ob_exp) and (highs[i] >= bear_ob_bot) and (closes[i] < bear_ob_top) and (closes[i] < opens[i]) and (st_d[i] == 1)  and (closes[i] < vwaps[i]) and adx_pe and cpr_pe and (not is_choppy_mkt) and htf_bear and shield_pe
+                core_ret_ce = imp_ce and c2_ema9_ce and (st_d[i - 1] == -1) and cpr_ce and vwap_ce and adx_ce
+                core_ret_pe = imp_pe and c2_ema9_pe and (st_d[i - 1] == 1)  and cpr_pe and vwap_pe and adx_pe
 
-                # 3. FLIP50
-                age_up  = (i - 1) - flip_bar_up
-                age_dn  = (i - 1) - flip_bar_dn
-                flp_ce  = (not flip_up_used) and (not flip_up_broke) and (FLIP_MIN_BARS <= age_up <= FLIP_MAX_BARS) and (st_d[i - 1] == -1) and (lows[i - 1] <= flip_mid_up + atrs[i - 1] * FLIP_TOUCH_TOL) and (closes[i - 1] > flip_mid_up) and (closes[i - 1] > opens[i - 1]) and cpr_ce and vwap_ce and (dip[i - 1] > dim[i - 1]) and (not is_choppy_flip) and htf_bull and shield_ce
-                flp_pe  = (not flip_dn_used) and (not flip_dn_broke) and (FLIP_MIN_BARS <= age_dn <= FLIP_MAX_BARS) and (st_d[i - 1] == 1)  and (highs[i - 1] >= flip_mid_dn - atrs[i - 1] * FLIP_TOUCH_TOL) and (closes[i - 1] < flip_mid_dn) and (closes[i - 1] < opens[i - 1]) and cpr_pe and vwap_pe and (dim[i - 1] > dip[i - 1]) and (not is_choppy_flip) and htf_bear and shield_pe
+                # 2. FLIP EMA9
+                age_up   = (i - 1) - flip_bar_up
+                age_dn   = (i - 1) - flip_bar_dn
+                adx_d_ce = (not USE_ADX) or (dip[i - 1] > dim[i - 1])
+                adx_d_pe = (not USE_ADX) or (dim[i - 1] > dip[i - 1])
 
-                if ret_ce or ob_ce or flp_ce:
-                    is_ob = (not ret_ce) and ob_ce
+                core_flp_ce = USE_FLIP_EMA9 and (not flip_up_used) and (FLIP_MIN_BARS <= age_up <= FLIP_MAX_BARS) and (st_d[i - 1] == -1) and (lows[i - 1] <= ema9s[i - 1] + atrs[i - 1] * FLIP_TOUCH_TOL) and (closes[i - 1] > ema9s[i - 1]) and (closes[i - 1] > opens[i - 1]) and cpr_ce and vwap_ce and adx_d_ce
+                core_flp_pe = USE_FLIP_EMA9 and (not flip_dn_used) and (FLIP_MIN_BARS <= age_dn <= FLIP_MAX_BARS) and (st_d[i - 1] == 1)  and (highs[i - 1] >= ema9s[i - 1] - atrs[i - 1] * FLIP_TOUCH_TOL) and (closes[i - 1] < ema9s[i - 1]) and (closes[i - 1] < opens[i - 1]) and cpr_pe and vwap_pe and adx_d_pe
+
+                valid_bull_ob  = (not bull_ob_used)  and (not np.isnan(bull_ob_top))  and (i > bull_ob_bar)  and (i <= bull_ob_exp)
+                valid_bear_ob  = (not bear_ob_used)  and (not np.isnan(bear_ob_top))  and (i > bear_ob_bar)  and (i <= bear_ob_exp)
+                valid_bull_fvg = (not bull_fvg_used) and (not np.isnan(bull_fvg_top)) and (i > bull_fvg_bar) and (i <= bull_fvg_exp)
+                valid_bear_fvg = (not bear_fvg_used) and (not np.isnan(bear_fvg_top)) and (i > bear_fvg_bar) and (i <= bear_fvg_exp)
+
+                pd_pass_ce = (not SMC_USE_PD) or np.isnan(pd_eq[i]) or (closes[i] <= pd_eq[i])
+                pd_pass_pe = (not SMC_USE_PD) or np.isnan(pd_eq[i]) or (closes[i] >= pd_eq[i])
+
+                trig_ce = False
+                trig_pe = False
+                setup_tag = ""
+
+                if strat_id == 1:
+                    s1_ob_ce = (not S3_OWN_OB) and valid_bull_ob and (lows[i] <= bull_ob_top) and (closes[i] > bull_ob_bot) and (closes[i] > opens[i]) and pd_pass_ce and (st_d[i] == -1) and (closes[i] > vwaps[i]) and adx_ce and cpr_ce
+                    s1_ob_pe = (not S3_OWN_OB) and valid_bear_ob and (highs[i] >= bear_ob_bot) and (closes[i] < bear_ob_top) and (closes[i] < opens[i]) and pd_pass_pe and (st_d[i] == 1)  and (closes[i] < vwaps[i]) and adx_pe and cpr_pe
+
+                    s1_base_ce = (core_ret_ce or s1_ob_ce) and (not is_choppy_mkt_arr[i - 1]) and htf_bull
+                    s1_base_pe = (core_ret_pe or s1_ob_pe) and (not is_choppy_mkt_arr[i - 1]) and htf_bear
+                    s1_flip_ce = core_flp_ce and (not is_choppy_flip_arr[i - 1]) and htf_bull
+                    s1_flip_pe = core_flp_pe and (not is_choppy_flip_arr[i - 1]) and htf_bear
+
+                    if s1_base_ce or s1_flip_ce:
+                        trig_ce = True
+                        setup_tag = ("EMA9 RET" if core_ret_ce else "SMC OB") if s1_base_ce else "FLIP EMA9"
+                    elif s1_base_pe or s1_flip_pe:
+                        trig_pe = True
+                        setup_tag = ("EMA9 RET" if core_ret_pe else "SMC OB") if s1_base_pe else "FLIP EMA9"
+
+                elif strat_id == 2:
+                    ema20_ce = (closes[i - 1] > ema20s[i - 1]) and (ema20s[i - 1] > ema20s[i - 2])
+                    ema20_pe = (closes[i - 1] < ema20s[i - 1]) and (ema20s[i - 1] < ema20s[i - 2])
+                    rsi_ce   = (not np.isnan(rsis[i - 1])) and (rsis[i - 1] >= S2_RSI_BULL)
+                    rsi_pe   = (not np.isnan(rsis[i - 1])) and (rsis[i - 1] <= S2_RSI_BEAR)
+                    shd_ce   = ema20_ce and rsi_ce and bool(n_bull[i])
+                    shd_pe   = ema20_pe and rsi_pe and bool(n_bear[i])
+
+                    s2_ob_ce = (not S3_OWN_OB) and valid_bull_ob and (lows[i] <= bull_ob_top) and (closes[i] > bull_ob_bot) and (closes[i] > opens[i]) and pd_pass_ce and (st_d[i] == -1) and (closes[i] > vwaps[i]) and adx_ce and cpr_ce
+                    s2_ob_pe = (not S3_OWN_OB) and valid_bear_ob and (highs[i] >= bear_ob_bot) and (closes[i] < bear_ob_top) and (closes[i] < opens[i]) and pd_pass_pe and (st_d[i] == 1)  and (closes[i] < vwaps[i]) and adx_pe and cpr_pe
+
+                    s2_base_ce = (core_ret_ce or s2_ob_ce) and shd_ce and (not is_choppy_mkt_arr[i - 1]) and htf_bull
+                    s2_base_pe = (core_ret_pe or s2_ob_pe) and shd_pe and (not is_choppy_mkt_arr[i - 1]) and htf_bear
+                    s2_flip_ce = core_flp_ce and shd_ce and (not is_choppy_flip_arr[i - 1]) and htf_bull
+                    s2_flip_pe = core_flp_pe and shd_pe and (not is_choppy_flip_arr[i - 1]) and htf_bear
+
+                    if s2_base_ce or s2_flip_ce:
+                        trig_ce = True
+                        setup_tag = ("EMA9 RET" if core_ret_ce else "SMC OB") if s2_base_ce else "FLIP EMA9"
+                    elif s2_base_pe or s2_flip_pe:
+                        trig_pe = True
+                        setup_tag = ("EMA9 RET" if core_ret_pe else "SMC OB") if s2_base_pe else "FLIP EMA9"
+
+                elif strat_id == 3:
+                    s3_adx_ce  = (not S3_REQ_ADX) or adx_ce
+                    s3_adx_pe  = (not S3_REQ_ADX) or adx_pe
+                    s3_chop_ce = (not S3_USE_CHOP) or ((not is_choppy_no_cool) and htf_bull)
+                    s3_chop_pe = (not S3_USE_CHOP) or ((not is_choppy_no_cool) and htf_bear)
+                    s3_cpr_ce  = (not S3_USE_CPR) or (closes[i] > cpr_t[i])
+                    s3_cpr_pe  = (not S3_USE_CPR) or (closes[i] < cpr_b[i])
+
+                    s3_fvg_ce = S3_USE_FVG and valid_bull_fvg and (lows[i] <= bull_fvg_top) and (closes[i] > bull_fvg_bot) and (closes[i] > opens[i])
+                    s3_fvg_pe = S3_USE_FVG and valid_bear_fvg and (highs[i] >= bear_fvg_bot) and (closes[i] < bear_fvg_top) and (closes[i] < opens[i])
+                    s3_ob_ce  = S3_USE_OB  and valid_bull_ob  and (lows[i] <= bull_ob_top)  and (closes[i] > bull_ob_bot)  and (closes[i] > opens[i])
+                    s3_ob_pe  = S3_USE_OB  and valid_bear_ob  and (highs[i] >= bear_ob_bot)  and (closes[i] < bear_ob_top)  and (closes[i] < opens[i])
+
+                    s3_vol_c  = (not has_vol) or ((not np.isnan(vsma[i])) and (vols[i - 1] < vsma[i - 1] * 1.1) and (vols[i] >= vsma[i] * 1.15))
+                    s3_rsi_ce = (not np.isnan(rsis[i - 1])) and (rsis[i - 1] <= 52.0) and (rsis[i] > rsis[i - 1])
+                    s3_rsi_pe = (not np.isnan(rsis[i - 1])) and (rsis[i - 1] >= 48.0) and (rsis[i] < rsis[i - 1])
+                    s3_dyn    = (abs(closes[i] - vwaps[i]) <= atrs[i] * 1.5) or (abs(closes[i] - ema20s[i]) <= atrs[i] * 1.0)
+                    s3_swp_ce = (i - last_ssl_sweep_bar) <= S3_SWEEP_BARS
+                    s3_swp_pe = (i - last_bsl_sweep_bar) <= S3_SWEEP_BARS
+
+                    sc_ce = int(s3_vol_c) + int(s3_rsi_ce) + int(s3_dyn) + int(s3_swp_ce)
+                    sc_pe = int(s3_vol_c) + int(s3_rsi_pe) + int(s3_dyn) + int(s3_swp_pe)
+
+                    if (st_d[i] == -1) and (closes[i] > vwaps[i]) and s3_cpr_ce and pd_pass_ce and s3_adx_ce and s3_chop_ce and (sc_ce >= S3_MIN_SCORE) and (s3_ob_ce or s3_fvg_ce):
+                        trig_ce = True
+                        setup_tag = f"SMC OB {sc_ce}/4" if s3_ob_ce else f"SMC FVG {sc_ce}/4"
+                    elif (st_d[i] == 1) and (closes[i] < vwaps[i]) and s3_cpr_pe and pd_pass_pe and s3_adx_pe and s3_chop_pe and (sc_pe >= S3_MIN_SCORE) and (s3_ob_pe or s3_fvg_pe):
+                        trig_pe = True
+                        setup_tag = f"SMC OB {sc_pe}/4" if s3_ob_pe else f"SMC FVG {sc_pe}/4"
+
+                if trig_ce:
+                    is_smc_close = setup_tag.startswith("SMC OB") or setup_tag.startswith("SMC FVG")
+                    ep      = float(closes[i]) if is_smc_close else float(opens[i])
+                    atr_ref = float(atrs[i])   if is_smc_close else float(atrs[i - 1])
+                    sl_mult = S2_SL_MULT if strat_id == 2 else (S3_SL_MULT if strat_id == 3 else 0.5)
+                    buf     = atr_ref * sl_mult
+
+                    if setup_tag.startswith("SMC FVG"):
+                        sp = float(bull_fvg_bot) - buf
+                        bull_fvg_used = True
+                    elif setup_tag.startswith("SMC OB"):
+                        sp = float(bull_ob_bot) - buf
+                        bull_ob_used = True
+                    else:
+                        sp = min(float(lows[i - 1]), float(lows[i - 2])) - buf
+                        if setup_tag == "FLIP EMA9":
+                            flip_up_used = True
+
+                    if sp >= ep:
+                        sp = ep - (atr_ref * 0.75)
+
                     trade_state   = 1
                     entry_side    = "CE"
-                    entry_setup   = "RETEST" if ret_ce else ("SMC OB" if is_ob else "FLIP50")
-                    entry_px      = float(closes[i]) if is_ob else float(opens[i])
-                    atr_ref       = float(atrs[i]) if is_ob else float(atrs[i - 1])
-                    buf           = atr_ref * atr_sl_mult
-                    if is_ob:
-                        bull_ob_used  = True
-                        sl_px         = float(bull_ob_bot) - buf
-                        entry_at_open = False
-                    else:
-                        if entry_setup == "FLIP50":
-                            flip_up_used = True
-                        sl_px         = min(float(lows[i - 1]), float(lows[i - 2])) - buf
-                        entry_at_open = (not next_bar_only)
-                    max_sl_cap = atr_ref * (1.75 if strat_id == 2 else 1.50)
-                    if sl_px >= entry_px or (entry_px - sl_px) > max_sl_cap:
-                        sl_px = entry_px - (atr_ref * 1.2)
-                    tp_px         = entry_px * (1.0 + tgt_pct / 100.0)
+                    entry_setup   = setup_tag
+                    entry_px      = ep
+                    sl_px         = sp
+                    tp_px         = ep * (1.0 + tgt_pct / 100.0)
                     tp_reached    = False
                     is_trailing   = False
-                    peak_px       = entry_px
+                    peak_px       = ep
                     entry_dt      = dt
                     entry_iv      = float(ivs[i - 1])
                     entry_bar_idx = i
+                    entry_at_open = not is_smc_close
                     daily_trades += 1
                     last_day_signal = {"side": "CE", "setup": entry_setup, "entry_px": round(entry_px, 2), "sl_px": round(sl_px, 2), "tp_px": round(tp_px, 2), "entry_time": dt.strftime("%H:%M")}
 
-                elif ret_pe or ob_pe or flp_pe:
-                    is_ob = (not ret_pe) and ob_pe
+                elif trig_pe:
+                    is_smc_close = setup_tag.startswith("SMC OB") or setup_tag.startswith("SMC FVG")
+                    ep      = float(closes[i]) if is_smc_close else float(opens[i])
+                    atr_ref = float(atrs[i])   if is_smc_close else float(atrs[i - 1])
+                    sl_mult = S2_SL_MULT if strat_id == 2 else (S3_SL_MULT if strat_id == 3 else 0.5)
+                    buf     = atr_ref * sl_mult
+
+                    if setup_tag.startswith("SMC FVG"):
+                        sp = float(bear_fvg_top) + buf
+                        bear_fvg_used = True
+                    elif setup_tag.startswith("SMC OB"):
+                        sp = float(bear_ob_top) + buf
+                        bear_ob_used = True
+                    else:
+                        sp = max(float(highs[i - 1]), float(highs[i - 2])) + buf
+                        if setup_tag == "FLIP EMA9":
+                            flip_dn_used = True
+
+                    if sp <= ep:
+                        sp = ep + (atr_ref * 0.75)
+
                     trade_state   = -1
                     entry_side    = "PE"
-                    entry_setup   = "RETEST" if ret_pe else ("SMC OB" if is_ob else "FLIP50")
-                    entry_px      = float(closes[i]) if is_ob else float(opens[i])
-                    atr_ref       = float(atrs[i]) if is_ob else float(atrs[i - 1])
-                    buf           = atr_ref * atr_sl_mult
-                    if is_ob:
-                        bear_ob_used  = True
-                        sl_px         = float(bear_ob_top) + buf
-                        entry_at_open = False
-                    else:
-                        if entry_setup == "FLIP50":
-                            flip_dn_used = True
-                        sl_px         = max(float(highs[i - 1]), float(highs[i - 2])) + buf
-                        entry_at_open = (not next_bar_only)
-                    max_sl_cap = atr_ref * (1.75 if strat_id == 2 else 1.50)
-                    if sl_px <= entry_px or (sl_px - entry_px) > max_sl_cap:
-                        sl_px = entry_px + (atr_ref * 1.2)
-                    tp_px         = entry_px * (1.0 - tgt_pct / 100.0)
+                    entry_setup   = setup_tag
+                    entry_px      = ep
+                    sl_px         = sp
+                    tp_px         = ep * (1.0 - tgt_pct / 100.0)
                     tp_reached    = False
                     is_trailing   = False
-                    peak_px       = entry_px
+                    peak_px       = ep
                     entry_dt      = dt
                     entry_iv      = float(ivs[i - 1])
                     entry_bar_idx = i
+                    entry_at_open = not is_smc_close
                     daily_trades += 1
                     last_day_signal = {"side": "PE", "setup": entry_setup, "entry_px": round(entry_px, 2), "sl_px": round(sl_px, 2), "tp_px": round(tp_px, 2), "entry_time": dt.strftime("%H:%M")}
 
         # B. CHECK EXITS
         exit_window = (i > entry_bar_idx) or entry_at_open
+        use_be_lock = (strat_id == 2)
+        be_offset   = S2_BE_LOCK_PCT if strat_id == 2 else 0.05
+
         if trade_state == 1 and exit_window:
-            tp_hit = (not tp_reached) and (highs[i] >= tp_px)
-            sl_hit = lows[i] <= sl_px
+            tp_hit   = (not tp_reached) and (highs[i] >= tp_px)
+            sl_hit   = lows[i] <= sl_px
+            tp_first = tp_hit and (not sl_hit)
             exit_px, exit_reason = np.nan, ""
 
-            if tp_hit and not sl_hit:
-                tp_reached  = True
-                is_trailing = True
-                peak_px     = float(highs[i])
-                lock_lvl    = entry_px + (tp_px - entry_px) * POST_TGT_LOCK_FRAC
-                sl_px       = max(sl_px, lock_lvl)
+            if tp_first:
+                if TRAIL_AFTER_TGT:
+                    tp_reached  = True
+                    is_trailing = True
+                    peak_px     = float(highs[i])
+                    lock_lvl    = entry_px + (tp_px - entry_px) * POST_TGT_LOCK_FRAC
+                    if lock_lvl > sl_px:
+                        sl_px = lock_lvl
+                else:
+                    exit_px, exit_reason = tp_px, "TARGET HIT"
             elif sl_hit:
-                exit_px = float(opens[i]) if opens[i] < sl_px else sl_px
-                if tp_reached and exit_px < entry_px:
-                    exit_px = entry_px + (tp_px - entry_px) * POST_TGT_LOCK_FRAC
+                exit_px = min(float(opens[i]), sl_px)
                 exit_reason = "POST-TGT TRAIL EXIT" if tp_reached else ("ATR TRAIL EXIT" if is_trailing else "STOP LOSS")
             elif is_eod_bar:
                 exit_px, exit_reason = float(closes[i]), "EOD SQUARE-OFF"
@@ -787,30 +971,36 @@ def simulate_strategy_on_symbol(sym: str, df_prep: pd.DataFrame, lot_size: int, 
             else:
                 if tp_reached:
                     peak_px = max(peak_px, float(highs[i]))
-                    sl_px = max(sl_px, peak_px - float(atrs[i]) * POST_TGT_MUL)
+                    p_trail = peak_px - (float(atrs[i]) * POST_TGT_MUL)
+                    if p_trail > sl_px:
+                        sl_px = p_trail
                 elif PRE_TGT_TRAIL:
                     gain_pct = ((float(highs[i]) - entry_px) / entry_px) * 100.0
                     if gain_pct >= TRAIL_ACT_PCT:
                         is_trailing = True
-                        if use_be_lock:
-                            sl_px = max(sl_px, entry_px * 1.0005)
-                        sl_px = max(sl_px, float(closes[i]) - float(atrs[i]) * ATR_TRAIL_MUL)
+                        lock_sl   = entry_px * (1.0 + be_offset / 100.0) if use_be_lock else sl_px
+                        new_trail = max(float(closes[i]) - (float(atrs[i]) * ATR_TRAIL_MUL), lock_sl)
+                        if new_trail > sl_px:
+                            sl_px = new_trail
 
         elif trade_state == -1 and exit_window:
-            tp_hit = (not tp_reached) and (lows[i] <= tp_px)
-            sl_hit = highs[i] >= sl_px
+            tp_hit   = (not tp_reached) and (lows[i] <= tp_px)
+            sl_hit   = highs[i] >= sl_px
+            tp_first = tp_hit and (not sl_hit)
             exit_px, exit_reason = np.nan, ""
 
-            if tp_hit and not sl_hit:
-                tp_reached  = True
-                is_trailing = True
-                peak_px     = float(lows[i])
-                lock_lvl    = entry_px - (entry_px - tp_px) * POST_TGT_LOCK_FRAC
-                sl_px       = min(sl_px, lock_lvl)
+            if tp_first:
+                if TRAIL_AFTER_TGT:
+                    tp_reached  = True
+                    is_trailing = True
+                    peak_px     = float(lows[i])
+                    lock_lvl    = entry_px - (entry_px - tp_px) * POST_TGT_LOCK_FRAC
+                    if lock_lvl < sl_px:
+                        sl_px = lock_lvl
+                else:
+                    exit_px, exit_reason = tp_px, "TARGET HIT"
             elif sl_hit:
-                exit_px = float(opens[i]) if opens[i] > sl_px else sl_px
-                if tp_reached and exit_px > entry_px:
-                    exit_px = entry_px - (entry_px - tp_px) * POST_TGT_LOCK_FRAC
+                exit_px = max(float(opens[i]), sl_px)
                 exit_reason = "POST-TGT TRAIL EXIT" if tp_reached else ("ATR TRAIL EXIT" if is_trailing else "STOP LOSS")
             elif is_eod_bar:
                 exit_px, exit_reason = float(closes[i]), "EOD SQUARE-OFF"
@@ -846,20 +1036,23 @@ def simulate_strategy_on_symbol(sym: str, df_prep: pd.DataFrame, lot_size: int, 
             else:
                 if tp_reached:
                     peak_px = min(peak_px, float(lows[i]))
-                    sl_px = min(sl_px, peak_px + float(atrs[i]) * POST_TGT_MUL)
+                    p_trail = peak_px + (float(atrs[i]) * POST_TGT_MUL)
+                    if p_trail < sl_px:
+                        sl_px = p_trail
                 elif PRE_TGT_TRAIL:
                     gain_pct = ((entry_px - float(lows[i])) / entry_px) * 100.0
                     if gain_pct >= TRAIL_ACT_PCT:
                         is_trailing = True
-                        if use_be_lock:
-                            sl_px = min(sl_px, entry_px * 0.9995)
-                        sl_px = min(sl_px, float(closes[i]) + float(atrs[i]) * ATR_TRAIL_MUL)
+                        lock_sl   = entry_px * (1.0 - be_offset / 100.0) if use_be_lock else sl_px
+                        new_trail = min(float(closes[i]) + (float(atrs[i]) * ATR_TRAIL_MUL), lock_sl)
+                        if new_trail < sl_px:
+                            sl_px = new_trail
 
-    # Build Live Block Status for Tab 1 / Tab 2 Wall
+    # CRITICAL FIX: Only mark ACTIVE if the trade belongs to the actual calendar today (IST)
+    today_ist_date = datetime.now(IST).date()
     last_ltp = round(float(closes[-1]), 2)
     last_dt_date = dates[-1]
-    latest_date_in_feed = max(dates)
-    is_today_bar = (last_dt_date == latest_date_in_feed)
+    is_today_bar = (last_dt_date == today_ist_date)
 
     if trade_state == 1 and is_today_bar:
         live_pct = round(((last_ltp - entry_px) / entry_px) * 100.0, 2)
@@ -898,14 +1091,14 @@ def simulate_strategy_on_symbol(sym: str, df_prep: pd.DataFrame, lot_size: int, 
 # ==========================================
 # 6. CSV MERGE & WEB DASHBOARD JSON BUILDER
 # ==========================================
-def merge_and_save_csv(new_trades: list, csv_path: Path) -> pd.DataFrame:
+def merge_and_save_csv(new_trades: list, csv_path: Path, overwrite_mode: bool = False) -> pd.DataFrame:
     cols = [
         "Trade_ID", "Strategy", "Date", "Symbol", "Tier", "Setup", "Side",
         "Entry_Time", "Exit_Time", "Spot_Entry", "Spot_Exit", "Spot_PnL_%",
         "Exit_Reason", "Strike_ATM", "Opt_Entry", "Opt_Exit", "Qty",
         "Capital_Used", "Gross_PnL_Rs", "Total_Cost_Rs", "Net_PnL_Rs", "Net_ROI_%"
     ]
-    df_existing = pd.read_csv(csv_path) if csv_path.exists() else pd.DataFrame(columns=cols)
+    df_existing = pd.DataFrame(columns=cols) if overwrite_mode else (pd.read_csv(csv_path) if csv_path.exists() else pd.DataFrame(columns=cols))
     df_new = pd.DataFrame(new_trades, columns=cols) if new_trades else pd.DataFrame(columns=cols)
 
     combined = pd.concat([df_existing, df_new], ignore_index=True)
@@ -933,7 +1126,6 @@ def build_strategy_summary(df: pd.DataFrame) -> dict:
     total_charges = round(float(df["Total_Cost_Rs"].sum()), 2)
     net_pnl = round(float(df["Net_PnL_Rs"].sum()), 2)
 
-    # Calendar map: "YYYY-MM-DD" -> {trades, wins, net_pnl, gross_pnl, charges, trade_list}
     cal_map = {}
     for dt_str, grp in df.groupby("Date"):
         d_wins = int((grp["Net_PnL_Rs"] > 0).sum())
@@ -961,8 +1153,8 @@ def build_strategy_summary(df: pd.DataFrame) -> dict:
     }
 
 
-import threading
 _STATE_LOCK = threading.Lock()
+
 
 def load_engine_state(today_str: str) -> dict:
     if STATE_JSON_FILE.exists():
@@ -975,8 +1167,10 @@ def load_engine_state(today_str: str) -> dict:
             pass
     return {"date": today_str, "sent_keys": []}
 
+
 def save_engine_state(state: dict):
     STATE_JSON_FILE.write_text(json.dumps(state, indent=2), encoding="utf-8")
+
 
 def send_telegram(msg: str):
     if not TG_BOT_TOKEN or not TG_CHAT_ID:
@@ -996,8 +1190,7 @@ def send_telegram(msg: str):
 # ==========================================
 def main():
     now_ist = datetime.now(IST)
-    today_str = now_ist.strftime("%Y-%m-%d")
-    print(f"[{now_ist.strftime('%Y-%m-%d %H:%M:%S IST')}] Running Dual-Strategy Web Engine (Mode={RUN_MODE})...")
+    print(f"[{now_ist.strftime('%Y-%m-%d %H:%M:%S IST')}] Running Tri-Strategy (S1/S2/S3) Web Engine (Mode={RUN_MODE})...")
 
     if not DHAN_ACCESS_TOKEN or not DHAN_CLIENT_ID:
         print("[ERROR] Missing DHAN_CLIENT_ID or DHAN_ACCESS_TOKEN!")
@@ -1007,7 +1200,7 @@ def main():
 
     if RUN_MODE == "test":
         df_n = fetch_dhan_intraday_5m(inst_map["NIFTY"], days_back=5)
-        send_telegram(f"🧪 Dual-Strategy Web Engine TEST OK | Mapped: {len(inst_map)}/221 | NIFTY Bars: {len(df_n)}")
+        send_telegram(f"🧪 Tri-Strategy (S1/S2/S3) Engine TEST OK | Mapped: {len(inst_map)}/221 | NIFTY Closed Bars: {len(df_n)}")
         return
 
     def git_push_updates(msg: str):
@@ -1024,33 +1217,33 @@ def main():
         except Exception as ge:
             print(f"[GIT WARN] {ge}")
 
-    def execute_scan_cycle(days_back: int, send_live_alerts: bool = False):
+    def execute_scan_cycle(days_back: int, send_live_alerts: bool = False, overwrite_csv: bool = False):
         cycle_now = datetime.now(IST)
         cycle_today = cycle_now.strftime("%Y-%m-%d")
         engine_state = load_engine_state(cycle_today)
         sent_set = set(engine_state.get("sent_keys", []))
         print(f"[{cycle_now.strftime('%H:%M:%S IST')}] Starting 221-symbol scan (days_back={days_back}, alerts={send_live_alerts})...")
 
-        # Build NIFTY 50 regime dataframe for Strategy 2
+        # Exact Pine f_nifty_align(): (nStD[1] == -1 and close[1] > nEma[1])
         nifty_reg = pd.DataFrame()
         if "NIFTY" in inst_map:
-            df_n = fetch_dhan_intraday_5m(inst_map["NIFTY"], days_back=days_back)
+            df_n = fetch_dhan_intraday_5m(inst_map["NIFTY"], days_back=days_back, drop_unclosed_bar=True)
             if not df_n.empty:
                 df_n = prepare_symbol_df(df_n)
-                df_n["nifty_bull"] = (df_n["close"] > df_n["vwap"]) | (df_n["st_dir"] == -1)
-                df_n["nifty_bear"] = (df_n["close"] < df_n["vwap"]) | (df_n["st_dir"] == 1)
+                df_n["nifty_bull"] = (df_n["st_dir"].shift(1) == -1) & (df_n["close"].shift(1) > df_n["ema20"].shift(1))
+                df_n["nifty_bear"] = (df_n["st_dir"].shift(1) == 1)  & (df_n["close"].shift(1) < df_n["ema20"].shift(1))
                 nifty_reg = df_n[["datetime", "nifty_bull", "nifty_bear"]].sort_values("datetime").reset_index(drop=True)
 
-        s1_trades_all, s2_trades_all = [], []
-        s1_blocks_map, s2_blocks_map = {}, {}
+        s1_trades_all, s2_trades_all, s3_trades_all = [], [], []
+        s1_blocks_map, s2_blocks_map, s3_blocks_map = {}, {}, {}
 
         def _process_symbol(item):
             sym, info = item
             time.sleep(0.15)
-            df_raw = fetch_dhan_intraday_5m(info, days_back=days_back)
+            df_raw = fetch_dhan_intraday_5m(info, days_back=days_back, drop_unclosed_bar=True)
+            idle_b = {"symbol": sym, "tier": get_symbol_tier_info(sym)[0], "ltp": 0.0, "status": "IDLE", "side": "-", "setup": "-", "entry_px": None, "sl_px": None, "tp_px": None, "entry_time": "-", "live_pnl_pct": 0.0}
             if df_raw.empty or len(df_raw) < 35:
-                idle_b = {"symbol": sym, "tier": get_symbol_tier_info(sym)[0], "ltp": 0.0, "status": "IDLE", "side": "-", "setup": "-", "entry_px": None, "sl_px": None, "tp_px": None, "entry_time": "-", "live_pnl_pct": 0.0}
-                return sym, [], idle_b, [], idle_b
+                return sym, [], idle_b, [], idle_b, [], idle_b
 
             df_prep = prepare_symbol_df(df_raw)
             if not nifty_reg.empty and sym != "NIFTY":
@@ -1062,10 +1255,10 @@ def main():
             lot_sz = int(info.get("lotSize", 1))
             t1, b1 = simulate_strategy_on_symbol(sym, df_prep, lot_sz, strat_id=1)
             t2, b2 = simulate_strategy_on_symbol(sym, df_prep, lot_sz, strat_id=2)
+            t3, b3 = simulate_strategy_on_symbol(sym, df_prep, lot_sz, strat_id=3)
 
             if send_live_alerts:
-                # 1. Instant BUY CE / BUY PE Entry Alerts (fired immediately without waiting for other symbols)
-                for s_lbl, blk in [("Strategy 1", b1), ("Strategy 2 (Anti-SL)", b2)]:
+                for s_lbl, blk in [("Strategy 1", b1), ("Strategy 2 (Anti-SL)", b2), ("Strategy 3 (SMC)", b3)]:
                     if blk["status"] in ("ACTIVE_CE", "ACTIVE_PE"):
                         e_key = f"ENTRY_{cycle_today}_{s_lbl}_{sym}_{blk['side']}_{blk['entry_time']}"
                         with _STATE_LOCK:
@@ -1082,8 +1275,7 @@ def main():
                                 f"📊 <b>Tier:</b> {blk['tier']} | <b>Lot Size:</b> {lot_sz}",
                             ]))
 
-                # 2. Instant Paper Trade Exit Alerts for today's closed trades
-                for s_lbl, tr_list in [("Strategy 1", t1), ("Strategy 2 (Anti-SL)", t2)]:
+                for s_lbl, tr_list in [("Strategy 1", t1), ("Strategy 2 (Anti-SL)", t2), ("Strategy 3 (SMC)", t3)]:
                     for tr in tr_list:
                         if tr["Date"] == cycle_today:
                             x_key = f"EXIT_{tr['Trade_ID']}_{tr['Exit_Time']}"
@@ -1100,81 +1292,87 @@ def main():
                                     f"💰 <b>Net P&L:</b> ₹{tr['Net_PnL_Rs']:+,.2f} ({tr['Net_ROI_%']:+.1f}%)",
                                 ]))
 
-            return sym, t1, b1, t2, b2
+            return sym, t1, b1, t2, b2, t3, b3
 
         with ThreadPoolExecutor(max_workers=5) as pool:
             futures = [pool.submit(_process_symbol, kv) for kv in inst_map.items()]
             done = 0
             for fut in as_completed(futures):
                 done += 1
-                sym, t1, b1, t2, b2 = fut.result()
+                sym, t1, b1, t2, b2, t3, b3 = fut.result()
                 s1_trades_all.extend(t1)
                 s2_trades_all.extend(t2)
+                s3_trades_all.extend(t3)
                 s1_blocks_map[sym] = b1
                 s2_blocks_map[sym] = b2
+                s3_blocks_map[sym] = b3
                 if done % 40 == 0 or done == len(inst_map):
                     print(f"[PROGRESS] Processed {done}/{len(inst_map)} symbols...")
 
         engine_state["sent_keys"] = sorted(list(sent_set))
         save_engine_state(engine_state)
 
-        # Preserve exact 221-symbol grid order
         s1_blocks_ordered = [s1_blocks_map.get(s, {"symbol": s, "tier": get_symbol_tier_info(s)[0], "ltp": 0.0, "status": "IDLE", "side": "-", "setup": "-", "entry_px": None, "sl_px": None, "tp_px": None, "entry_time": "-", "live_pnl_pct": 0.0}) for s in WATCHLIST]
         s2_blocks_ordered = [s2_blocks_map.get(s, {"symbol": s, "tier": get_symbol_tier_info(s)[0], "ltp": 0.0, "status": "IDLE", "side": "-", "setup": "-", "entry_px": None, "sl_px": None, "tp_px": None, "entry_time": "-", "live_pnl_pct": 0.0}) for s in WATCHLIST]
+        s3_blocks_ordered = [s3_blocks_map.get(s, {"symbol": s, "tier": get_symbol_tier_info(s)[0], "ltp": 0.0, "status": "IDLE", "side": "-", "setup": "-", "entry_px": None, "sl_px": None, "tp_px": None, "entry_time": "-", "live_pnl_pct": 0.0}) for s in WATCHLIST]
 
-        # Merge into permanent unlimited paper-trading CSVs
-        df_s1_full = merge_and_save_csv(s1_trades_all, CSV_S1_FILE)
-        df_s2_full = merge_and_save_csv(s2_trades_all, CSV_S2_FILE)
+        df_s1_full = merge_and_save_csv(s1_trades_all, CSV_S1_FILE, overwrite_mode=overwrite_csv)
+        df_s2_full = merge_and_save_csv(s2_trades_all, CSV_S2_FILE, overwrite_mode=overwrite_csv)
+        df_s3_full = merge_and_save_csv(s3_trades_all, CSV_S3_FILE, overwrite_mode=overwrite_csv)
 
-        # Export docs/data.json consumed by GitHub Pages auto-refreshing UI
         web_payload = {
-            "updated_ist": now_ist.strftime("%Y-%m-%d %H:%M:%S IST"),
-            "date": today_str,
+            "updated_ist": cycle_now.strftime("%Y-%m-%d %H:%M:%S IST"),
+            "date": cycle_today,
             "total_symbols": len(WATCHLIST),
             "strategy1": {
-                "name": "Strategy 1 — Classic Trend-Day v2 (09:25 IST, 0.5x ATR SL)",
+                "name": "Strategy 1 — Classic Trend-Day v2 (09:25 IST, 9 EMA Retest + FLIP EMA9, 0.5x ATR SL)",
                 "blocks": s1_blocks_ordered,
                 "paper": build_strategy_summary(df_s1_full),
                 "csv_url": "strategy1_unlimited_trades.csv",
             },
             "strategy2": {
-                "name": "Strategy 2 — Anti-SL Shielded v2 (09:40 IST, RSI + 20EMA + NIFTY + BE Lock)",
+                "name": "Strategy 2 — Anti-SL Shielded v2 (09:40 IST, RSI + 20EMA + NIFTY + BE Lock, 1.0x ATR SL)",
                 "blocks": s2_blocks_ordered,
                 "paper": build_strategy_summary(df_s2_full),
                 "csv_url": "strategy2_unlimited_trades.csv",
             },
+            "strategy3": {
+                "name": "Strategy 3 — SMC Retracement (FVG + Order Block Pullback + 2/4 Confluence)",
+                "blocks": s3_blocks_ordered,
+                "paper": build_strategy_summary(df_s3_full),
+                "csv_url": "strategy3_unlimited_trades.csv",
+            },
         }
         WEB_DATA_JSON.write_text(json.dumps(web_payload, indent=2), encoding="utf-8")
-        print(f"[DONE] Saved {WEB_DATA_JSON} | S1 Total Trades: {len(df_s1_full)} | S2 Total Trades: {len(df_s2_full)}")
+        print(f"[DONE] Saved {WEB_DATA_JSON} | S1: {len(df_s1_full)} | S2: {len(df_s2_full)} | S3: {len(df_s3_full)}")
 
     if RUN_MODE == "seed60d":
-        execute_scan_cycle(days_back=60, send_live_alerts=False)
-        git_push_updates("chore: seed 60-day dual-strategy history & CSVs [skip ci]")
+        # Overwrites old deviated CSVs with clean 1:1 Pine-matched 60-day history
+        execute_scan_cycle(days_back=60, send_live_alerts=False, overwrite_csv=True)
+        git_push_updates("chore: seed clean 60-day S1/S2/S3 history & CSVs [skip ci]")
         return
 
     if RUN_MODE == "live":
-        execute_scan_cycle(days_back=5, send_live_alerts=True)
-        git_push_updates("chore: single live dual-strategy scan update [skip ci]")
+        execute_scan_cycle(days_back=5, send_live_alerts=True, overwrite_csv=False)
+        git_push_updates("chore: single live S1/S2/S3 scan update [skip ci]")
         return
 
-    # RUN_MODE == "live_day": Continuous 5-minute loop from morning until 15:20 IST
     print("[LIVE_DAY] Starting continuous market-hours loop until 15:20 IST...")
     while True:
         cur_ist = datetime.now(IST)
         mins_now = cur_ist.hour * 60 + cur_ist.minute
         if mins_now > (15 * 60 + 20):
             print(f"[{cur_ist.strftime('%H:%M:%S IST')}] Market closed (>15:20 IST). Final sync & exit.")
-            execute_scan_cycle(days_back=5, send_live_alerts=True)
-            git_push_updates("chore: final EOD dual-strategy update [skip ci]")
+            execute_scan_cycle(days_back=5, send_live_alerts=True, overwrite_csv=False)
+            git_push_updates("chore: final EOD tri-strategy update [skip ci]")
             break
 
         if mins_now >= (9 * 60 + 15):
-            execute_scan_cycle(days_back=5, send_live_alerts=True)
+            execute_scan_cycle(days_back=5, send_live_alerts=True, overwrite_csv=False)
             git_push_updates(f"chore: live 5m scan {cur_ist.strftime('%H:%M IST')} [skip ci]")
         else:
             print(f"[{cur_ist.strftime('%H:%M:%S IST')}] Waiting for market open (09:15 IST)...")
 
-        # Sleep until next 5-minute boundary + 8 seconds buffer for Dhan candle close
         now_sec = datetime.now(IST)
         sec_to_next_5m = 300 - ((now_sec.minute % 5) * 60 + now_sec.second) + 2
         time.sleep(max(5, sec_to_next_5m))
