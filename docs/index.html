@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>221 F&O Dual-Strategy Live Scanner & Unlimited Paper Trading</title>
+  <title>221 F&O Tri-Strategy Live Scanner & Unlimited Paper Trading [S1, S2 & S3]</title>
   <style>
     :root {
       --bg: #0b0f17;
@@ -18,6 +18,7 @@
       --amber: #f59e0b;
       --amber-bg: rgba(245, 158, 11, 0.16);
       --blue: #3b82f6;
+      --purple: #8b5cf6;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
     html, body { background: #0b0f17 !important; color: #e2e8f0 !important; min-height: 100vh; padding: 14px; }
@@ -41,16 +42,16 @@
     .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
     .tab-btn {
       background: var(--panel); color: var(--muted); border: 1px solid var(--border);
-      padding: 10px 16px; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 13px;
+      padding: 10px 15px; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 13px;
       transition: all 0.15s;
     }
     .tab-btn:hover { color: #fff; border-color: var(--blue); }
     .tab-btn.active { background: var(--blue); color: #fff; border-color: var(--blue); }
+    .tab-btn.s3-tab.active { background: var(--purple); border-color: var(--purple); }
 
     .tab-content { display: none; }
     .tab-content.active { display: block; }
 
-    /* Controls & KPI Strip */
     .controls {
       display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;
       background: var(--panel); border: 1px solid var(--border); border-radius: 10px;
@@ -67,10 +68,9 @@
     }
     .pill.active { background: #2b3b54; color: #fff; border-color: #60a5fa; }
 
-    /* 221-Block Grid (Matches Pine Script Scanner Boxes) */
     .block-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(128px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
       gap: 7px;
     }
     .sym-card {
@@ -91,7 +91,7 @@
     }
     .sym-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
     .sym-name { font-weight: 700; font-size: 12px; color: #fff; }
-    .sym-badge { font-size: 10px; font-weight: 700; padding: 1px 5px; border-radius: 4px; }
+    .sym-badge { font-size: 9.5px; font-weight: 700; padding: 1px 5px; border-radius: 4px; }
     .ACTIVE_CE .sym-badge { background: var(--green); color: #042f2e; }
     .ACTIVE_PE .sym-badge { background: var(--red); color: #fff; }
     .CLOSED_TODAY .sym-badge { background: var(--amber); color: #1f1600; }
@@ -99,7 +99,6 @@
     .sym-meta { font-size: 11px; color: #cbd5e1; display: flex; justify-content: space-between; }
     .sym-sub { font-size: 10px; color: var(--muted); margin-top: 3px; }
 
-    /* Paper Trading & Calendar Layout */
     .kpi-grid {
       display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
       gap: 10px; margin-bottom: 14px;
@@ -117,7 +116,7 @@
     }
     @media (max-width: 900px) { .cal-split { grid-template-columns: 1fr; } }
 
-    .cal-box, .day-detail-box, .table-box {
+    .cal-box, .day-detail-box {
       background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 14px;
     }
     .cal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
@@ -151,9 +150,9 @@
 
   <div class="topbar">
     <div>
-      <h1>221 F&O Dual-Strategy Live Scanner & Unlimited Paper Trading</h1>
+      <h1>221 F&O Tri-Strategy Live Scanner & Unlimited Paper Trading [S1, S2 & S3]</h1>
       <div style="font-size:12px; color:var(--muted); margin-top:3px;" id="subtitle">
-        Loading latest DhanHQ 5m scanner & CSV paper trades...
+        Loading latest DhanHQ 5m closed-bar scanner & CSV paper trades...
       </div>
     </div>
     <div class="live-badge">
@@ -162,11 +161,14 @@
     </div>
   </div>
 
+  <!-- EXACT 6 TABS -->
   <div class="tabs">
     <button class="tab-btn active" onclick="switchTab('tab1', this)">1. Strategy 1 Blocks (221 F&O)</button>
     <button class="tab-btn" onclick="switchTab('tab2', this)">2. Strategy 2 Blocks (Anti-SL)</button>
-    <button class="tab-btn" onclick="switchTab('tab3', this)">3. Strategy 1 Paper + Calendar + CSV</button>
-    <button class="tab-btn" onclick="switchTab('tab4', this)">4. Strategy 2 Paper + Calendar + CSV</button>
+    <button class="tab-btn s3-tab" onclick="switchTab('tab3', this)">3. Strategy 3 Blocks (SMC FVG/OB)</button>
+    <button class="tab-btn" onclick="switchTab('tab4', this)">4. Strategy 1 Paper + Calendar + CSV</button>
+    <button class="tab-btn" onclick="switchTab('tab5', this)">5. Strategy 2 Paper + Calendar + CSV</button>
+    <button class="tab-btn s3-tab" onclick="switchTab('tab6', this)">6. Strategy 3 Paper + Calendar + CSV</button>
   </div>
 
   <!-- TAB 1: STRATEGY 1 BLOCKS -->
@@ -174,7 +176,7 @@
     <div class="controls">
       <div id="s1BlockStats" style="font-size:13px; font-weight:600;"></div>
       <div style="display:flex; gap:8px; flex-wrap:wrap;">
-        <div class="filter-pills" id="s1Filters">
+        <div class="filter-pills">
           <button class="pill active" onclick="setBlockFilter(1, 'ALL', this)">All 221</button>
           <button class="pill" onclick="setBlockFilter(1, 'ACTIVE', this)">Active Entry (Green/Red)</button>
           <button class="pill" onclick="setBlockFilter(1, 'CLOSED', this)">Closed Today</button>
@@ -182,7 +184,7 @@
         <input class="search-box" type="text" placeholder="Search symbol (e.g. RECLTD)..." oninput="setBlockSearch(1, this.value)" />
       </div>
     </div>
-    <div id="grid1" class="block-grid"><div style="color:#94a3b8;padding:16px;">Loading 221 F&O blocks... (Run seed60d or live_day in GitHub Actions to populate)</div></div>
+    <div id="grid1" class="block-grid"><div style="color:#94a3b8;padding:16px;">Loading 221 F&O blocks...</div></div>
   </div>
 
   <!-- TAB 2: STRATEGY 2 BLOCKS -->
@@ -190,7 +192,7 @@
     <div class="controls">
       <div id="s2BlockStats" style="font-size:13px; font-weight:600;"></div>
       <div style="display:flex; gap:8px; flex-wrap:wrap;">
-        <div class="filter-pills" id="s2Filters">
+        <div class="filter-pills">
           <button class="pill active" onclick="setBlockFilter(2, 'ALL', this)">All 221</button>
           <button class="pill" onclick="setBlockFilter(2, 'ACTIVE', this)">Active Entry (Green/Red)</button>
           <button class="pill" onclick="setBlockFilter(2, 'CLOSED', this)">Closed Today</button>
@@ -201,26 +203,50 @@
     <div id="grid2" class="block-grid"></div>
   </div>
 
-  <!-- TAB 3: STRATEGY 1 UNLIMITED PAPER + CALENDAR + CSV -->
+  <!-- TAB 3: STRATEGY 3 BLOCKS -->
   <div id="tab3" class="tab-content">
-    <div id="paperView1"></div>
+    <div class="controls">
+      <div id="s3BlockStats" style="font-size:13px; font-weight:600;"></div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <div class="filter-pills">
+          <button class="pill active" onclick="setBlockFilter(3, 'ALL', this)">All 221</button>
+          <button class="pill" onclick="setBlockFilter(3, 'ACTIVE', this)">Active Entry (Green/Red)</button>
+          <button class="pill" onclick="setBlockFilter(3, 'CLOSED', this)">Closed Today</button>
+        </div>
+        <input class="search-box" type="text" placeholder="Search symbol (e.g. NIFTY)..." oninput="setBlockSearch(3, this.value)" />
+      </div>
+    </div>
+    <div id="grid3" class="block-grid"></div>
   </div>
 
-  <!-- TAB 4: STRATEGY 2 UNLIMITED PAPER + CALENDAR + CSV -->
-  <div id="tab4" class="tab-content">
-    <div id="paperView2"></div>
-  </div>
+  <!-- TAB 4: STRATEGY 1 PAPER + CALENDAR + CSV -->
+  <div id="tab4" class="tab-content"><div id="paperView1"></div></div>
+
+  <!-- TAB 5: STRATEGY 2 PAPER + CALENDAR + CSV -->
+  <div id="tab5" class="tab-content"><div id="paperView2"></div></div>
+
+  <!-- TAB 6: STRATEGY 3 PAPER + CALENDAR + CSV -->
+  <div id="tab6" class="tab-content"><div id="paperView3"></div></div>
 
 <script>
   let APP_DATA = null;
   const blockState = {
     1: { filter: 'ALL', search: '' },
-    2: { filter: 'ALL', search: '' }
+    2: { filter: 'ALL', search: '' },
+    3: { filter: 'ALL', search: '' }
   };
   const calState = {
     1: { year: new Date().getFullYear(), month: new Date().getMonth(), selectedDate: null },
-    2: { year: new Date().getFullYear(), month: new Date().getMonth(), selectedDate: null }
+    2: { year: new Date().getFullYear(), month: new Date().getMonth(), selectedDate: null },
+    3: { year: new Date().getFullYear(), month: new Date().getMonth(), selectedDate: null }
   };
+
+  function getStratObj(stratId) {
+    if (!APP_DATA) return null;
+    if (stratId === 1) return APP_DATA.strategy1;
+    if (stratId === 2) return APP_DATA.strategy2;
+    return APP_DATA.strategy3;
+  }
 
   function switchTab(tabId, btn) {
     document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
@@ -242,8 +268,8 @@
   }
 
   function renderBlocks(stratId) {
-    if (!APP_DATA) return;
-    const stratObj = stratId === 1 ? APP_DATA.strategy1 : APP_DATA.strategy2;
+    const stratObj = getStratObj(stratId);
+    if (!stratObj) return;
     const blocks = stratObj.blocks || [];
     const { filter, search } = blockState[stratId];
 
@@ -264,8 +290,8 @@
     const gridEl = document.getElementById(`grid${stratId}`);
     gridEl.innerHTML = filtered.map(b => {
       let badgeTxt = 'WAIT';
-      if (b.status === 'ACTIVE_CE') badgeTxt = `BUY CE (${b.setup})`;
-      else if (b.status === 'ACTIVE_PE') badgeTxt = `BUY PE (${b.setup})`;
+      if (b.status === 'ACTIVE_CE') badgeTxt = `CE (${b.setup})`;
+      else if (b.status === 'ACTIVE_PE') badgeTxt = `PE (${b.setup})`;
       else if (b.status === 'CLOSED_TODAY') badgeTxt = `DONE ${b.side}`;
 
       const subLine = b.entry_px
@@ -302,9 +328,9 @@
   }
 
   function renderPaperTab(stratId) {
-    if (!APP_DATA) return;
-    const stratObj = stratId === 1 ? APP_DATA.strategy1 : APP_DATA.strategy2;
-    const p = stratObj.paper;
+    const stratObj = getStratObj(stratId);
+    if (!stratObj) return;
+    const p = stratObj.paper || { total_trades: 0, wins: 0, losses: 0, win_rate: 0, gross_pnl: 0, total_charges: 0, net_pnl: 0, daily_calendar: {} };
     const calMap = p.daily_calendar || {};
     const allDates = Object.keys(calMap).sort();
 
@@ -319,7 +345,6 @@
     const netCls = p.net_pnl >= 0 ? 'pos' : 'neg';
     const monthNames = ["January","February","March","April","May","June","July","August","September","October","November","December"];
 
-    // Build calendar cells
     const firstDay = new Date(st.year, st.month, 1).getDay();
     const daysInMonth = new Date(st.year, st.month + 1, 0).getDate();
     let calCellsHtml = '';
@@ -341,7 +366,6 @@
       calCellsHtml += `<div class="${cls}" onclick="selectCalDate(${stratId}, '${dStr}')"><strong>${d}</strong>${pnlHtml}</div>`;
     }
 
-    // Selected Date Summary & Trades
     const selInfo = st.selectedDate ? calMap[st.selectedDate] : null;
     let dayDetailHtml = `<div style="color:var(--muted);font-size:13px;">Click any highlighted date on the calendar to view that day's profit, trade count, and individual trades.</div>`;
     if (selInfo) {
@@ -413,11 +437,11 @@
       if (!res.ok) return;
       APP_DATA = await res.json();
       document.getElementById('subtitle').textContent =
-        `Last DhanHQ Sync: ${APP_DATA.updated_ist} | Universe: ${APP_DATA.total_symbols} NSE F&O Symbols | Auto-updating every 15 seconds`;
-      renderBlocks(1);
-      renderBlocks(2);
-      renderPaperTab(1);
-      renderPaperTab(2);
+        `Last DhanHQ Sync: ${APP_DATA.updated_ist} | Universe: ${APP_DATA.total_symbols} NSE F&O Symbols | Closed-Candle Verified (15s Sync)`;
+      [1, 2, 3].forEach(id => {
+        renderBlocks(id);
+        renderPaperTab(id);
+      });
     } catch (e) {
       console.error("Sync error:", e);
     }
