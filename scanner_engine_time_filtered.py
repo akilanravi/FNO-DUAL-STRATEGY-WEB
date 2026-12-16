@@ -771,7 +771,7 @@ def extract_symbol_raw_events(sym: str, df_prep: pd.DataFrame, lot_size: int, st
     trade_state = 0
     entry_px, sl_px, tp_px = np.nan, np.nan, np.nan
     tp_reached, is_trailing, peak_px = False, False, np.nan
-    entry_dt, exec_entry_dt, entry_iv, entry_setup, entry_side = None, None, 0.24, "", ""
+    entry_dt, entry_iv, entry_setup, entry_side = None, 0.24, "", ""
     entry_bar_idx = -1
     entry_at_open = False
     sym_daily_trades = 0
@@ -1023,8 +1023,6 @@ def extract_symbol_raw_events(sym: str, df_prep: pd.DataFrame, lot_size: int, st
                     if sp >= ep:
                         sp = ep - (atr_ref * min(0.50, max(0.20, sl_mult)))
 
-                    fill_dt = (dt + timedelta(minutes=5)) if is_smc_close else dt
-
                     trade_state   = 1
                     entry_side    = "CE"
                     entry_setup   = setup_tag
@@ -1035,7 +1033,6 @@ def extract_symbol_raw_events(sym: str, df_prep: pd.DataFrame, lot_size: int, st
                     is_trailing   = False
                     peak_px       = ep
                     entry_dt      = dt
-                    exec_entry_dt = fill_dt
                     entry_iv      = float(ivs[i - 1])
                     entry_bar_idx = i
                     entry_at_open = not is_smc_close
@@ -1046,8 +1043,7 @@ def extract_symbol_raw_events(sym: str, df_prep: pd.DataFrame, lot_size: int, st
                         "entry_px": round(entry_px, 2),
                         "sl_px": round(sl_px, 2),
                         "tp_px": round(tp_px, 2),
-                        "signal_time": entry_dt.strftime("%H:%M"),
-                        "entry_time": exec_entry_dt.strftime("%H:%M"),
+                        "entry_time": entry_dt.strftime("%H:%M"),
                     }
 
                 elif trig_pe:
@@ -1087,8 +1083,6 @@ def extract_symbol_raw_events(sym: str, df_prep: pd.DataFrame, lot_size: int, st
                     if sp <= ep:
                         sp = ep + (atr_ref * min(0.50, max(0.20, sl_mult)))
 
-                    fill_dt = (dt + timedelta(minutes=5)) if is_smc_close else dt
-
                     trade_state   = -1
                     entry_side    = "PE"
                     entry_setup   = setup_tag
@@ -1099,7 +1093,6 @@ def extract_symbol_raw_events(sym: str, df_prep: pd.DataFrame, lot_size: int, st
                     is_trailing   = False
                     peak_px       = ep
                     entry_dt      = dt
-                    exec_entry_dt = fill_dt
                     entry_iv      = float(ivs[i - 1])
                     entry_bar_idx = i
                     entry_at_open = not is_smc_close
@@ -1110,8 +1103,7 @@ def extract_symbol_raw_events(sym: str, df_prep: pd.DataFrame, lot_size: int, st
                         "entry_px": round(entry_px, 2),
                         "sl_px": round(sl_px, 2),
                         "tp_px": round(tp_px, 2),
-                        "signal_time": entry_dt.strftime("%H:%M"),
-                        "entry_time": exec_entry_dt.strftime("%H:%M"),
+                        "entry_time": entry_dt.strftime("%H:%M"),
                     }
 
         exit_window = (i > entry_bar_idx) or entry_at_open
@@ -1141,10 +1133,9 @@ def extract_symbol_raw_events(sym: str, df_prep: pd.DataFrame, lot_size: int, st
                 exit_px, exit_reason = float(closes[i]), "EOD SQUARE-OFF"
 
             if not np.isnan(exit_px):
-                exec_exit_dt = dt + timedelta(minutes=5)
-                hold_mins = max((exec_exit_dt - exec_entry_dt).total_seconds() / 60.0, 5.0)
+                hold_mins = max((dt - entry_dt).total_seconds() / 60.0, 5.0)
                 raw_trades.append({
-                    "Trade_ID": f"S{strat_id}_{d}_{sym}_{exec_entry_dt.strftime('%H%M')}",
+                    "Trade_ID": f"S{strat_id}_{d}_{sym}_{entry_dt.strftime('%H%M')}",
                     "Strategy": f"Strategy_{strat_id}",
                     "Date": str(d),
                     "Symbol": sym,
@@ -1152,9 +1143,8 @@ def extract_symbol_raw_events(sym: str, df_prep: pd.DataFrame, lot_size: int, st
                     "Lot_Size": int(max(1, lot_size)),
                     "Setup": entry_setup,
                     "Side": "CE",
-                    "Signal_Time": entry_dt.strftime("%H:%M"),
-                    "Entry_Time": exec_entry_dt.strftime("%H:%M"),
-                    "Exit_Time": exec_exit_dt.strftime("%H:%M"),
+                    "Entry_Time": entry_dt.strftime("%H:%M"),
+                    "Exit_Time": dt.strftime("%H:%M"),
                     "Hold_Mins": hold_mins,
                     "IV": entry_iv,
                     "Spot_Entry": round(entry_px, 2),
@@ -1201,10 +1191,9 @@ def extract_symbol_raw_events(sym: str, df_prep: pd.DataFrame, lot_size: int, st
                 exit_px, exit_reason = float(closes[i]), "EOD SQUARE-OFF"
 
             if not np.isnan(exit_px):
-                exec_exit_dt = dt + timedelta(minutes=5)
-                hold_mins = max((exec_exit_dt - exec_entry_dt).total_seconds() / 60.0, 5.0)
+                hold_mins = max((dt - entry_dt).total_seconds() / 60.0, 5.0)
                 raw_trades.append({
-                    "Trade_ID": f"S{strat_id}_{d}_{sym}_{exec_entry_dt.strftime('%H%M')}",
+                    "Trade_ID": f"S{strat_id}_{d}_{sym}_{entry_dt.strftime('%H%M')}",
                     "Strategy": f"Strategy_{strat_id}",
                     "Date": str(d),
                     "Symbol": sym,
@@ -1212,9 +1201,8 @@ def extract_symbol_raw_events(sym: str, df_prep: pd.DataFrame, lot_size: int, st
                     "Lot_Size": int(max(1, lot_size)),
                     "Setup": entry_setup,
                     "Side": "PE",
-                    "Signal_Time": entry_dt.strftime("%H:%M"),
-                    "Entry_Time": exec_entry_dt.strftime("%H:%M"),
-                    "Exit_Time": exec_exit_dt.strftime("%H:%M"),
+                    "Entry_Time": entry_dt.strftime("%H:%M"),
+                    "Exit_Time": dt.strftime("%H:%M"),
                     "Hold_Mins": hold_mins,
                     "IV": entry_iv,
                     "Spot_Entry": round(entry_px, 2),
@@ -1249,8 +1237,7 @@ def extract_symbol_raw_events(sym: str, df_prep: pd.DataFrame, lot_size: int, st
             "symbol": sym, "tier": tier_name, "ltp": last_ltp, "status": "ACTIVE_CE",
             "side": "CE", "setup": entry_setup, "entry_px": round(entry_px, 2),
             "sl_px": round(sl_px, 2), "tp_px": round(tp_px, 2),
-            "signal_time": entry_dt.strftime("%H:%M"), "entry_time": exec_entry_dt.strftime("%H:%M"),
-            "live_pnl_pct": live_pct
+            "entry_time": entry_dt.strftime("%H:%M"), "live_pnl_pct": live_pct
         }
     elif trade_state == -1 and is_today_bar:
         live_pct = round(((entry_px - last_ltp) / entry_px) * 100.0, 2)
@@ -1258,22 +1245,21 @@ def extract_symbol_raw_events(sym: str, df_prep: pd.DataFrame, lot_size: int, st
             "symbol": sym, "tier": tier_name, "ltp": last_ltp, "status": "ACTIVE_PE",
             "side": "PE", "setup": entry_setup, "entry_px": round(entry_px, 2),
             "sl_px": round(sl_px, 2), "tp_px": round(tp_px, 2),
-            "signal_time": entry_dt.strftime("%H:%M"), "entry_time": exec_entry_dt.strftime("%H:%M"),
-            "live_pnl_pct": live_pct
+            "entry_time": entry_dt.strftime("%H:%M"), "live_pnl_pct": live_pct
         }
     elif last_day_signal is not None and is_today_bar:
         block = {
             "symbol": sym, "tier": tier_name, "ltp": last_ltp, "status": "CLOSED_TODAY",
             "side": last_day_signal["side"], "setup": last_day_signal["setup"],
             "entry_px": last_day_signal["entry_px"], "sl_px": last_day_signal["sl_px"],
-            "tp_px": last_day_signal["tp_px"], "signal_time": last_day_signal["signal_time"],
-            "entry_time": last_day_signal["entry_time"], "live_pnl_pct": 0.0
+            "tp_px": last_day_signal["tp_px"], "entry_time": last_day_signal["entry_time"],
+            "live_pnl_pct": 0.0
         }
     else:
         block = {
             "symbol": sym, "tier": tier_name, "ltp": last_ltp, "status": "IDLE",
             "side": "-", "setup": "-", "entry_px": None, "sl_px": None,
-            "tp_px": None, "signal_time": "-", "entry_time": "-", "live_pnl_pct": 0.0
+            "tp_px": None, "entry_time": "-", "live_pnl_pct": 0.0
         }
 
     return raw_trades, block
@@ -1291,7 +1277,7 @@ def apply_strategy_daily_risk(raw_trades: list, blocks_map: dict, label_id: str,
     }
     if not raw_trades:
         cleaned_blocks = {
-            sym: {**blk, "status": "IDLE", "side": "-", "setup": "-", "entry_px": None, "sl_px": None, "tp_px": None, "signal_time": "-", "entry_time": "-", "live_pnl_pct": 0.0}
+            sym: {**blk, "status": "IDLE", "side": "-", "setup": "-", "entry_px": None, "sl_px": None, "tp_px": None, "entry_time": "-", "live_pnl_pct": 0.0}
             for sym, blk in blocks_map.items()
         } if blocks_map else {}
         return [], cleaned_blocks, empty_meta
@@ -1371,7 +1357,6 @@ def apply_strategy_daily_risk(raw_trades: list, blocks_map: dict, label_id: str,
             "Tier": ev["Tier"],
             "Setup": ev["Setup"],
             "Side": ev["Side"],
-            "Signal_Time": ev.get("Signal_Time", ev["Entry_Time"]),
             "Entry_Time": ev["Entry_Time"],
             "Exit_Time": ev["Exit_Time"],
             "Spot_Entry": ev["Spot_Entry"],
@@ -1428,7 +1413,6 @@ def apply_strategy_daily_risk(raw_trades: list, blocks_map: dict, label_id: str,
                 b_copy["side"] = tr["Side"]
                 b_copy["setup"] = tr["Setup"]
                 b_copy["entry_px"] = tr["Spot_Entry"]
-                b_copy["signal_time"] = tr.get("Signal_Time", tr["Entry_Time"])
                 b_copy["entry_time"] = tr["Entry_Time"]
                 b_copy["live_pnl_pct"] = 0.0
             elif b_copy.get("status") in ("ACTIVE_CE", "ACTIVE_PE") and not today_meta["day_closed"] and today_meta["trades_today"] < MAX_DAILY_TRADES_PER_STRAT:
@@ -1440,7 +1424,6 @@ def apply_strategy_daily_risk(raw_trades: list, blocks_map: dict, label_id: str,
                 b_copy["entry_px"] = None
                 b_copy["sl_px"] = None
                 b_copy["tp_px"] = None
-                b_copy["signal_time"] = "-"
                 b_copy["entry_time"] = "-"
                 b_copy["live_pnl_pct"] = 0.0
             updated_blocks[sym] = b_copy
@@ -1454,7 +1437,7 @@ def apply_strategy_daily_risk(raw_trades: list, blocks_map: dict, label_id: str,
 def merge_and_save_csv(new_trades: list, csv_path: Path, overwrite_mode: bool = False) -> pd.DataFrame:
     cols = [
         "Trade_ID", "Strategy", "Date", "Symbol", "Tier", "Setup", "Side",
-        "Signal_Time", "Entry_Time", "Exit_Time", "Spot_Entry", "Spot_Exit", "Spot_PnL_%",
+        "Entry_Time", "Exit_Time", "Spot_Entry", "Spot_Exit", "Spot_PnL_%",
         "Exit_Reason", "Strike_ATM", "Opt_Entry", "Opt_Exit", "Qty",
         "Capital_Used", "Gross_PnL_Rs", "Total_Cost_Rs", "Net_PnL_Rs", "Net_ROI_%"
     ]
@@ -1622,7 +1605,7 @@ def main():
             sym, info = item
             time.sleep(0.15)
             df_raw = fetch_dhan_intraday_chunked(info, total_days=days_back) if use_chunked_1y else fetch_dhan_intraday_5m(info, days_back=days_back, drop_unclosed_bar=True)
-            idle_b = {"symbol": sym, "tier": get_symbol_tier_info(sym)[0], "ltp": 0.0, "status": "IDLE", "side": "-", "setup": "-", "entry_px": None, "sl_px": None, "tp_px": None, "signal_time": "-", "entry_time": "-", "live_pnl_pct": 0.0}
+            idle_b = {"symbol": sym, "tier": get_symbol_tier_info(sym)[0], "ltp": 0.0, "status": "IDLE", "side": "-", "setup": "-", "entry_px": None, "sl_px": None, "tp_px": None, "entry_time": "-", "live_pnl_pct": 0.0}
             if df_raw.empty or len(df_raw) < 35:
                 return sym, [], idle_b, [], idle_b, [], idle_b
 
@@ -1696,7 +1679,7 @@ def main():
                         if is_new_entry:
                             send_telegram("\n".join([
                                 f"<b>BUY {blk['side']} SIGNAL — {sym}</b> [{s_lbl}]",
-                                f"<b>Setup:</b> {blk['setup']} | <b>Signal:</b> {blk['signal_time']} IST | <b>Exec:</b> {blk['entry_time']} IST",
+                                f"<b>Setup:</b> {blk['setup']} | <b>Bar Time:</b> {blk['entry_time']} IST",
                                 f"<b>Spot Entry:</b> INR {blk['entry_px']} | <b>LTP:</b> INR {blk['ltp']}",
                                 f"<b>SL:</b> INR {blk['sl_px']} | <b>Target:</b> INR {blk['tp_px']}",
                                 f"<b>Sync:</b> {cycle_now.strftime('%H:%M:%S IST')} | <b>Trades:</b> {r_meta['trades_today']}/{r_meta['max_trades']}",
@@ -1713,7 +1696,7 @@ def main():
                             x_icon = "WIN" if tr["Net_PnL_Rs"] > 0 else "LOSS"
                             send_telegram("\n".join([
                                 f"{x_icon} <b>PAPER EXIT — {tr['Symbol']} {tr['Side']}</b> [{s_lbl} • {tr['Setup']}]",
-                                f"<b>Exec Time:</b> {tr['Entry_Time']} -> {tr['Exit_Time']} IST ({tr['Exit_Reason']})",
+                                f"<b>Time:</b> {tr['Entry_Time']} -> {tr['Exit_Time']} IST ({tr['Exit_Reason']})",
                                 f"<b>ATM {tr['Strike_ATM']}:</b> INR {tr['Opt_Entry']} -> INR {tr['Opt_Exit']} (Qty: {tr['Qty']})",
                                 f"<b>Net P&L:</b> INR {tr['Net_PnL_Rs']:+,.2f} ({tr['Net_ROI_%']:+.1f}%)",
                             ]))
@@ -1733,10 +1716,9 @@ def main():
         engine_state["sent_keys"] = sorted(list(sent_set))
         save_engine_state(engine_state)
 
-        idle_tmpl = lambda s: {"symbol": s, "tier": get_symbol_tier_info(s)[0], "ltp": 0.0, "status": "IDLE", "side": "-", "setup": "-", "entry_px": None, "sl_px": None, "tp_px": None, "signal_time": "-", "entry_time": "-", "live_pnl_pct": 0.0}
-        s1_blocks_ordered = [s1_blocks_map.get(s, idle_tmpl(s)) for s in WATCHLIST]
-        s2_blocks_ordered = [s2_blocks_map.get(s, idle_tmpl(s)) for s in WATCHLIST]
-        s3_blocks_ordered = [s3_blocks_map.get(s, idle_tmpl(s)) for s in WATCHLIST]
+        s1_blocks_ordered = [s1_blocks_map.get(s, {"symbol": s, "tier": get_symbol_tier_info(s)[0], "ltp": 0.0, "status": "IDLE", "side": "-", "setup": "-", "entry_px": None, "sl_px": None, "tp_px": None, "entry_time": "-", "live_pnl_pct": 0.0}) for s in WATCHLIST]
+        s2_blocks_ordered = [s2_blocks_map.get(s, {"symbol": s, "tier": get_symbol_tier_info(s)[0], "ltp": 0.0, "status": "IDLE", "side": "-", "setup": "-", "entry_px": None, "sl_px": None, "tp_px": None, "entry_time": "-", "live_pnl_pct": 0.0}) for s in WATCHLIST]
+        s3_blocks_ordered = [s3_blocks_map.get(s, {"symbol": s, "tier": get_symbol_tier_info(s)[0], "ltp": 0.0, "status": "IDLE", "side": "-", "setup": "-", "entry_px": None, "sl_px": None, "tp_px": None, "entry_time": "-", "live_pnl_pct": 0.0}) for s in WATCHLIST]
 
         df_s1_full = merge_and_save_csv(s1_trades_all, CSV_S1_FILE, overwrite_mode=overwrite_csv)
         df_s2_full = merge_and_save_csv(s2_trades_all, CSV_S2_FILE, overwrite_mode=overwrite_csv)
@@ -1819,3 +1801,6 @@ def main():
 
 if __name__ == "__main__":
     main()
+```[cite: 6]
+
+If you still see a 5-minute difference after removing the `+5m` addition, check whether your **charting platform** labels 5-minute bars by **bar close time** (`09:40` for the `09:35–09:40` candle) while Dhan's API timestamps (`_parse_intraday_response`) label 5-minute bars by **bar open time** (`09:35`)[cite: 6]. Let me know which one the web chart shows (`09:35` or `09:40`) and we can match it directly.
