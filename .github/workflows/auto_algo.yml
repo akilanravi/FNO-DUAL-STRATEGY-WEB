@@ -1,18 +1,35 @@
-name: Unified 221-F&O Tri-Strategy Web, CSV & Instant Telegram Alerts
+name: Unified 221-F&O Tri-Strategy Web, CSV & Alerts
 
 on:
   workflow_dispatch:
     inputs:
       run_mode:
-        description: 'Mode: live_day (morning to 3:20 PM continuous + instant TG alerts), seed60d (60-day history), live (1 run), or test'
+        description: 'Mode: live_day, seed60d, live, or test'
         required: true
-        default: 'live_day'
+        default: 'live'
         type: choice
         options:
           - 'live_day'
           - 'seed60d'
           - 'live'
           - 'test'
+  schedule:
+    # ~03:45–09:50 UTC covers NSE 09:15–15:20 IST (UTC cron has ~5–15m jitter)
+    - cron: '45 3 * * 1-5'
+    - cron: '0 4 * * 1-5'
+    - cron: '15 4 * * 1-5'
+    - cron: '30 4 * * 1-5'
+    - cron: '45 4 * * 1-5'
+    - cron: '0 5 * * 1-5'
+    - cron: '30 5 * * 1-5'
+    - cron: '0 6 * * 1-5'
+    - cron: '30 6 * * 1-5'
+    - cron: '0 7 * * 1-5'
+    - cron: '30 7 * * 1-5'
+    - cron: '0 8 * * 1-5'
+    - cron: '30 8 * * 1-5'
+    - cron: '0 9 * * 1-5'
+    - cron: '45 9 * * 1-5'
 
 permissions:
   contents: write
@@ -24,7 +41,7 @@ concurrency:
 jobs:
   run-algo:
     runs-on: ubuntu-latest
-    timeout-minutes: 390
+    timeout-minutes: 60
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -37,11 +54,11 @@ jobs:
       - name: Install dependencies
         run: pip install -r requirements.txt
 
-      - name: Run Unified Tri-Strategy (S1/S2/S3) Web + Instant Telegram Engine
+      - name: Run engine
         env:
           DHAN_CLIENT_ID: ${{ secrets.DHAN_CLIENT_ID }}
           DHAN_ACCESS_TOKEN: ${{ secrets.DHAN_ACCESS_TOKEN }}
           TG_BOT_TOKEN: ${{ secrets.TG_BOT_TOKEN }}
           TG_CHAT_ID: ${{ secrets.TG_CHAT_ID }}
-          RUN_MODE: ${{ github.event.inputs.run_mode || 'live_day' }}
+          RUN_MODE: ${{ github.event.inputs.run_mode || 'live' }}
         run: python scanner_engine.py
