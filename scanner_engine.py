@@ -22,8 +22,20 @@ DHAN_CLIENT_ID     = os.environ.get("DHAN_CLIENT_ID", "").strip()
 DHAN_ACCESS_TOKEN  = os.environ.get("DHAN_ACCESS_TOKEN", "").strip()
 TG_BOT_TOKEN       = os.environ.get("TG_BOT_TOKEN", "").strip()
 TG_CHAT_ID         = os.environ.get("TG_CHAT_ID", "").strip()
-RUN_MODE           = os.environ.get("RUN_MODE", "live_day").strip().lower()  # "live_day", "live", "seed60d", "backtest1y", "test"
+RUN_MODE           = os.environ.get("RUN_MODE", "backtest1y").strip().lower()  # "live_day", "live", "seed60d", "backtest1y", "test"
 BACKTEST_DAYS      = int(os.environ.get("BACKTEST_DAYS", "365").strip() or "365")
+
+# Strategy combinations to backtest & publish:
+# Supported keys: "S1", "S2", "S3", "S1_S2", "S2_S3", "S3_S1", "S1_S2_S3"
+STRATEGY_COMBOS = {
+    "S1":       [1],
+    "S2":       [2],
+    "S3":       [3],
+    "S1_S2":    [1, 2],
+    "S2_S3":    [2, 3],
+    "S3_S1":    [3, 1],
+    "S1_S2_S3": [1, 2, 3],
+}
 
 DHAN_BASE_URL      = "https://api.dhan.co/v2"
 SCRIP_MASTER_URL   = "https://images.dhan.co/api-data/api-scrip-master.csv"
@@ -39,18 +51,25 @@ CACHE_DIR.mkdir(exist_ok=True)
 CSV_S1_FILE        = DATA_DIR / "strategy1_unlimited_trades.csv"
 CSV_S2_FILE        = DATA_DIR / "strategy2_unlimited_trades.csv"
 CSV_S3_FILE        = DATA_DIR / "strategy3_unlimited_trades.csv"
+CSV_COMBOS_FILE    = DATA_DIR / "strategy_combos_backtest.csv"
 STATE_JSON_FILE    = DATA_DIR / "engine_state.json"
 WEB_DATA_JSON      = DOCS_DIR / "data.json"
 
-# Per-Strategy Capital & Daily Risk Rules (Identical for S1, S2 & S3)
-STRATEGY_CAPITAL_CAP     = 100000.0  # Rs 1,00,000 max starting/allocated capital per strategy per day
-CAPITAL_PER_TRADE        = 20000.0   # Rs 20,000 target per option slot (within Rs 1,00,000 strategy pool)
-MAX_DAILY_TRADES_PER_STRAT = 5       # 4 to 5 max trades per strategy per day
-MAX_CONSECUTIVE_LOSSES   = 2         # Close strategy for the day after 2 continuous losses
-MAX_TRADES_PER_SYM_DAY   = 3         # Matches Pine maxDailyTrd = 3
-LAST_ENTRY_HOUR          = 14
-LAST_ENTRY_MIN           = 15
-EOD_HOUR, EOD_MIN        = 15, 15
+# Per-Strategy / Per-Combo Capital & Daily Risk Rules
+STRATEGY_CAPITAL_CAP       = 100000.0  # Rs 1,00,000 max starting/allocated capital per strategy/combo per day
+CAPITAL_PER_TRADE          = 20000.0   # Rs 20,000 target per option slot (within Rs 1,00,000 pool)
+MAX_DAILY_TRADES_PER_STRAT = 5         # 4 to 5 max trades per strategy/combo per day
+MAX_CONSECUTIVE_LOSSES     = 2         # Close day after 2 continuous losses
+MAX_TRADES_PER_SYM_DAY     = 3         # Matches Pine maxDailyTrd = 3
+LAST_ENTRY_HOUR            = 14
+LAST_ENTRY_MIN             = 15
+EOD_HOUR, EOD_MIN          = 15, 15
+
+# All entries start after 09:30 AM IST (09:31 IST = 16 mins after 09:15 NSE open)
+MIN_START_MINS_ALL = 16
+S1_START_MINS      = 16
+S2_START_MINS      = 25        # Kept configurable >= 16 (25 mins = 09:40 IST)
+S3_START_MINS      = 16        # 16 mins from 09:15 open = 09:31 IST
 
 # Exact Pine Script v5 Shared Parameters
 ST_PERIOD          = 10
@@ -93,7 +112,6 @@ BOX_EXTEND         = 35
 SMC_USE_PD         = False
 
 # Strategy 2 Dedicated Shield Parameters
-S2_START_MINS      = 25        # 25 mins from 09:15 open = 09:40 IST
 S2_RSI_LEN         = 14
 S2_RSI_BULL        = 55.0
 S2_RSI_BEAR        = 45.0
@@ -101,11 +119,10 @@ S2_SL_MULT         = 1.0
 S2_BE_LOCK_PCT     = 0.05
 
 # Strategy 3 (SMC FVG + OB Retracement) Parameters
-S3_START_MINS      = 16        # 16 mins from 09:15 open = 09:31 IST (after 09:30 opening rush)
 S3_USE_FVG         = True
 S3_USE_OB          = True
-S3_OWN_OB          = True      # Route Order Block entries exclusively to S3
-S3_MIN_SCORE       = 2         # Out of 4 (Vol, RSI, VWAP/EMA, Sweep)
+S3_OWN_OB          = True
+S3_MIN_SCORE       = 2
 S3_SWEEP_BARS      = 5
 S3_REQ_ADX         = False
 S3_USE_CHOP        = False
@@ -516,7 +533,7 @@ def calc_atm_option_leg(
 
 
 # ==========================================
-# 5. INDICATORS & EXACT PINE TRI-STRATEGY ENGINE (S1, S2 & S3)
+# 5. INDICATORS & STRATEGY ENGINE (S1, S2 & S3)
 # ==========================================
 def wilder_rma(series: pd.Series, length: int) -> pd.Series:
     return series.ewm(alpha=1.0 / length, min_periods=length, adjust=False).mean()
@@ -802,12 +819,13 @@ def extract_symbol_raw_events(sym: str, df_prep: pd.DataFrame, lot_size: int, st
         base_time_ok   = (hr < eff_last_hr) or (hr == eff_last_hr and mn <= eff_last_mn)
         is_eod_bar     = (hr == EOD_HOUR and mn >= EOD_MIN) or (hr > EOD_HOUR)
 
+        # Enforce all entries after 09:30 AM IST (mins_from_open >= 16 => 09:31+ IST on NSE)
         if strat_id == 1:
-            in_entry_time = base_time_ok and (mins_from_open >= 10)
+            in_entry_time = base_time_ok and (mins_from_open >= max(MIN_START_MINS_ALL, S1_START_MINS))
         elif strat_id == 2:
-            in_entry_time = base_time_ok and (mins_from_open >= S2_START_MINS)
+            in_entry_time = base_time_ok and (mins_from_open >= max(MIN_START_MINS_ALL, S2_START_MINS))
         else:
-            in_entry_time = base_time_ok and (mins_from_open >= S3_START_MINS)
+            in_entry_time = base_time_ok and (mins_from_open >= max(MIN_START_MINS_ALL, S3_START_MINS))
 
         if trade_state == 0 and in_entry_time and sym_daily_trades < MAX_TRADES_PER_SYM_DAY and not is_eod_bar:
             if not np.isnan(atrs[i - 1]) and not np.isnan(cpr_t[i]) and not np.isnan(st_v[i - 1]) and not np.isnan(adxs[i - 1]):
@@ -1157,7 +1175,13 @@ def extract_symbol_raw_events(sym: str, df_prep: pd.DataFrame, lot_size: int, st
     return raw_trades, block
 
 
-def apply_strategy_daily_risk(raw_trades: list, blocks_map: dict, strat_id: int, today_str: str) -> tuple:
+def apply_strategy_daily_risk(raw_trades: list, blocks_map: dict, label_id: str, today_str: str) -> tuple:
+    """
+    Applies identical daily risk rules to any strategy or combination (S1, S2, S3, S1_S2, S2_S3, S3_S1, S1_S2_S3):
+    1. Starting day capital = Rs 1,00,000 per strategy/combo per day.
+    2. Max 5 trades per day per strategy/combo.
+    3. Immediate day shutdown if 2 continuous losses occur in that day.
+    """
     empty_meta = {
         "capital_cap": STRATEGY_CAPITAL_CAP,
         "available_capital": STRATEGY_CAPITAL_CAP,
@@ -1171,7 +1195,7 @@ def apply_strategy_daily_risk(raw_trades: list, blocks_map: dict, strat_id: int,
         cleaned_blocks = {
             sym: {**blk, "status": "IDLE", "side": "-", "setup": "-", "entry_px": None, "sl_px": None, "tp_px": None, "entry_time": "-", "live_pnl_pct": 0.0}
             for sym, blk in blocks_map.items()
-        }
+        } if blocks_map else {}
         return [], cleaned_blocks, empty_meta
 
     sorted_events = sorted(raw_trades, key=lambda r: (r["Date"], r["Entry_Time"], r["Exit_Time"], r["Symbol"]))
@@ -1242,8 +1266,8 @@ def apply_strategy_daily_risk(raw_trades: list, blocks_map: dict, strat_id: int,
             pool["reason"] = f"Completed max {MAX_DAILY_TRADES_PER_STRAT} trades/day"
 
         trade_rec = {
-            "Trade_ID": ev["Trade_ID"],
-            "Strategy": ev["Strategy"],
+            "Trade_ID": f"{label_id}_{ev['Trade_ID']}",
+            "Strategy": label_id,
             "Date": ev["Date"],
             "Symbol": ev["Symbol"],
             "Tier": ev["Tier"],
@@ -1296,28 +1320,29 @@ def apply_strategy_daily_risk(raw_trades: list, blocks_map: dict, strat_id: int,
         }
 
     updated_blocks = {}
-    for sym, blk in blocks_map.items():
-        b_copy = blk.copy()
-        if sym in today_approved_by_sym:
-            tr = today_approved_by_sym[sym]
-            b_copy["status"] = "CLOSED_TODAY"
-            b_copy["side"] = tr["Side"]
-            b_copy["setup"] = tr["Setup"]
-            b_copy["entry_px"] = tr["Spot_Entry"]
-            b_copy["entry_time"] = tr["Entry_Time"]
-            b_copy["live_pnl_pct"] = 0.0
-        elif b_copy.get("status") in ("ACTIVE_CE", "ACTIVE_PE") and not today_meta["day_closed"] and today_meta["trades_today"] < MAX_DAILY_TRADES_PER_STRAT:
-            pass
-        else:
-            b_copy["status"] = "IDLE"
-            b_copy["side"] = "-"
-            b_copy["setup"] = "-"
-            b_copy["entry_px"] = None
-            b_copy["sl_px"] = None
-            b_copy["tp_px"] = None
-            b_copy["entry_time"] = "-"
-            b_copy["live_pnl_pct"] = 0.0
-        updated_blocks[sym] = b_copy
+    if blocks_map:
+        for sym, blk in blocks_map.items():
+            b_copy = blk.copy()
+            if sym in today_approved_by_sym:
+                tr = today_approved_by_sym[sym]
+                b_copy["status"] = "CLOSED_TODAY"
+                b_copy["side"] = tr["Side"]
+                b_copy["setup"] = tr["Setup"]
+                b_copy["entry_px"] = tr["Spot_Entry"]
+                b_copy["entry_time"] = tr["Entry_Time"]
+                b_copy["live_pnl_pct"] = 0.0
+            elif b_copy.get("status") in ("ACTIVE_CE", "ACTIVE_PE") and not today_meta["day_closed"] and today_meta["trades_today"] < MAX_DAILY_TRADES_PER_STRAT:
+                pass
+            else:
+                b_copy["status"] = "IDLE"
+                b_copy["side"] = "-"
+                b_copy["setup"] = "-"
+                b_copy["entry_px"] = None
+                b_copy["sl_px"] = None
+                b_copy["tp_px"] = None
+                b_copy["entry_time"] = "-"
+                b_copy["live_pnl_pct"] = 0.0
+            updated_blocks[sym] = b_copy
 
     return approved_trades, updated_blocks, today_meta
 
@@ -1426,7 +1451,7 @@ def send_telegram(msg: str):
 # ==========================================
 def main():
     now_ist = datetime.now(IST)
-    print(f"[{now_ist.strftime('%Y-%m-%d %H:%M:%S IST')}] Running Tri-Strategy (S1/S2/S3) Web Engine (Mode={RUN_MODE})...")
+    print(f"[{now_ist.strftime('%Y-%m-%d %H:%M:%S IST')}] Running Tri-Strategy + Combos Engine (Mode={RUN_MODE}, Entries >09:30 IST)...")
 
     if not DHAN_ACCESS_TOKEN or not DHAN_CLIENT_ID:
         print("[ERROR] Missing DHAN_CLIENT_ID or DHAN_ACCESS_TOKEN!")
@@ -1436,7 +1461,7 @@ def main():
 
     if RUN_MODE == "test":
         df_n = fetch_dhan_intraday_5m(inst_map["NIFTY"], days_back=5)
-        send_telegram(f"Tri-Strategy (S1/S2/S3) Engine TEST OK | Mapped: {len(inst_map)}/221 | NIFTY Closed Bars: {len(df_n)}")
+        send_telegram(f"Tri-Strategy + Combos Engine TEST OK | Mapped: {len(inst_map)}/221 | NIFTY Closed Bars: {len(df_n)}")
         return
 
     def git_push_updates(msg: str):
@@ -1458,7 +1483,7 @@ def main():
         cycle_today = cycle_now.strftime("%Y-%m-%d")
         engine_state = load_engine_state(cycle_today)
         sent_set = set(engine_state.get("sent_keys", []))
-        print(f"[{cycle_now.strftime('%H:%M:%S IST')}] Starting 221-symbol scan (days_back={days_back}, chunked_1y={use_chunked_1y}, alerts={send_live_alerts})...")
+        print(f"[{cycle_now.strftime('%H:%M:%S IST')}] Starting 221-symbol scan (days_back={days_back}, chunked_1y={use_chunked_1y}, entries >09:30 IST)...")
 
         nifty_reg = pd.DataFrame()
         if "NIFTY" in inst_map:
@@ -1489,8 +1514,8 @@ def main():
                 df_n["nifty_bear"] = (df_n["st_dir"].shift(1) == 1)  & (df_n["close"].shift(1) < df_n["ema20"].shift(1))
                 nifty_reg = df_n[["datetime", "nifty_bull", "nifty_bear"]].sort_values("datetime").reset_index(drop=True)
 
-        s1_raw_all, s2_raw_all, s3_raw_all = [], [], []
-        s1_blocks_map, s2_blocks_map, s3_blocks_map = {}, {}, {}
+        raw_by_strat = {1: [], 2: [], 3: []}
+        blocks_by_strat = {1: {}, 2: {}, 3: {}}
 
         def _process_symbol(item):
             sym, info = item
@@ -1520,18 +1545,41 @@ def main():
             for fut in as_completed(futures):
                 done += 1
                 sym, r1, b1, r2, b2, r3, b3 = fut.result()
-                s1_raw_all.extend(r1)
-                s2_raw_all.extend(r2)
-                s3_raw_all.extend(r3)
-                s1_blocks_map[sym] = b1
-                s2_blocks_map[sym] = b2
-                s3_blocks_map[sym] = b3
+                raw_by_strat[1].extend(r1)
+                raw_by_strat[2].extend(r2)
+                raw_by_strat[3].extend(r3)
+                blocks_by_strat[1][sym] = b1
+                blocks_by_strat[2][sym] = b2
+                blocks_by_strat[3][sym] = b3
                 if done % 40 == 0 or done == len(inst_map):
                     print(f"[PROGRESS] Processed {done}/{len(inst_map)} symbols...")
 
-        s1_trades_all, s1_blocks_map, s1_risk = apply_strategy_daily_risk(s1_raw_all, s1_blocks_map, strat_id=1, today_str=cycle_today)
-        s2_trades_all, s2_blocks_map, s2_risk = apply_strategy_daily_risk(s2_raw_all, s2_blocks_map, strat_id=2, today_str=cycle_today)
-        s3_trades_all, s3_blocks_map, s3_risk = apply_strategy_daily_risk(s3_raw_all, s3_blocks_map, strat_id=3, today_str=cycle_today)
+        # Individual strategies
+        s1_trades_all, s1_blocks_map, s1_risk = apply_strategy_daily_risk(raw_by_strat[1], blocks_by_strat[1], "Strategy_1", cycle_today)
+        s2_trades_all, s2_blocks_map, s2_risk = apply_strategy_daily_risk(raw_by_strat[2], blocks_by_strat[2], "Strategy_2", cycle_today)
+        s3_trades_all, s3_blocks_map, s3_risk = apply_strategy_daily_risk(raw_by_strat[3], blocks_by_strat[3], "Strategy_3", cycle_today)
+
+        # Combinations: S1+S2, S2+S3, S3+S1, S1+S2+S3
+        combo_results = {}
+        all_combo_trades = []
+        for combo_key, s_ids in STRATEGY_COMBOS.items():
+            if len(s_ids) < 2:
+                continue
+            merged_raw = []
+            for sid in s_ids:
+                for ev in raw_by_strat[sid]:
+                    ev_copy = ev.copy()
+                    ev_copy["Source_Strategy"] = f"Strategy_{sid}"
+                    ev_copy["Setup"] = f"S{sid}:{ev['Setup']}"
+                    merged_raw.append(ev_copy)
+            c_trades, _, c_risk = apply_strategy_daily_risk(merged_raw, {}, combo_key, cycle_today)
+            c_df = pd.DataFrame(c_trades)
+            combo_results[combo_key] = {
+                "strategies": s_ids,
+                "label": "+".join(f"S{sid}" for sid in s_ids),
+                "summary": build_strategy_summary(c_df, c_risk),
+            }
+            all_combo_trades.extend(c_trades)
 
         if send_live_alerts:
             for s_lbl, b_map, t_list, r_meta in [
@@ -1549,10 +1597,10 @@ def main():
                         if is_new_entry:
                             send_telegram("\n".join([
                                 f"<b>BUY {blk['side']} SIGNAL — {sym}</b> [{s_lbl}]",
-                                f"<b>Setup:</b> {blk['setup']} | <b>Time:</b> {blk['entry_time']} IST",
+                                f"<b>Setup:</b> {blk['setup']} | <b>Bar Time:</b> {blk['entry_time']} IST",
                                 f"<b>Spot Entry:</b> INR {blk['entry_px']} | <b>LTP:</b> INR {blk['ltp']}",
                                 f"<b>SL:</b> INR {blk['sl_px']} | <b>Target:</b> INR {blk['tp_px']}",
-                                f"<b>Tier:</b> {blk['tier']} | <b>Trades Today:</b> {r_meta['trades_today']}/{r_meta['max_trades']}",
+                                f"<b>Sync:</b> {cycle_now.strftime('%H:%M:%S IST')} | <b>Trades:</b> {r_meta['trades_today']}/{r_meta['max_trades']}",
                             ]))
 
                 for tr in t_list:
@@ -1566,9 +1614,9 @@ def main():
                             x_icon = "WIN" if tr["Net_PnL_Rs"] > 0 else "LOSS"
                             send_telegram("\n".join([
                                 f"{x_icon} <b>PAPER EXIT — {tr['Symbol']} {tr['Side']}</b> [{s_lbl} • {tr['Setup']}]",
-                                f"<b>Time:</b> {tr['Entry_Time']} -> {tr['Exit_Time']} ({tr['Exit_Reason']})",
+                                f"<b>Time:</b> {tr['Entry_Time']} -> {tr['Exit_Time']} IST ({tr['Exit_Reason']})",
                                 f"<b>ATM {tr['Strike_ATM']}:</b> INR {tr['Opt_Entry']} -> INR {tr['Opt_Exit']} (Qty: {tr['Qty']})",
-                                f"<b>Capital Used:</b> INR {tr['Capital_Used']:,.2f} | <b>Net P&L:</b> INR {tr['Net_PnL_Rs']:+,.2f} ({tr['Net_ROI_%']:+.1f}%)",
+                                f"<b>Net P&L:</b> INR {tr['Net_PnL_Rs']:+,.2f} ({tr['Net_ROI_%']:+.1f}%)",
                             ]))
 
                 if r_meta["day_closed"]:
@@ -1593,8 +1641,9 @@ def main():
         df_s1_full = merge_and_save_csv(s1_trades_all, CSV_S1_FILE, overwrite_mode=overwrite_csv)
         df_s2_full = merge_and_save_csv(s2_trades_all, CSV_S2_FILE, overwrite_mode=overwrite_csv)
         df_s3_full = merge_and_save_csv(s3_trades_all, CSV_S3_FILE, overwrite_mode=overwrite_csv)
+        merge_and_save_csv(all_combo_trades, CSV_COMBOS_FILE, overwrite_mode=overwrite_csv)
 
-        mode_label = f"1Y Backtest ({days_back}d)" if use_chunked_1y else f"{days_back}d Scan"
+        mode_label = f"1Y Backtest ({days_back}d, >09:30 IST)" if use_chunked_1y else f"{days_back}d Scan (>09:30 IST)"
         web_payload = {
             "updated_ist": cycle_now.strftime("%Y-%m-%d %H:%M:%S IST"),
             "date": cycle_today,
@@ -1605,16 +1654,17 @@ def main():
                 "max_daily_trades_per_strategy": MAX_DAILY_TRADES_PER_STRAT,
                 "max_consecutive_losses": MAX_CONSECUTIVE_LOSSES,
                 "max_trades_per_symbol_day": MAX_TRADES_PER_SYM_DAY,
-                "s3_start_mins": S3_START_MINS,
+                "min_start_mins_all": MIN_START_MINS_ALL,
+                "entry_cutoff_after_ist": "09:30",
             },
             "strategy1": {
-                "name": "Strategy 1 — Classic Trend-Day v2 (09:25 IST, 9 EMA Retest + FLIP EMA9, 0.5x ATR SL)",
+                "name": "Strategy 1 — Classic Trend-Day v2 (09:31+ IST, 9 EMA Retest + FLIP EMA9, 0.5x ATR SL)",
                 "blocks": s1_blocks_ordered,
                 "paper": build_strategy_summary(df_s1_full, s1_risk),
                 "csv_url": "strategy1_unlimited_trades.csv",
             },
             "strategy2": {
-                "name": "Strategy 2 — Anti-SL Shielded v2 (09:40 IST, RSI + 20EMA + NIFTY + BE Lock, 1.0x ATR SL)",
+                "name": "Strategy 2 — Anti-SL Shielded v2 (09:40+ IST, RSI + 20EMA + NIFTY + BE Lock, 1.0x ATR SL)",
                 "blocks": s2_blocks_ordered,
                 "paper": build_strategy_summary(df_s2_full, s2_risk),
                 "csv_url": "strategy2_unlimited_trades.csv",
@@ -1625,18 +1675,19 @@ def main():
                 "paper": build_strategy_summary(df_s3_full, s3_risk),
                 "csv_url": "strategy3_unlimited_trades.csv",
             },
+            "combinations": combo_results,
         }
         WEB_DATA_JSON.write_text(json.dumps(web_payload, indent=2), encoding="utf-8")
-        print(f"[DONE] Saved {WEB_DATA_JSON} ({mode_label}) | S1: {len(df_s1_full)} | S2: {len(df_s2_full)} | S3: {len(df_s3_full)}")
+        print(f"[DONE] Saved {WEB_DATA_JSON} ({mode_label}) | S1: {len(df_s1_full)} | S2: {len(df_s2_full)} | S3: {len(df_s3_full)} | Combos: {list(combo_results.keys())}")
 
     if RUN_MODE == "backtest1y":
         execute_scan_cycle(days_back=BACKTEST_DAYS, send_live_alerts=False, overwrite_csv=True, use_chunked_1y=True)
-        git_push_updates(f"chore: publish {BACKTEST_DAYS}-day backtest for S1/S2/S3 web dashboard [skip ci]")
+        git_push_updates(f"chore: publish {BACKTEST_DAYS}-day backtest (all >09:30 IST, S1/S2/S3 & combos) [skip ci]")
         return
 
     if RUN_MODE == "seed60d":
         execute_scan_cycle(days_back=60, send_live_alerts=False, overwrite_csv=True, use_chunked_1y=False)
-        git_push_updates("chore: seed clean 60-day S1/S2/S3 history & CSVs [skip ci]")
+        git_push_updates("chore: seed clean 60-day S1/S2/S3 & combo history [skip ci]")
         return
 
     if RUN_MODE == "live":
