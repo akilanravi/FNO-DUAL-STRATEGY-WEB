@@ -861,7 +861,6 @@ def extract_symbol_raw_events(sym: str, df_prep: pd.DataFrame, lot_size: int, st
         base_time_ok   = (hr < eff_last_hr) or (hr == eff_last_hr and mn <= eff_last_mn)
         is_eod_bar     = (hr == EOD_HOUR and mn >= EOD_MIN) or (hr > EOD_HOUR)
 
-        # Enforce all entries after 09:30 AM IST (mins_from_open >= 16 => 09:31+ IST on NSE)
         if strat_id == 1:
             in_entry_time = base_time_ok and (mins_from_open >= max(MIN_START_MINS_ALL, S1_START_MINS))
         elif strat_id == 2:
@@ -1024,7 +1023,6 @@ def extract_symbol_raw_events(sym: str, df_prep: pd.DataFrame, lot_size: int, st
                     if sp >= ep:
                         sp = ep - (atr_ref * min(0.50, max(0.20, sl_mult)))
 
-                    # Align execution timestamp with bar close / next-bar open when filling on close
                     fill_dt = (dt + timedelta(minutes=5)) if is_smc_close else dt
 
                     trade_state   = 1
@@ -1821,8 +1819,4 @@ def main():
 
 if __name__ == "__main__":
     main()
-```[cite: 6]
-
-### Key Changes Included
-* **Both `Signal_Time` and `Entry_Time` (`exec_entry_dt`) Recorded:** `Signal_Time` keeps the 5m candle start (`09:35`), while `Entry_Time` and `Exit_Time` advance by `+5m` (`09:40`) when filling on candle close (`is_smc_close`), aligning execution timestamps with the close of the 5m bar[cite: 6].
-* **CSV & Daily Risk Aligned:** `Entry_Time` and `Exit_Time` drive chronological sorting and daily risk/loss-streak evaluation in `apply_strategy_daily_risk`, and `Signal_Time` is included in CSV columns and blocks so you can audit both bar-open and execution-time side by side[cite: 6].
+```[cite: 6, 7]
