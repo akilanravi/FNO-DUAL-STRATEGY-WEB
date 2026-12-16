@@ -29,6 +29,22 @@ on:
         description: "SL tightening factor (0.0 to 1.0, lower = tighter SL)"
         required: false
         default: "0.75"
+      use_entry_time_blocklist:
+        description: "Block negative Net P&L entry times per strategy (true/false)"
+        required: false
+        default: "true"
+      extra_blocked_s1:
+        description: "Optional extra blocked HH:MM IST for S1 (comma-separated)"
+        required: false
+        default: ""
+      extra_blocked_s2:
+        description: "Optional extra blocked HH:MM IST for S2 (comma-separated)"
+        required: false
+        default: ""
+      extra_blocked_s3:
+        description: "Optional extra blocked HH:MM IST for S3 (comma-separated)"
+        required: false
+        default: ""
 
 permissions:
   contents: write
@@ -72,7 +88,11 @@ jobs:
           SL_TIGHTEN_FACTOR: ${{ github.event.inputs.sl_tighten_factor || '0.75' }}
           USE_VWAP_SL_CAP: "true"
           USE_ST_SL_CAP: "true"
-        run: python scanner_engine_sl_tuned.py
+          USE_ENTRY_TIME_BLOCKLIST: ${{ github.event.inputs.use_entry_time_blocklist || 'true' }}
+          EXTRA_BLOCKED_S1: ${{ github.event.inputs.extra_blocked_s1 || '' }}
+          EXTRA_BLOCKED_S2: ${{ github.event.inputs.extra_blocked_s2 || '' }}
+          EXTRA_BLOCKED_S3: ${{ github.event.inputs.extra_blocked_s3 || '' }}
+        run: python scanner_engine_time_filtered.py
 
       - name: Generate GitHub Stop-Loss & Strategy Report
         run: |
