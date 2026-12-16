@@ -93,7 +93,7 @@ BOX_EXTEND         = 35
 SMC_USE_PD         = False
 
 # Strategy 2 Dedicated Shield Parameters
-S2_START_MINS      = 25        # 25 mins from open = 09:40 NSE / 09:25 MCX
+S2_START_MINS      = 25        # 25 mins from 09:15 open = 09:40 IST
 S2_RSI_LEN         = 14
 S2_RSI_BULL        = 55.0
 S2_RSI_BEAR        = 45.0
@@ -101,6 +101,7 @@ S2_SL_MULT         = 1.0
 S2_BE_LOCK_PCT     = 0.05
 
 # Strategy 3 (SMC FVG + OB Retracement) Parameters
+S3_START_MINS      = 16        # 16 mins from 09:15 open = 09:31 IST (after 09:30 opening rush)
 S3_USE_FVG         = True
 S3_USE_OB          = True
 S3_OWN_OB          = True      # Route Order Block entries exclusively to S3
@@ -356,10 +357,6 @@ def fetch_dhan_intraday_5m(inst_info: dict, days_back: int = 5, drop_unclosed_ba
 
 
 def fetch_dhan_intraday_chunked(inst_info: dict, total_days: int = 365, chunk_days: int = 85) -> pd.DataFrame:
-    """
-    Fetches up to `total_days` (default 365 = 1 year) of 5m candles in <=90-day chunks
-    and caches per-symbol parquet files when pyarrow/fastparquet is available.
-    """
     cache_file = CACHE_DIR / f"{inst_info['exchangeSegment']}_{inst_info['securityId']}_5m.parquet"
     now_ist = datetime.now(IST)
     start_dt = now_ist - timedelta(days=total_days)
@@ -810,7 +807,7 @@ def extract_symbol_raw_events(sym: str, df_prep: pd.DataFrame, lot_size: int, st
         elif strat_id == 2:
             in_entry_time = base_time_ok and (mins_from_open >= S2_START_MINS)
         else:
-            in_entry_time = base_time_ok and (mins_from_open >= 5)
+            in_entry_time = base_time_ok and (mins_from_open >= S3_START_MINS)
 
         if trade_state == 0 and in_entry_time and sym_daily_trades < MAX_TRADES_PER_SYM_DAY and not is_eod_bar:
             if not np.isnan(atrs[i - 1]) and not np.isnan(cpr_t[i]) and not np.isnan(st_v[i - 1]) and not np.isnan(adxs[i - 1]):
@@ -1161,13 +1158,6 @@ def extract_symbol_raw_events(sym: str, df_prep: pd.DataFrame, lot_size: int, st
 
 
 def apply_strategy_daily_risk(raw_trades: list, blocks_map: dict, strat_id: int, today_str: str) -> tuple:
-    """
-    Applies identical daily risk rules to Strategy 1, Strategy 2, and Strategy 3:
-    1. Starting day capital = Rs 1,00,000 per strategy (never invests more than Rs 1,00,000).
-    2. Max 4 to 5 potential trades per strategy per day (controlled by MAX_DAILY_TRADES_PER_STRAT).
-    3. Immediate day shutdown if 2 continuous losses occur in that day.
-    4. Syncs the 221-symbol block cards so only approved trades appear as ACTIVE / CLOSED_TODAY.
-    """
     empty_meta = {
         "capital_cap": STRATEGY_CAPITAL_CAP,
         "available_capital": STRATEGY_CAPITAL_CAP,
@@ -1615,6 +1605,7 @@ def main():
                 "max_daily_trades_per_strategy": MAX_DAILY_TRADES_PER_STRAT,
                 "max_consecutive_losses": MAX_CONSECUTIVE_LOSSES,
                 "max_trades_per_symbol_day": MAX_TRADES_PER_SYM_DAY,
+                "s3_start_mins": S3_START_MINS,
             },
             "strategy1": {
                 "name": "Strategy 1 — Classic Trend-Day v2 (09:25 IST, 9 EMA Retest + FLIP EMA9, 0.5x ATR SL)",
@@ -1629,7 +1620,7 @@ def main():
                 "csv_url": "strategy2_unlimited_trades.csv",
             },
             "strategy3": {
-                "name": "Strategy 3 — SMC Retracement (FVG + Order Block Pullback + 2/4 Confluence)",
+                "name": "Strategy 3 — SMC Retracement (09:31+ IST, FVG + Order Block Pullback + 2/4 Confluence)",
                 "blocks": s3_blocks_ordered,
                 "paper": build_strategy_summary(df_s3_full, s3_risk),
                 "csv_url": "strategy3_unlimited_trades.csv",
