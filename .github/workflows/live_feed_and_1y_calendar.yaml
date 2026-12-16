@@ -1,0 +1,66 @@
+name: Live Feed & 1-Year Calendar Web Sync
+
+on:
+  # Runs every 5 minutes during NSE market hours (Mon-Fri, 09:15 to 15:25 IST = 03:45 to 09:55 UTC)
+  schedule:
+    - cron: "45-59/5 3 * * 1-5"
+    - cron: "*/5 4-9 * * 1-5"
+  workflow_dispatch:
+    inputs:
+      run_mode:
+        description: "Mode: backtest1y (1Y Calendar), seed60d (60D Calendar), live (1 Live Cycle), live_day (Full Day Loop)"
+        required: true
+        default: "backtest1y"
+      backtest_days:
+        description: "Lookback days for 1-Year Calendar backtest"
+        required: false
+        default: "365"
+      use_entry_time_blocklist:
+        description: "Block negative Net P&L entry times per strategy (true/false)"
+        required: false
+        default: "true"
+
+permissions:
+  contents: write
+
+jobs:
+  sync-live-and-calendar:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install pyarrow
+
+      - name: Run Time-Filtered Engine & Publish Web Calendar Data
+        env:
+          DHAN_CLIENT_ID: ${{ secrets.DHAN_CLIENT_ID }}
+          DHAN_ACCESS_TOKEN: ${{ secrets.DHAN_ACCESS_TOKEN }}
+          TG_BOT_TOKEN: ${{ secrets.TG_BOT_TOKEN }}
+          TG_CHAT_ID: ${{ secrets.TG_CHAT_ID }}
+          RUN_MODE: ${{ github.event.inputs.run_mode || 'live' }}
+          BACKTEST_DAYS: ${{ github.event.inputs.backtest_days || '365' }}
+          S1_SL_MULT: "0.35"
+          S1_BE_LOCK_PCT: "0.05"
+          S1_MAX_SL_PCT: "0.45"
+          S2_SL_MULT: "0.55"
+          S2_BE_LOCK_PCT: "0.05"
+          S2_MAX_SL_PCT: "0.50"
+          S3_SL_MULT: "0.30"
+          S3_BE_LOCK_PCT: "0.05"
+          S3_MAX_SL_PCT: "0.45"
+          USE_SL_TIGHTENER: "true"
+          SL_TIGHTEN_FACTOR: "0.75"
+          USE_VWAP_SL_CAP: "true"
+          USE_ST_SL_CAP: "true"
+          USE_ENTRY_TIME_BLOCKLIST: ${{ github.event.inputs.use_entry_time_blocklist || 'true' }}
+        run: python scanner_engine_time_filtered.py
