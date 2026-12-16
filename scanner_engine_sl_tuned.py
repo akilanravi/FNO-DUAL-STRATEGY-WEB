@@ -143,6 +143,36 @@ SL_TIGHTEN_FACTOR  = float(os.environ.get("SL_TIGHTEN_FACTOR", "0.75").strip() o
 USE_VWAP_SL_CAP    = os.environ.get("USE_VWAP_SL_CAP", "true").strip().lower() in ("1", "true", "yes", "on")
 USE_ST_SL_CAP      = os.environ.get("USE_ST_SL_CAP", "true").strip().lower() in ("1", "true", "yes", "on")
 
+# ==========================================
+# 1B. NEGATIVE ENTRY-TIME BLOCKLIST (FROM EXACT ENTRY TIME MATRIX)
+# ==========================================
+# Blocks entries at exact HH:MM IST timestamps that produced negative Net P&L per strategy
+BLOCKED_ENTRY_TIMES = {
+    1: {
+        "09:45", "09:50", "10:00", "10:15", "10:25", "10:30", "10:35",
+        "10:40", "10:50", "10:55", "11:00", "11:10", "11:15", "11:30",
+        "11:35", "11:55", "12:20", "12:30", "14:10",
+    },
+    2: {
+        "09:45", "10:05", "10:15", "10:30", "10:40", "10:55", "11:00",
+        "11:10", "11:25", "11:35", "11:55", "12:00", "12:10", "12:20",
+        "12:25", "12:30", "12:40", "12:50", "12:55", "13:10", "13:35",
+        "13:45", "14:05", "14:10",
+    },
+    3: {
+        "09:35", "09:40", "09:45", "09:50", "10:00", "10:15",
+    },
+}
+
+USE_ENTRY_TIME_BLOCKLIST = os.environ.get("USE_ENTRY_TIME_BLOCKLIST", "true").strip().lower() in ("1", "true", "yes", "on")
+
+# Optional comma-separated overrides via env vars, e.g. EXTRA_BLOCKED_S1="10:00,11:20"
+for _sid, _env_key in [(1, "EXTRA_BLOCKED_S1"), (2, "EXTRA_BLOCKED_S2"), (3, "EXTRA_BLOCKED_S3")]:
+    _extra = os.environ.get(_env_key, "").strip()
+    if _extra:
+        BLOCKED_ENTRY_TIMES[_sid].update({t.strip()[:5] for t in _extra.split(",") if t.strip()})
+
+
 # Post-Target & Pre-Target Trailing Parameters
 TRAIL_AFTER_TGT    = True
 POST_TGT_LOCK_FRAC = 0.50
@@ -841,7 +871,10 @@ def extract_symbol_raw_events(sym: str, df_prep: pd.DataFrame, lot_size: int, st
         else:
             in_entry_time = base_time_ok and (mins_from_open >= max(MIN_START_MINS_ALL, S3_START_MINS))
 
-        if trade_state == 0 and in_entry_time and sym_daily_trades < MAX_TRADES_PER_SYM_DAY and not is_eod_bar:
+        hhmm_str = dt.strftime("%H:%M")
+        entry_time_allowed = not (USE_ENTRY_TIME_BLOCKLIST and (hhmm_str in BLOCKED_ENTRY_TIMES.get(strat_id, set())))
+
+        if trade_state == 0 and in_entry_time and entry_time_allowed and sym_daily_trades < MAX_TRADES_PER_SYM_DAY and not is_eod_bar:
             if not np.isnan(atrs[i - 1]) and not np.isnan(cpr_t[i]) and not np.isnan(st_v[i - 1]) and not np.isnan(adxs[i - 1]):
                 htf_bull = (not USE_HTF) or ((not np.isnan(htf_d[i])) and (htf_d[i] == -1) and (htf_c[i] > htf_e[i]))
                 htf_bear = (not USE_HTF) or ((not np.isnan(htf_d[i])) and (htf_d[i] == 1)  and (htf_c[i] < htf_e[i]))
@@ -1702,6 +1735,7 @@ def main():
                 "max_trades_per_symbol_day": MAX_TRADES_PER_SYM_DAY,
                 "min_start_mins_all": MIN_START_MINS_ALL,
                 "entry_cutoff_after_ist": "09:30",
+                "entry_time_blocklist_enabled": USE_ENTRY_TIME_BLOCKLIST,
             },
             "strategy1": {
                 "name": "Strategy 1 — Classic Trend-Day v2 (09:31+ IST, 9 EMA Retest + FLIP EMA9, 0.5x ATR SL)",
