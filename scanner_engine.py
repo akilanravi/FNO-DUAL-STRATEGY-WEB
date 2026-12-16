@@ -22,7 +22,8 @@ DHAN_CLIENT_ID     = os.environ.get("DHAN_CLIENT_ID", "").strip()
 DHAN_ACCESS_TOKEN  = os.environ.get("DHAN_ACCESS_TOKEN", "").strip()
 TG_BOT_TOKEN       = os.environ.get("TG_BOT_TOKEN", "").strip()
 TG_CHAT_ID         = os.environ.get("TG_CHAT_ID", "").strip()
-RUN_MODE           = os.environ.get("RUN_MODE", "live_day").strip().lower()  # "live_day", "live", "seed60d", "test"
+RUN_MODE           = os.environ.get("RUN_MODE", "live_day").strip().lower()  # "live_day", "live", "seed60d", "backtest1y", "test"
+BACKTEST_DAYS      = int(os.environ.get("BACKTEST_DAYS", "365").strip() or "365")
 
 DHAN_BASE_URL      = "https://api.dhan.co/v2"
 SCRIP_MASTER_URL   = "https://images.dhan.co/api-data/api-scrip-master.csv"
@@ -30,8 +31,10 @@ SCRIP_MASTER_URL   = "https://images.dhan.co/api-data/api-scrip-master.csv"
 IST                = pytz.timezone("Asia/Kolkata")
 DATA_DIR           = Path("data")
 DOCS_DIR           = Path("docs")
+CACHE_DIR          = DATA_DIR / "cache_5m"
 DATA_DIR.mkdir(exist_ok=True)
 DOCS_DIR.mkdir(exist_ok=True)
+CACHE_DIR.mkdir(exist_ok=True)
 
 CSV_S1_FILE        = DATA_DIR / "strategy1_unlimited_trades.csv"
 CSV_S2_FILE        = DATA_DIR / "strategy2_unlimited_trades.csv"
@@ -301,6 +304,24 @@ def load_dhan_instrument_map(nse_symbols: list) -> dict:
     return inst_map
 
 
+def _parse_intraday_response(data: dict) -> pd.DataFrame:
+    ts = data.get("timestamp", [])
+    if not ts:
+        return pd.DataFrame()
+    dt_series = pd.to_datetime(ts, unit="s", utc=True).tz_convert(IST)
+    df = pd.DataFrame({
+        "datetime": dt_series,
+        "open": np.array(data["open"], dtype=float),
+        "high": np.array(data["high"], dtype=float),
+        "low": np.array(data["low"], dtype=float),
+        "close": np.array(data["close"], dtype=float),
+        "volume": np.array(data.get("volume", [0] * len(ts)), dtype=float),
+    })
+    df = df.dropna(subset=["open", "high", "low", "close"]).sort_values("datetime").reset_index(drop=True)
+    mins = df["datetime"].dt.hour * 60 + df["datetime"].dt.minute
+    return df[(mins >= 9 * 60 + 15) & (mins <= 15 * 60 + 29)].reset_index(drop=True)
+
+
 def fetch_dhan_intraday_5m(inst_info: dict, days_back: int = 5, drop_unclosed_bar: bool = True) -> pd.DataFrame:
     now_ist = datetime.now(IST)
     from_dt = (now_ist - timedelta(days=days_back)).strftime("%Y-%m-%d")
@@ -324,32 +345,90 @@ def fetch_dhan_intraday_5m(inst_info: dict, days_back: int = 5, drop_unclosed_ba
             break
         if r is None or r.status_code != 200:
             return pd.DataFrame()
-        data = r.json()
-        ts = data.get("timestamp", [])
-        if not ts:
-            return pd.DataFrame()
-        dt_series = pd.to_datetime(ts, unit="s", utc=True).tz_convert(IST)
-        df = pd.DataFrame({
-            "datetime": dt_series,
-            "open": np.array(data["open"], dtype=float),
-            "high": np.array(data["high"], dtype=float),
-            "low": np.array(data["low"], dtype=float),
-            "close": np.array(data["close"], dtype=float),
-            "volume": np.array(data.get("volume", [0] * len(ts)), dtype=float),
-        })
-        df = df.dropna(subset=["open", "high", "low", "close"]).sort_values("datetime").reset_index(drop=True)
-
-        mins = df["datetime"].dt.hour * 60 + df["datetime"].dt.minute
-        df = df[(mins >= 9 * 60 + 15) & (mins <= 15 * 60 + 29)].reset_index(drop=True)
-
+        df = _parse_intraday_response(r.json())
         if drop_unclosed_bar and not df.empty:
             last_bar_end = df["datetime"].iloc[-1] + timedelta(minutes=5)
             if now_ist < last_bar_end:
                 df = df.iloc[:-1].reset_index(drop=True)
-
         return df
     except Exception:
         return pd.DataFrame()
+
+
+def fetch_dhan_intraday_chunked(inst_info: dict, total_days: int = 365, chunk_days: int = 85) -> pd.DataFrame:
+    """
+    Fetches up to `total_days` (default 365 = 1 year) of 5m candles in <=90-day chunks
+    and caches per-symbol parquet files when pyarrow/fastparquet is available.
+    """
+    cache_file = CACHE_DIR / f"{inst_info['exchangeSegment']}_{inst_info['securityId']}_5m.parquet"
+    now_ist = datetime.now(IST)
+    start_dt = now_ist - timedelta(days=total_days)
+
+    df_cached = pd.DataFrame()
+    if cache_file.exists():
+        try:
+            df_cached = pd.read_parquet(cache_file)
+            if not df_cached.empty and "datetime" in df_cached.columns:
+                df_cached["datetime"] = pd.to_datetime(df_cached["datetime"])
+                if df_cached["datetime"].dt.tz is None:
+                    df_cached["datetime"] = df_cached["datetime"].dt.tz_localize(IST)
+                else:
+                    df_cached["datetime"] = df_cached["datetime"].dt.tz_convert(IST)
+                last_cached = df_cached["datetime"].max()
+                if (now_ist - last_cached).total_seconds() < 86400 * total_days:
+                    start_dt = max(start_dt, last_cached - timedelta(days=2))
+        except Exception:
+            df_cached = pd.DataFrame()
+
+    frames = [df_cached] if not df_cached.empty else []
+    cur_start = start_dt
+    end_limit = now_ist + timedelta(days=1)
+
+    while cur_start < end_limit:
+        cur_end = min(cur_start + timedelta(days=chunk_days), end_limit)
+        payload = {
+            "securityId": str(inst_info["securityId"]),
+            "exchangeSegment": inst_info["exchangeSegment"],
+            "instrument": inst_info["instrument"],
+            "interval": "5",
+            "oi": False,
+            "fromDate": cur_start.strftime("%Y-%m-%d"),
+            "toDate": cur_end.strftime("%Y-%m-%d"),
+        }
+        try:
+            r = None
+            for attempt in range(4):
+                r = requests.post(f"{DHAN_BASE_URL}/charts/intraday", headers=dhan_headers(), json=payload, timeout=25)
+                if r.status_code == 429:
+                    time.sleep(1.5 * (attempt + 1))
+                    continue
+                break
+            if r is not None and r.status_code == 200:
+                chunk_df = _parse_intraday_response(r.json())
+                if not chunk_df.empty:
+                    frames.append(chunk_df)
+        except Exception:
+            pass
+
+        time.sleep(0.25)
+        cur_start = cur_end
+
+    if not frames:
+        return pd.DataFrame()
+
+    full_df = pd.concat(frames, ignore_index=True)
+    full_df = full_df.dropna(subset=["open", "high", "low", "close"])
+    full_df = full_df.drop_duplicates(subset=["datetime"]).sort_values("datetime").reset_index(drop=True)
+
+    cutoff_dt = now_ist - timedelta(days=total_days)
+    full_df = full_df[full_df["datetime"] >= cutoff_dt].reset_index(drop=True)
+
+    try:
+        full_df.to_parquet(cache_file, index=False)
+    except Exception:
+        pass
+
+    return full_df
 
 
 # ==========================================
@@ -1384,12 +1463,12 @@ def main():
         except Exception as ge:
             print(f"[GIT WARN] {ge}")
 
-    def execute_scan_cycle(days_back: int, send_live_alerts: bool = False, overwrite_csv: bool = False):
+    def execute_scan_cycle(days_back: int, send_live_alerts: bool = False, overwrite_csv: bool = False, use_chunked_1y: bool = False):
         cycle_now = datetime.now(IST)
         cycle_today = cycle_now.strftime("%Y-%m-%d")
         engine_state = load_engine_state(cycle_today)
         sent_set = set(engine_state.get("sent_keys", []))
-        print(f"[{cycle_now.strftime('%H:%M:%S IST')}] Starting 221-symbol scan (days_back={days_back}, alerts={send_live_alerts})...")
+        print(f"[{cycle_now.strftime('%H:%M:%S IST')}] Starting 221-symbol scan (days_back={days_back}, chunked_1y={use_chunked_1y}, alerts={send_live_alerts})...")
 
         nifty_reg = pd.DataFrame()
         if "NIFTY" in inst_map:
@@ -1412,7 +1491,7 @@ def main():
                 print(f"[FATAL DHAN CONNECTION ERROR] {chk_e}")
                 return
 
-            df_n = fetch_dhan_intraday_5m(inst_map["NIFTY"], days_back=days_back, drop_unclosed_bar=True)
+            df_n = fetch_dhan_intraday_chunked(inst_map["NIFTY"], total_days=days_back) if use_chunked_1y else fetch_dhan_intraday_5m(inst_map["NIFTY"], days_back=days_back, drop_unclosed_bar=True)
             print(f"[PREFLIGHT OK] Mapped {len(inst_map)}/221 symbols | NIFTY 5m bars fetched: {len(df_n)}")
             if not df_n.empty:
                 df_n = prepare_symbol_df(df_n)
@@ -1426,7 +1505,7 @@ def main():
         def _process_symbol(item):
             sym, info = item
             time.sleep(0.15)
-            df_raw = fetch_dhan_intraday_5m(info, days_back=days_back, drop_unclosed_bar=True)
+            df_raw = fetch_dhan_intraday_chunked(info, total_days=days_back) if use_chunked_1y else fetch_dhan_intraday_5m(info, days_back=days_back, drop_unclosed_bar=True)
             idle_b = {"symbol": sym, "tier": get_symbol_tier_info(sym)[0], "ltp": 0.0, "status": "IDLE", "side": "-", "setup": "-", "entry_px": None, "sl_px": None, "tp_px": None, "entry_time": "-", "live_pnl_pct": 0.0}
             if df_raw.empty or len(df_raw) < 35:
                 return sym, [], idle_b, [], idle_b, [], idle_b
@@ -1444,7 +1523,8 @@ def main():
             r3, b3 = extract_symbol_raw_events(sym, df_prep, lot_sz, strat_id=3)
             return sym, r1, b1, r2, b2, r3, b3
 
-        with ThreadPoolExecutor(max_workers=5) as pool:
+        workers = 3 if use_chunked_1y else 5
+        with ThreadPoolExecutor(max_workers=workers) as pool:
             futures = [pool.submit(_process_symbol, kv) for kv in inst_map.items()]
             done = 0
             for fut in as_completed(futures):
@@ -1524,9 +1604,11 @@ def main():
         df_s2_full = merge_and_save_csv(s2_trades_all, CSV_S2_FILE, overwrite_mode=overwrite_csv)
         df_s3_full = merge_and_save_csv(s3_trades_all, CSV_S3_FILE, overwrite_mode=overwrite_csv)
 
+        mode_label = f"1Y Backtest ({days_back}d)" if use_chunked_1y else f"{days_back}d Scan"
         web_payload = {
             "updated_ist": cycle_now.strftime("%Y-%m-%d %H:%M:%S IST"),
             "date": cycle_today,
+            "mode": mode_label,
             "total_symbols": len(WATCHLIST),
             "risk_config": {
                 "capital_per_strategy": STRATEGY_CAPITAL_CAP,
@@ -1554,15 +1636,20 @@ def main():
             },
         }
         WEB_DATA_JSON.write_text(json.dumps(web_payload, indent=2), encoding="utf-8")
-        print(f"[DONE] Saved {WEB_DATA_JSON} | S1: {len(df_s1_full)} | S2: {len(df_s2_full)} | S3: {len(df_s3_full)}")
+        print(f"[DONE] Saved {WEB_DATA_JSON} ({mode_label}) | S1: {len(df_s1_full)} | S2: {len(df_s2_full)} | S3: {len(df_s3_full)}")
+
+    if RUN_MODE == "backtest1y":
+        execute_scan_cycle(days_back=BACKTEST_DAYS, send_live_alerts=False, overwrite_csv=True, use_chunked_1y=True)
+        git_push_updates(f"chore: publish {BACKTEST_DAYS}-day backtest for S1/S2/S3 web dashboard [skip ci]")
+        return
 
     if RUN_MODE == "seed60d":
-        execute_scan_cycle(days_back=60, send_live_alerts=False, overwrite_csv=True)
+        execute_scan_cycle(days_back=60, send_live_alerts=False, overwrite_csv=True, use_chunked_1y=False)
         git_push_updates("chore: seed clean 60-day S1/S2/S3 history & CSVs [skip ci]")
         return
 
     if RUN_MODE == "live":
-        execute_scan_cycle(days_back=5, send_live_alerts=True, overwrite_csv=False)
+        execute_scan_cycle(days_back=5, send_live_alerts=True, overwrite_csv=False, use_chunked_1y=False)
         git_push_updates("chore: single live S1/S2/S3 scan update [skip ci]")
         return
 
@@ -1572,12 +1659,12 @@ def main():
         mins_now = cur_ist.hour * 60 + cur_ist.minute
         if mins_now > (15 * 60 + 20):
             print(f"[{cur_ist.strftime('%H:%M:%S IST')}] Market closed (>15:20 IST). Final sync & exit.")
-            execute_scan_cycle(days_back=5, send_live_alerts=True, overwrite_csv=False)
+            execute_scan_cycle(days_back=5, send_live_alerts=True, overwrite_csv=False, use_chunked_1y=False)
             git_push_updates("chore: final EOD tri-strategy update [skip ci]")
             break
 
         if mins_now >= (9 * 60 + 15):
-            execute_scan_cycle(days_back=5, send_live_alerts=True, overwrite_csv=False)
+            execute_scan_cycle(days_back=5, send_live_alerts=True, overwrite_csv=False, use_chunked_1y=False)
             git_push_updates(f"chore: live 5m scan {cur_ist.strftime('%H:%M IST')} [skip ci]")
         else:
             print(f"[{cur_ist.strftime('%H:%M:%S IST')}] Waiting for market open (09:15 IST)...")
