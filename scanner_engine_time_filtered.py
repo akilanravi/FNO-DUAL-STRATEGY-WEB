@@ -1801,6 +1801,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-```[cite: 6]
-
-If you still see a 5-minute difference after removing the `+5m` addition, check whether your **charting platform** labels 5-minute bars by **bar close time** (`09:40` for the `09:35–09:40` candle) while Dhan's API timestamps (`_parse_intraday_response`) label 5-minute bars by **bar open time** (`09:35`)[cite: 6]. Let me know which one the web chart shows (`09:35` or `09:40`) and we can match it directly.
