@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>221 F&O Tri-Strategy Live Scanner & Unlimited Paper Trading [S1, S2 & S3]</title>
+  <title>221 F&O Tri-Strategy Live Scanner & Risk-Capped Paper Trading [S1, S2 & S3]</title>
   <style>
     :root {
       --bg: #0b0f17;
@@ -57,6 +57,17 @@
       background: var(--panel); border: 1px solid var(--border); border-radius: 10px;
       padding: 10px 14px; margin-bottom: 12px;
     }
+    .risk-banner {
+      display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;
+      background: #101724; border: 1px solid var(--border); border-radius: 8px;
+      padding: 8px 14px; margin-bottom: 12px; font-size: 12px;
+    }
+    .risk-pill {
+      padding: 3px 9px; border-radius: 5px; font-weight: 700; font-size: 11px;
+    }
+    .risk-open { background: rgba(16,185,129,0.16); color: #6ee7b7; border: 1px solid var(--green); }
+    .risk-closed { background: rgba(239,68,68,0.2); color: #fca5a5; border: 1px solid var(--red); }
+
     .search-box {
       background: #0b0f17; border: 1px solid var(--border); color: #fff;
       padding: 7px 12px; border-radius: 6px; font-size: 13px; width: 220px;
@@ -150,9 +161,9 @@
 
   <div class="topbar">
     <div>
-      <h1>221 F&O Tri-Strategy Live Scanner & Unlimited Paper Trading [S1, S2 & S3]</h1>
+      <h1>221 F&O Tri-Strategy Live Scanner & Risk-Capped Paper Trading [S1, S2 & S3]</h1>
       <div style="font-size:12px; color:var(--muted); margin-top:3px;" id="subtitle">
-        Loading latest DhanHQ 5m scanner & CSV paper trades...
+        Loading latest DhanHQ 5m closed-bar scanner & CSV paper trades...
       </div>
     </div>
     <div class="live-badge">
@@ -173,6 +184,7 @@
 
   <!-- TAB 1: STRATEGY 1 BLOCKS -->
   <div id="tab1" class="tab-content active">
+    <div id="riskBanner1"></div>
     <div class="controls">
       <div id="s1BlockStats" style="font-size:13px; font-weight:600;"></div>
       <div style="display:flex; gap:8px; flex-wrap:wrap;">
@@ -189,6 +201,7 @@
 
   <!-- TAB 2: STRATEGY 2 BLOCKS -->
   <div id="tab2" class="tab-content">
+    <div id="riskBanner2"></div>
     <div class="controls">
       <div id="s2BlockStats" style="font-size:13px; font-weight:600;"></div>
       <div style="display:flex; gap:8px; flex-wrap:wrap;">
@@ -205,6 +218,7 @@
 
   <!-- TAB 3: STRATEGY 3 BLOCKS -->
   <div id="tab3" class="tab-content">
+    <div id="riskBanner3"></div>
     <div class="controls">
       <div id="s3BlockStats" style="font-size:13px; font-weight:600;"></div>
       <div style="display:flex; gap:8px; flex-wrap:wrap;">
@@ -267,9 +281,35 @@
     renderBlocks(stratId);
   }
 
+  function renderRiskBanner(stratId, stratObj) {
+    const rs = (stratObj.paper && stratObj.paper.risk_status) || {
+      capital_cap: 100000,
+      available_capital: 100000,
+      trades_today: 0,
+      max_trades: 5,
+      consecutive_losses: 0,
+      day_closed: false,
+      close_reason: ""
+    };
+    const statusCls = rs.day_closed ? 'risk-closed' : 'risk-open';
+    const statusTxt = rs.day_closed ? `DAY CLOSED (${rs.close_reason || 'Limit Reached'})` : 'ACTIVE DAY';
+    document.getElementById(`riskBanner${stratId}`).innerHTML = `
+      <div class="risk-banner">
+        <div>
+          <strong>Capital Cap:</strong> ₹${Number(rs.capital_cap || 100000).toLocaleString()}
+          &nbsp;|&nbsp; <strong>Available:</strong> ₹${Number(rs.available_capital ?? rs.capital_cap ?? 100000).toLocaleString()}
+          &nbsp;|&nbsp; <strong>Trades Today:</strong> ${rs.trades_today}/${rs.max_trades}
+          &nbsp;|&nbsp; <strong>Consecutive Losses:</strong> ${rs.consecutive_losses}/2
+        </div>
+        <span class="risk-pill ${statusCls}">${statusTxt}</span>
+      </div>
+    `;
+  }
+
   function renderBlocks(stratId) {
     const stratObj = getStratObj(stratId);
     if (!stratObj) return;
+    renderRiskBanner(stratId, stratObj);
     const blocks = stratObj.blocks || [];
     const { filter, search } = blockState[stratId];
 
@@ -330,7 +370,8 @@
   function renderPaperTab(stratId) {
     const stratObj = getStratObj(stratId);
     if (!stratObj) return;
-    const p = stratObj.paper || { total_trades: 0, wins: 0, losses: 0, win_rate: 0, gross_pnl: 0, total_charges: 0, net_pnl: 0, daily_calendar: {} };
+    const p = stratObj.paper || { total_trades: 0, wins: 0, losses: 0, win_rate: 0, gross_pnl: 0, total_charges: 0, net_pnl: 0, daily_calendar: {}, risk_status: {} };
+    const rs = p.risk_status || { capital_cap: 100000, max_trades: 5, consecutive_losses: 0, day_closed: false };
     const calMap = p.daily_calendar || {};
     const allDates = Object.keys(calMap).sort();
 
@@ -404,12 +445,12 @@
     const container = document.getElementById(`paperView${stratId}`);
     container.innerHTML = `
       <div class="controls">
-        <div><strong>${stratObj.name}</strong> — Unlimited Paper Trading (₹20,000/slot, ATM 0.50Δ + NSE Brokerage)</div>
-        <a class="csv-btn" href="${stratObj.csv_url}" download>⬇ Download Unlimited Trades CSV</a>
+        <div><strong>${stratObj.name}</strong> — ₹1,00,000 Strategy Cap | Max ${rs.max_trades || 5} Trades/Day | Stop on 2 Consecutive Losses</div>
+        <a class="csv-btn" href="${stratObj.csv_url}" download>⬇ Download Trades CSV</a>
       </div>
 
       <div class="kpi-grid">
-        <div class="kpi-card"><div class="kpi-label">Unlimited Total Trades</div><div class="kpi-val">${p.total_trades.toLocaleString()}</div></div>
+        <div class="kpi-card"><div class="kpi-label">Total Trades</div><div class="kpi-val">${p.total_trades.toLocaleString()}</div></div>
         <div class="kpi-card"><div class="kpi-label">Win Rate</div><div class="kpi-val">${p.win_rate}% (${p.wins}W / ${p.losses}L)</div></div>
         <div class="kpi-card"><div class="kpi-label">Gross P&L</div><div class="kpi-val">₹${p.gross_pnl.toLocaleString()}</div></div>
         <div class="kpi-card"><div class="kpi-label">Brokerage & Taxes</div><div class="kpi-val">₹${p.total_charges.toLocaleString()}</div></div>
@@ -437,7 +478,7 @@
       if (!res.ok) return;
       APP_DATA = await res.json();
       document.getElementById('subtitle').textContent =
-        `Last DhanHQ Sync: ${APP_DATA.updated_ist} | Universe: ${APP_DATA.total_symbols} NSE F&O Symbols | Same rules as TradingView Master v2.1 (15s Sync)`;
+        `Last DhanHQ Sync: ${APP_DATA.updated_ist} | Universe: ${APP_DATA.total_symbols} NSE F&O Symbols | ₹1L/Strat • Max 5/Day • 2-Loss Stop`;
       [1, 2, 3].forEach(id => {
         renderBlocks(id);
         renderPaperTab(id);
