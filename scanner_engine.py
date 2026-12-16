@@ -39,7 +39,7 @@ CSV_S3_FILE        = DATA_DIR / "strategy3_unlimited_trades.csv"
 STATE_JSON_FILE    = DATA_DIR / "engine_state.json"
 WEB_DATA_JSON      = DOCS_DIR / "data.json"
 
-# Capital & Daily Risk Controls (Per Strategy)
+# Per-Strategy Capital & Daily Risk Rules (Identical for S1, S2 & S3)
 STRATEGY_CAPITAL_CAP     = 100000.0  # Rs 1,00,000 max starting/allocated capital per strategy per day
 CAPITAL_PER_TRADE        = 20000.0   # Rs 20,000 target per option slot (within Rs 1,00,000 strategy pool)
 MAX_DAILY_TRADES_PER_STRAT = 5       # 4 to 5 max trades per strategy per day
@@ -49,7 +49,7 @@ LAST_ENTRY_HOUR          = 14
 LAST_ENTRY_MIN           = 15
 EOD_HOUR, EOD_MIN        = 15, 15
 
-# Exact Pine Script v5 Shared Parameters (DO NOT DEVIATE FROM PINE)
+# Exact Pine Script v5 Shared Parameters
 ST_PERIOD          = 10
 ST_FACTOR          = 2.0
 EMA9_LEN           = 9
@@ -405,14 +405,14 @@ def calc_atm_option_leg(
     opt_ent   = round(bs_option_price(spot_entry, strike, dte_entry, iv, side), 2)
     opt_ext   = round(bs_option_price(spot_exit,  strike, dte_exit,  iv, side), 2)
 
-    usable_cap = max(0.0, min(float(available_strat_cap), STRATEGY_CAPITAL_CAP))
-    slot_budget = min(CAPITAL_PER_TRADE, usable_cap)
+    usable_cap   = max(0.0, min(float(available_strat_cap), STRATEGY_CAPITAL_CAP))
+    slot_budget  = min(CAPITAL_PER_TRADE, usable_cap)
     cost_per_lot = max(opt_ent * lot, 0.01)
 
     if usable_cap < cost_per_lot:
         return {"affordable": False}
 
-    num_lots  = max(1, int(slot_budget // cost_per_lot))
+    num_lots = max(1, int(slot_budget // cost_per_lot))
     while (num_lots * cost_per_lot) > usable_cap and num_lots > 1:
         num_lots -= 1
 
@@ -573,10 +573,6 @@ def prepare_symbol_df(df: pd.DataFrame) -> pd.DataFrame:
 
 
 def extract_symbol_raw_events(sym: str, df_prep: pd.DataFrame, lot_size: int, strat_id: int) -> tuple:
-    """
-    Extracts raw candidate entries/exits and latest symbol block for a strategy
-    before applying the strategy-wide Rs 1,00,000 cap, 5-trade daily cap, and 2-loss day stop.
-    """
     tier_name, tgt_pct = get_symbol_tier_info(sym)
     n = len(df_prep)
     if n < 30:
@@ -1087,33 +1083,32 @@ def extract_symbol_raw_events(sym: str, df_prep: pd.DataFrame, lot_size: int, st
 
 def apply_strategy_daily_risk(raw_trades: list, blocks_map: dict, strat_id: int, today_str: str) -> tuple:
     """
-    Enforces per strategy per trading day:
-    1. Max 1,00,000 capital allocation (never exceeds available pool or STRATEGY_CAPITAL_CAP).
-    2. Max 5 trades per day (within 4-5 trade daily cap).
-    3. Immediate day closure after 2 consecutive losses.
+    Applies identical daily risk rules to Strategy 1, Strategy 2, and Strategy 3:
+    1. Starting day capital = Rs 1,00,000 per strategy (never invests more than Rs 1,00,000).
+    2. Max 4 to 5 potential trades per strategy per day (controlled by MAX_DAILY_TRADES_PER_STRAT).
+    3. Immediate day shutdown if 2 continuous losses occur in that day.
+    4. Syncs the 221-symbol block cards so only approved trades appear as ACTIVE / CLOSED_TODAY.
     """
-    if not raw_trades:
-        return [], blocks_map, {
-            "capital_cap": STRATEGY_CAPITAL_CAP,
-            "trades_today": 0,
-            "max_trades": MAX_DAILY_TRADES_PER_STRAT,
-            "consecutive_losses": 0,
-            "day_closed": False,
-            "close_reason": "",
-        }
-
-    sorted_events = sorted(raw_trades, key=lambda r: (r["Date"], r["Entry_Time"], r["Exit_Time"], r["Symbol"]))
-    approved_trades = []
-
-    day_pools = {}
-    today_meta = {
+    empty_meta = {
         "capital_cap": STRATEGY_CAPITAL_CAP,
+        "available_capital": STRATEGY_CAPITAL_CAP,
         "trades_today": 0,
         "max_trades": MAX_DAILY_TRADES_PER_STRAT,
         "consecutive_losses": 0,
         "day_closed": False,
         "close_reason": "",
     }
+    if not raw_trades:
+        cleaned_blocks = {
+            sym: {**blk, "status": "IDLE", "side": "-", "setup": "-", "entry_px": None, "sl_px": None, "tp_px": None, "entry_time": "-", "live_pnl_pct": 0.0}
+            for sym, blk in blocks_map.items()
+        }
+        return [], cleaned_blocks, empty_meta
+
+    sorted_events = sorted(raw_trades, key=lambda r: (r["Date"], r["Entry_Time"], r["Exit_Time"], r["Symbol"]))
+    approved_trades = []
+    day_pools = {}
+    today_approved_by_sym = {}
 
     for ev in sorted_events:
         d_str = ev["Date"]
@@ -1123,15 +1118,30 @@ def apply_strategy_daily_risk(raw_trades: list, blocks_map: dict, strat_id: int,
                 "trades_cnt": 0,
                 "consec_losses": 0,
                 "closed": False,
+                "closed_at_time": "99:99",
                 "reason": "",
+                "open_positions": [],
             }
         pool = day_pools[d_str]
+        ent_t = ev["Entry_Time"]
 
-        if pool["closed"]:
-            continue
-        if pool["consec_losses"] >= MAX_CONSECUTIVE_LOSSES:
-            pool["closed"] = True
-            pool["reason"] = f"{MAX_CONSECUTIVE_LOSSES} consecutive losses hit"
+        still_open = []
+        for ex_t, rel_cap, rel_pnl in pool["open_positions"]:
+            if ex_t <= ent_t:
+                pool["avail_cap"] = min(STRATEGY_CAPITAL_CAP, max(0.0, pool["avail_cap"] + rel_cap + rel_pnl))
+                if rel_pnl < 0:
+                    pool["consec_losses"] += 1
+                    if pool["consec_losses"] >= MAX_CONSECUTIVE_LOSSES and not pool["closed"]:
+                        pool["closed"] = True
+                        pool["closed_at_time"] = ex_t
+                        pool["reason"] = f"Day closed at {ex_t} after {pool['consec_losses']} consecutive losses"
+                elif rel_pnl > 0:
+                    pool["consec_losses"] = 0
+            else:
+                still_open.append((ex_t, rel_cap, rel_pnl))
+        pool["open_positions"] = still_open
+
+        if pool["closed"] and ent_t >= pool["closed_at_time"]:
             continue
         if pool["trades_cnt"] >= MAX_DAILY_TRADES_PER_STRAT:
             pool["closed"] = True
@@ -1152,22 +1162,17 @@ def apply_strategy_daily_risk(raw_trades: list, blocks_map: dict, strat_id: int,
 
         cap_used = opt_leg["buy_val"]
         net_pnl  = opt_leg["net_pnl"]
-        pool["trades_cnt"] += 1
-        pool["avail_cap"] = min(STRATEGY_CAPITAL_CAP, max(0.0, pool["avail_cap"] - cap_used + cap_used + net_pnl))
 
-        if net_pnl < 0:
-            pool["consec_losses"] += 1
-            if pool["consec_losses"] >= MAX_CONSECUTIVE_LOSSES:
-                pool["closed"] = True
-                pool["reason"] = f"Day closed after {pool['consec_losses']} consecutive losses"
-        elif net_pnl > 0:
-            pool["consec_losses"] = 0
+        pool["avail_cap"] = max(0.0, pool["avail_cap"] - cap_used)
+        pool["trades_cnt"] += 1
+        pool["open_positions"].append((ev["Exit_Time"], cap_used, net_pnl))
 
         if pool["trades_cnt"] >= MAX_DAILY_TRADES_PER_STRAT and not pool["closed"]:
             pool["closed"] = True
+            pool["closed_at_time"] = ent_t
             pool["reason"] = f"Completed max {MAX_DAILY_TRADES_PER_STRAT} trades/day"
 
-        approved_trades.append({
+        trade_rec = {
             "Trade_ID": ev["Trade_ID"],
             "Strategy": ev["Strategy"],
             "Date": ev["Date"],
@@ -1190,12 +1195,30 @@ def apply_strategy_daily_risk(raw_trades: list, blocks_map: dict, strat_id: int,
             "Total_Cost_Rs": opt_leg["total_cost"],
             "Net_PnL_Rs": net_pnl,
             "Net_ROI_%": opt_leg["net_pct"],
-        })
+        }
+        approved_trades.append(trade_rec)
+        if d_str == today_str:
+            today_approved_by_sym[ev["Symbol"]] = trade_rec
 
+    for d_str, pool in day_pools.items():
+        for ex_t, rel_cap, rel_pnl in sorted(pool["open_positions"], key=lambda x: x[0]):
+            pool["avail_cap"] = min(STRATEGY_CAPITAL_CAP, max(0.0, pool["avail_cap"] + rel_cap + rel_pnl))
+            if rel_pnl < 0:
+                pool["consec_losses"] += 1
+                if pool["consec_losses"] >= MAX_CONSECUTIVE_LOSSES and not pool["closed"]:
+                    pool["closed"] = True
+                    pool["closed_at_time"] = ex_t
+                    pool["reason"] = f"Day closed at {ex_t} after {pool['consec_losses']} consecutive losses"
+            elif rel_pnl > 0:
+                pool["consec_losses"] = 0
+        pool["open_positions"] = []
+
+    today_meta = empty_meta.copy()
     if today_str in day_pools:
         p = day_pools[today_str]
         today_meta = {
             "capital_cap": STRATEGY_CAPITAL_CAP,
+            "available_capital": round(p["avail_cap"], 2),
             "trades_today": p["trades_cnt"],
             "max_trades": MAX_DAILY_TRADES_PER_STRAT,
             "consecutive_losses": p["consec_losses"],
@@ -1203,12 +1226,27 @@ def apply_strategy_daily_risk(raw_trades: list, blocks_map: dict, strat_id: int,
             "close_reason": p["reason"],
         }
 
-    # If strategy hit day closure today, mark any active symbol block as CLOSED_TODAY
     updated_blocks = {}
     for sym, blk in blocks_map.items():
         b_copy = blk.copy()
-        if today_meta["day_closed"] and b_copy.get("status") in ("ACTIVE_CE", "ACTIVE_PE"):
+        if sym in today_approved_by_sym:
+            tr = today_approved_by_sym[sym]
             b_copy["status"] = "CLOSED_TODAY"
+            b_copy["side"] = tr["Side"]
+            b_copy["setup"] = tr["Setup"]
+            b_copy["entry_px"] = tr["Spot_Entry"]
+            b_copy["entry_time"] = tr["Entry_Time"]
+            b_copy["live_pnl_pct"] = 0.0
+        elif b_copy.get("status") in ("ACTIVE_CE", "ACTIVE_PE") and not today_meta["day_closed"] and today_meta["trades_today"] < MAX_DAILY_TRADES_PER_STRAT:
+            pass
+        else:
+            b_copy["status"] = "IDLE"
+            b_copy["side"] = "-"
+            b_copy["setup"] = "-"
+            b_copy["entry_px"] = None
+            b_copy["sl_px"] = None
+            b_copy["tp_px"] = None
+            b_copy["entry_time"] = "-"
             b_copy["live_pnl_pct"] = 0.0
         updated_blocks[sym] = b_copy
 
