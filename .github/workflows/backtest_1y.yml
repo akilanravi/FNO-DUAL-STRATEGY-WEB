@@ -4,14 +4,14 @@ on:
   workflow_dispatch:
     inputs:
       days_back:
-        description: "Lookback days (365 = 1 year)"
+        description: "Backtest lookback days (365 = 1 year)"
         required: true
         default: "365"
 
 jobs:
   backtest-1y:
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 180
     permissions:
       contents: write
 
@@ -29,7 +29,7 @@ jobs:
         run: |
           pip install -r requirements.txt pyarrow
 
-      - name: Run 1-Year Backtest
+      - name: Run 1-Year Backtest & Update Web Data
         env:
           DHAN_CLIENT_ID: ${{ secrets.DHAN_CLIENT_ID }}
           DHAN_ACCESS_TOKEN: ${{ secrets.DHAN_ACCESS_TOKEN }}
