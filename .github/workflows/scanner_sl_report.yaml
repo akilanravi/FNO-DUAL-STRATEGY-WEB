@@ -1,0 +1,132 @@
+name: Scanner Engine SL Reduction & Report
+
+on:
+  schedule:
+    - cron: "0 10 * * 1-5"
+  workflow_dispatch:
+    inputs:
+      run_mode:
+        description: "Execution mode (backtest1y, seed60d, live, live_day, test)"
+        required: false
+        default: "backtest1y"
+      backtest_days:
+        description: "Backtest lookback days"
+        required: false
+        default: "365"
+      s1_sl_mult:
+        description: "Strategy 1 SL ATR multiplier"
+        required: false
+        default: "0.35"
+      s2_sl_mult:
+        description: "Strategy 2 SL ATR multiplier"
+        required: false
+        default: "0.55"
+      s3_sl_mult:
+        description: "Strategy 3 SL ATR multiplier"
+        required: false
+        default: "0.30"
+      sl_tighten_factor:
+        description: "SL tightening factor (0.0 to 1.0, lower = tighter SL)"
+        required: false
+        default: "0.75"
+
+permissions:
+  contents: write
+
+jobs:
+  run-scanner-sl-report:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install pyarrow
+
+      - name: Run SL-reduced scanner engine
+        env:
+          DHAN_CLIENT_ID: ${{ secrets.DHAN_CLIENT_ID }}
+          DHAN_ACCESS_TOKEN: ${{ secrets.DHAN_ACCESS_TOKEN }}
+          TG_BOT_TOKEN: ${{ secrets.TG_BOT_TOKEN }}
+          TG_CHAT_ID: ${{ secrets.TG_CHAT_ID }}
+          RUN_MODE: ${{ github.event.inputs.run_mode || 'backtest1y' }}
+          BACKTEST_DAYS: ${{ github.event.inputs.backtest_days || '365' }}
+          S1_SL_MULT: ${{ github.event.inputs.s1_sl_mult || '0.35' }}
+          S1_BE_LOCK_PCT: "0.05"
+          S1_MAX_SL_PCT: "0.45"
+          S2_SL_MULT: ${{ github.event.inputs.s2_sl_mult || '0.55' }}
+          S2_BE_LOCK_PCT: "0.05"
+          S2_MAX_SL_PCT: "0.50"
+          S3_SL_MULT: ${{ github.event.inputs.s3_sl_mult || '0.30' }}
+          S3_BE_LOCK_PCT: "0.05"
+          S3_MAX_SL_PCT: "0.45"
+          USE_SL_TIGHTENER: "true"
+          SL_TIGHTEN_FACTOR: ${{ github.event.inputs.sl_tighten_factor || '0.75' }}
+          USE_VWAP_SL_CAP: "true"
+          USE_ST_SL_CAP: "true"
+        run: python scanner_engine_sl_tuned.py
+
+      - name: Generate GitHub Stop-Loss & Strategy Report
+        run: |
+          python - << 'EOF'
+          import json
+          from pathlib import Path
+          import pandas as pd
+
+          report_lines = [
+              "# Stop-Loss Reduction & Strategy Report (S1, S2, S3)",
+              "",
+              "| Strategy | Trades | Wins | Win Rate (%) | Gross P&L (INR) | Charges (INR) | Net P&L (INR) | Stop-Loss Exits | SL Net P&L (INR) |",
+              "|---|---:|---:|---:|---:|---:|---:|---:|---:|",
+          ]
+
+          for label, fname in [
+              ("Strategy 1 (S1)", "data/strategy1_unlimited_trades.csv"),
+              ("Strategy 2 (S2)", "data/strategy2_unlimited_trades.csv"),
+              ("Strategy 3 (S3)", "data/strategy3_unlimited_trades.csv"),
+          ]:
+              p = Path(fname)
+              if p.exists():
+                  df = pd.read_csv(p)
+                  total = len(df)
+                  wins = int((df["Net_PnL_Rs"] > 0).sum()) if total else 0
+                  wr = round((wins / total) * 100.0, 2) if total else 0.0
+                  gross = round(float(df["Gross_PnL_Rs"].sum()), 2) if total else 0.0
+                  chg = round(float(df["Total_Cost_Rs"].sum()), 2) if total else 0.0
+                  net = round(float(df["Net_PnL_Rs"].sum()), 2) if total else 0.0
+                  sl_df = df[df["Exit_Reason"] == "STOP LOSS"] if total else pd.DataFrame()
+                  sl_cnt = int(len(sl_df))
+                  sl_pnl = round(float(sl_df["Net_PnL_Rs"].sum()), 2) if sl_cnt else 0.0
+                  report_lines.append(
+                      f"| {label} | {total} | {wins} | {wr:.2f}% | {gross:,.2f} | {chg:,.2f} | {net:,.2f} | {sl_cnt} | {sl_pnl:,.2f} |"
+                  )
+              else:
+                  report_lines.append(f"| {label} | 0 | 0 | 0.00% | 0.00 | 0.00 | 0.00 | 0 | 0.00 |")
+
+          Path("docs").mkdir(exist_ok=True)
+          Path("docs/sl_reduction_report.md").write_text("\n".join(report_lines) + "\n", encoding="utf-8")
+          if Path("${{ github.step_summary }}").parent.exists():
+              with open("${{ github.step_summary }}", "a", encoding="utf-8") as f:
+                  f.write("\n".join(report_lines) + "\n")
+          EOF
+
+      - name: Upload Backtest & SL Report Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: scanner-sl-report-${{ github.run_id }}
+          path: |
+            data/strategy1_unlimited_trades.csv
+            data/strategy2_unlimited_trades.csv
+            data/strategy3_unlimited_trades.csv
+            data/strategy_combos_backtest.csv
+            docs/data.json
+            docs/sl_reduction_report.md
+          if-no-files-found: ignore
