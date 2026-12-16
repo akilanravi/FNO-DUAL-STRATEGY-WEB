@@ -1,5 +1,5 @@
 {
-  "updated_ist": "2026-12-16 12:25:02 IST",
+  "updated_ist": "2026-12-16 12:27:38 IST",
   "date": "2026-12-16",
   "total_symbols": 221,
   "strategy1": {
@@ -1269,7 +1269,7 @@
       {
         "symbol": "FORCEMOT",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 25185.0,
+        "ltp": 0.0,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -2335,7 +2335,7 @@
       {
         "symbol": "PIIND",
         "tier": "Tier 4 (0.85%)",
-        "ltp": 0.0,
+        "ltp": 1321.8,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -2387,7 +2387,7 @@
       {
         "symbol": "POWERGRID",
         "tier": "Tier 1 (0.45%)",
-        "ltp": 264.45,
+        "ltp": 0.0,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -8706,7 +8706,7 @@
       {
         "symbol": "FORCEMOT",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 25185.0,
+        "ltp": 0.0,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -9772,7 +9772,7 @@
       {
         "symbol": "PIIND",
         "tier": "Tier 4 (0.85%)",
-        "ltp": 0.0,
+        "ltp": 1321.8,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -9824,7 +9824,7 @@
       {
         "symbol": "POWERGRID",
         "tier": "Tier 1 (0.45%)",
-        "ltp": 264.45,
+        "ltp": 0.0,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -13071,14 +13071,14 @@
       {
         "symbol": "FORCEMOT",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 25185.0,
-        "status": "CLOSED_TODAY",
-        "side": "CE",
-        "setup": "SMC OB 2/4",
-        "entry_px": 25760.0,
-        "sl_px": 25559.9,
-        "tp_px": 25940.32,
-        "entry_time": "09:30",
+        "ltp": 0.0,
+        "status": "IDLE",
+        "side": "-",
+        "setup": "-",
+        "entry_px": null,
+        "sl_px": null,
+        "tp_px": null,
+        "entry_time": "-",
         "live_pnl_pct": 0.0
       },
       {
@@ -14137,14 +14137,14 @@
       {
         "symbol": "PIIND",
         "tier": "Tier 4 (0.85%)",
-        "ltp": 0.0,
-        "status": "IDLE",
-        "side": "-",
-        "setup": "-",
-        "entry_px": null,
-        "sl_px": null,
-        "tp_px": null,
-        "entry_time": "-",
+        "ltp": 1321.8,
+        "status": "CLOSED_TODAY",
+        "side": "CE",
+        "setup": "SMC FVG 2/4",
+        "entry_px": 1322.8,
+        "sl_px": 1317.91,
+        "tp_px": 1334.04,
+        "entry_time": "11:45",
         "live_pnl_pct": 0.0
       },
       {
@@ -14189,7 +14189,7 @@
       {
         "symbol": "POWERGRID",
         "tier": "Tier 1 (0.45%)",
-        "ltp": 264.45,
+        "ltp": 0.0,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
