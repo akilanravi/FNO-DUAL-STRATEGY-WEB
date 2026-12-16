@@ -152,7 +152,7 @@
     <div>
       <h1>221 F&O Tri-Strategy Live Scanner & Unlimited Paper Trading [S1, S2 & S3]</h1>
       <div style="font-size:12px; color:var(--muted); margin-top:3px;" id="subtitle">
-        Loading latest DhanHQ 5m closed-bar scanner & CSV paper trades...
+        Loading latest DhanHQ 5m scanner & CSV paper trades...
       </div>
     </div>
     <div class="live-badge">
@@ -437,7 +437,7 @@
       if (!res.ok) return;
       APP_DATA = await res.json();
       document.getElementById('subtitle').textContent =
-        `Last DhanHQ Sync: ${APP_DATA.updated_ist} | Universe: ${APP_DATA.total_symbols} NSE F&O Symbols | Closed-Candle Verified (15s Sync)`;
+        `Last DhanHQ Sync: ${APP_DATA.updated_ist} | Universe: ${APP_DATA.total_symbols} NSE F&O Symbols | Same rules as TradingView Master v2.1 (15s Sync)`;
       [1, 2, 3].forEach(id => {
         renderBlocks(id);
         renderPaperTab(id);
