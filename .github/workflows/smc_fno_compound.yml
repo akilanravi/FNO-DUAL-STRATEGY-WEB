@@ -1,0 +1,76 @@
+name: DhanHQ F&O SMC Compounding
+
+on:
+  schedule:
+    # Live scan every 15 min during NSE market hours (Mon-Fri)
+    - cron: "*/15 4-9 * * 1-5"
+    # Weekly 1-year backtest refresh (Sunday 18:00 UTC)
+    - cron: "0 18 * * 0"
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "Run Mode"
+        required: true
+        default: "BACKTEST_1Y"
+        type: choice
+        options:
+          - LIVE
+          - BACKTEST_1Y
+      timeframe:
+        description: "Candle timeframe in minutes"
+        required: true
+        default: "5"
+        type: choice
+        options:
+          - "5"
+          - "15"
+      entry_variant:
+        description: "Entry Variant"
+        required: true
+        default: "EDGE"
+        type: choice
+        options:
+          - EDGE
+          - MID
+          - CONFIRM
+
+permissions:
+  contents: write
+
+jobs:
+  smc-fno:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: pip install -r requirements_smc.txt
+
+      - name: Run DhanHQ F&O SMC Engine
+        env:
+          DHAN_CLIENT_ID: ${{ secrets.DHAN_CLIENT_ID }}
+          DHAN_ACCESS_TOKEN: ${{ secrets.DHAN_ACCESS_TOKEN }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          SMC_RUN_MODE: ${{ github.event.inputs.mode || (github.event.schedule == '0 18 * * 0' && 'BACKTEST_1Y' || 'LIVE') }}
+          SMC_TIMEFRAME: ${{ github.event.inputs.timeframe || '5' }}
+          SMC_ENTRY_VARIANT: ${{ github.event.inputs.entry_variant || 'EDGE' }}
+          SMC_INITIAL_CAPITAL: "100000"
+          SMC_RISK_PCT: "1.0"
+          SMC_SLIPPAGE_PCT: "0.05"
+        run: python smc_dhan_fno_compound.py
+
+      - name: Commit updated SMC JSON
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/smc_signals.json
+          git diff --cached --quiet || git commit -m "chore: update DhanHQ F&O SMC data [skip ci]"
+          git push
