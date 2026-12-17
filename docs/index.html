@@ -13,9 +13,11 @@
       --text: #f8fafc;
       --muted: #94a3b8;
       --green: #22c55e;
-      --green-bg: rgba(34, 197, 94, 0.14);
+      --green-bg: rgba(34, 197, 94, 0.16);
       --red: #ef4444;
-      --red-bg: rgba(239, 68, 68, 0.14);
+      --red-bg: rgba(239, 68, 68, 0.16);
+      --grey: #9ca3af;
+      --grey-bg: rgba(148, 163, 184, 0.16);
       --blue: #38bdf8;
       --amber: #f59e0b;
     }
@@ -67,10 +69,20 @@
       font-size: 0.85rem;
       cursor: pointer;
     }
+    .tab-btn.first-sig-tab {
+      border-color: rgba(34, 197, 94, 0.5);
+      font-weight: 600;
+    }
     .tab-btn.active {
       background: #2563eb;
       border-color: #3b82f6;
       font-weight: 600;
+      color: #fff;
+    }
+    .tab-btn.first-sig-tab.active {
+      background: #16a34a;
+      border-color: #22c55e;
+      color: #fff;
     }
     .tab-btn.all1y-tab {
       border-color: rgba(56, 189, 248, 0.45);
@@ -98,6 +110,7 @@
     .kpi-sub { font-size: 0.75rem; color: var(--muted); margin-top: 4px; }
     .pos { color: var(--green); }
     .neg { color: var(--red); }
+    .exited-txt { color: var(--grey); }
     .section-card {
       background: var(--panel);
       border: 1px solid var(--border);
@@ -123,11 +136,24 @@
       padding: 2px 8px;
       border-radius: 999px;
       font-size: 0.74rem;
-      font-weight: 600;
+      font-weight: 700;
     }
+    .pill-green { background: var(--green-bg); color: var(--green); border: 1px solid rgba(34, 197, 94, 0.4); }
+    .pill-red { background: var(--red-bg); color: var(--red); border: 1px solid rgba(239, 68, 68, 0.4); }
+    .pill-grey { background: var(--grey-bg); color: var(--grey); border: 1px solid rgba(148, 163, 184, 0.35); }
     .pill-ce { background: var(--green-bg); color: var(--green); }
     .pill-pe { background: var(--red-bg); color: var(--red); }
     .pill-closed { background: rgba(56, 189, 248, 0.14); color: var(--blue); }
+
+    /* Grey styling for exited rows */
+    tr.row-exited td {
+      color: var(--grey);
+      background: rgba(15, 23, 42, 0.55);
+    }
+    tr.row-exited td strong {
+      color: #cbd5e1;
+    }
+
     .cal-controls { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
     .cal-grid {
       display: grid;
@@ -162,7 +188,7 @@
     .cal-pnl { font-size: 0.84rem; font-weight: 700; font-variant-numeric: tabular-nums; }
     .cal-cap { font-size: 0.69rem; color: var(--text); font-variant-numeric: tabular-nums; opacity: 0.9; }
     .cal-meta { font-size: 0.7rem; color: var(--muted); }
-    .table-wrap { max-height: 460px; overflow: auto; border: 1px solid var(--border); border-radius: 8px; }
+    .table-wrap { max-height: 480px; overflow: auto; border: 1px solid var(--border); border-radius: 8px; }
     .toolbar-inline { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
     .toolbar-inline input {
       background: var(--panel-alt);
@@ -195,7 +221,7 @@
     <div>
       <h1>F&amp;O Tri-Strategy Live Feed &amp; 1-Year P&amp;L Calendar</h1>
       <div style="font-size:0.8rem;color:var(--muted);margin-top:2px;">
-        Compounding Daily Capital • Time-Filtered &amp; SL-Reduced Engine • Auto-synced from GitHub Actions (<code>docs/data.json</code>)
+        GitHub Synced Signals • Compounding Daily Capital • Auto-synced from GitHub Actions (<code>docs/data.json</code>)
       </div>
     </div>
     <div class="meta-badges">
@@ -206,8 +232,10 @@
     </div>
   </header>
 
+  <!-- FIRST TAB IS NOW GITHUB / LIVE SIGNALS TAB -->
   <div class="controls" id="strategyTabs">
-    <button class="tab-btn active" data-key="strategy1">Strategy 1 (Trend-Day)</button>
+    <button class="tab-btn first-sig-tab active" data-key="github_signals">GitHub Signals (Live / Feed)</button>
+    <button class="tab-btn" data-key="strategy1">Strategy 1 (Trend-Day)</button>
     <button class="tab-btn" data-key="strategy2">Strategy 2 (Anti-SL)</button>
     <button class="tab-btn" data-key="strategy3">Strategy 3 (SMC)</button>
     <button class="tab-btn" data-key="combo:S1_S2">Combo S1 + S2</button>
@@ -219,7 +247,62 @@
     <button class="tab-btn all1y-tab" data-key="all1y:strategy3">S3 All Entries (1Y)</button>
   </div>
 
-  <div id="regularDashboard">
+  <!-- FIRST TAB VIEW: GITHUB SIGNALS -->
+  <div id="githubSignalsSection">
+    <div class="kpi-grid">
+      <div class="kpi-card"><div class="kpi-label">Total GitHub Signals</div><div class="kpi-val" id="ghSigTotal">-</div></div>
+      <div class="kpi-card"><div class="kpi-label">Active / Open Signals</div><div class="kpi-val pos" id="ghSigActive">-</div></div>
+      <div class="kpi-card"><div class="kpi-label">Exited / Closed Signals</div><div class="kpi-val exited-txt" id="ghSigExited">-</div></div>
+      <div class="kpi-card"><div class="kpi-label">Last GitHub Sync</div><div class="kpi-val" id="ghSigSync" style="font-size:1rem;">-</div></div>
+    </div>
+
+    <div class="section-card">
+      <div class="section-header">
+        <h2>GitHub Signals Feed (Green = Active CE / Bull • Red = Active PE / Bear • Grey = Exited)</h2>
+        <div class="toolbar-inline">
+          <input id="ghSearch" type="text" placeholder="Search stock name..." oninput="renderGithubSignalsTab()" />
+          <select id="ghStrategyFilter" onchange="renderGithubSignalsTab()">
+            <option value="ALL">All Strategies</option>
+            <option value="Strategy 1">Strategy 1</option>
+            <option value="Strategy 2">Strategy 2</option>
+            <option value="Strategy 3">Strategy 3</option>
+          </select>
+          <select id="ghSideFilter" onchange="renderGithubSignalsTab()">
+            <option value="ALL">All Sides (CE / PE)</option>
+            <option value="CE">CE Only</option>
+            <option value="PE">PE Only</option>
+          </select>
+          <select id="ghStateFilter" onchange="renderGithubSignalsTab()">
+            <option value="ALL">All States (Active + Exited)</option>
+            <option value="ACTIVE">Active Only</option>
+            <option value="EXITED">Exited (Grey) Only</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Stock Name</th>
+              <th>Entry Time</th>
+              <th class="num">Target</th>
+              <th class="num">Stop Loss</th>
+              <th class="num">Entry Price</th>
+              <th class="num">Strike Number</th>
+              <th>Strategy</th>
+              <th>CE / PE</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="ghSignalsTbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- REGULAR DASHBOARD VIEW (S1/S2/S3 & COMBOS) -->
+  <div id="regularDashboard" style="display:none;">
     <div class="kpi-grid">
       <div class="kpi-card"><div class="kpi-label">Net P&amp;L (INR)</div><div class="kpi-val" id="kpiNet">-</div></div>
       <div class="kpi-card">
@@ -324,6 +407,7 @@
     </div>
   </div>
 
+  <!-- ALL 1-YEAR ENTRIES TABS -->
   <div id="all1ySection" style="display:none;">
     <div class="kpi-grid">
       <div class="kpi-card"><div class="kpi-label">Total 1Y Entries</div><div class="kpi-val" id="all1yTotal">-</div></div>
@@ -395,7 +479,7 @@ const MAX_PER_STOCK_1Y = 5;
 const ALL1Y_PAGE_SIZE = 50;
 
 let rawData = null;
-let activeKey = "strategy1";
+let activeKey = "github_signals";
 let availableMonths = [];
 let selectedDate = null;
 let all1yPage = 1;
@@ -409,6 +493,139 @@ function fmtInr(val) {
 function fmtPlainInr(val) {
   const n = Number(val || 0);
   return "₹" + n.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+
+function estimateAtmStrike(spotPx) {
+  const px = Number(spotPx);
+  if (!px || Number.isNaN(px)) return "-";
+  const step = Math.max(1, Math.round(px * 0.005));
+  return Math.round(px / step) * step;
+}
+
+function estimateTargetFallback(entryPx, side, tierStr) {
+  const ep = Number(entryPx);
+  if (!ep || Number.isNaN(ep)) return "-";
+  const match = String(tierStr || "").match(/([\d.]+)%/);
+  const pct = match ? Number(match[1]) : 0.65;
+  const tgt = side === "PE" ? ep * (1 - pct / 100) : ep * (1 + pct / 100);
+  return tgt.toFixed(2);
+}
+
+function collectGithubSignals() {
+  if (!rawData) return [];
+  const signals = [];
+  const stratDefs = [
+    { key: "strategy1", label: "Strategy 1" },
+    { key: "strategy2", label: "Strategy 2" },
+    { key: "strategy3", label: "Strategy 3" },
+  ];
+
+  for (const sd of stratDefs) {
+    const sNode = rawData[sd.key];
+    if (!sNode) continue;
+
+    // 1) Active / Today blocks from GitHub scan
+    const blocks = Array.isArray(sNode.blocks) ? sNode.blocks : [];
+    for (const b of blocks) {
+      if (!b || b.status === "IDLE") continue;
+      const isExited = b.status === "CLOSED_TODAY" || String(b.status || "").includes("EXIT");
+      const side = String(b.side || (String(b.status).includes("PE") ? "PE" : "CE")).toUpperCase();
+      signals.push({
+        symbol: b.symbol || "-",
+        entryTime: b.entry_time || "-",
+        target: b.tp_px != null ? b.tp_px : estimateTargetFallback(b.entry_px, side, b.tier),
+        stopLoss: b.sl_px != null ? b.sl_px : "-",
+        entryPrice: b.entry_px != null ? b.entry_px : "-",
+        strike: b.strike_atm || estimateAtmStrike(b.entry_px),
+        strategy: sd.label,
+        side: side,
+        status: b.status,
+        isExited: isExited,
+        sortKey: `${b.entry_time || "00:00"}_${b.symbol || ""}`,
+      });
+    }
+
+    // 2) Exited trades from recent_trades (marked GREY)
+    const recent = (sNode.paper && Array.isArray(sNode.paper.recent_trades)) ? sNode.paper.recent_trades : [];
+    for (const t of recent) {
+      const side = String(t.Side || "CE").toUpperCase();
+      signals.push({
+        symbol: t.Symbol || "-",
+        entryTime: `${t.Date || ""} ${t.Entry_Time || ""}`.trim(),
+        target: estimateTargetFallback(t.Spot_Entry, side, t.Tier),
+        stopLoss: t.Spot_Exit ?? "-",
+        entryPrice: t.Spot_Entry ?? "-",
+        strike: t.Strike_ATM || estimateAtmStrike(t.Spot_Entry),
+        strategy: sd.label,
+        side: side,
+        status: t.Exit_Reason ? `EXITED (${t.Exit_Reason})` : "EXITED",
+        isExited: true,
+        sortKey: `${t.Date || ""} ${t.Entry_Time || ""}`,
+      });
+    }
+  }
+
+  // Active signals first, then most recent entries first
+  return signals.sort((a, b) => {
+    if (a.isExited !== b.isExited) return a.isExited ? 1 : -1;
+    return String(b.sortKey).localeCompare(String(a.sortKey));
+  });
+}
+
+function renderGithubSignalsTab() {
+  const tbody = document.getElementById("ghSignalsTbody");
+  if (!rawData) {
+    tbody.innerHTML = `<tr><td colspan="9" style="text-align:center;color:var(--muted);padding:18px;">Loading GitHub signals...</td></tr>`;
+    return;
+  }
+
+  const allSigs = collectGithubSignals();
+  const activeCount = allSigs.filter(s => !s.isExited).length;
+  const exitedCount = allSigs.filter(s => s.isExited).length;
+
+  document.getElementById("ghSigTotal").textContent = allSigs.length;
+  document.getElementById("ghSigActive").textContent = activeCount;
+  document.getElementById("ghSigExited").textContent = exitedCount;
+  document.getElementById("ghSigSync").textContent = rawData.updated_ist || "-";
+
+  const q = (document.getElementById("ghSearch").value || "").trim().toUpperCase();
+  const stF = document.getElementById("ghStrategyFilter").value;
+  const sideF = document.getElementById("ghSideFilter").value;
+  const stateF = document.getElementById("ghStateFilter").value;
+
+  const rows = allSigs.filter(s => {
+    if (q && !String(s.symbol).toUpperCase().includes(q)) return false;
+    if (stF !== "ALL" && s.strategy !== stF) return false;
+    if (sideF !== "ALL" && s.side !== sideF) return false;
+    if (stateF === "ACTIVE" && s.isExited) return false;
+    if (stateF === "EXITED" && !s.isExited) return false;
+    return true;
+  });
+
+  if (!rows.length) {
+    tbody.innerHTML = `<tr><td colspan="9" style="text-align:center;color:var(--muted);padding:18px;">No GitHub signals match the selected filter.</td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = rows.map(s => {
+    // Strategy pill color: GREY if exited, GREEN if CE, RED if PE
+    const stratPillCls = s.isExited ? "pill-grey" : (s.side === "PE" ? "pill-red" : "pill-green");
+    const sidePillCls = s.isExited ? "pill-grey" : (s.side === "PE" ? "pill-pe" : "pill-ce");
+    const statusPillCls = s.isExited ? "pill-grey" : (s.side === "PE" ? "pill-red" : "pill-green");
+    const rowCls = s.isExited ? "row-exited" : "";
+
+    return `<tr class="${rowCls}">
+      <td><strong>${s.symbol}</strong></td>
+      <td>${s.entryTime}</td>
+      <td class="num">${s.target}</td>
+      <td class="num">${s.stopLoss}</td>
+      <td class="num">${s.entryPrice}</td>
+      <td class="num">${s.strike}</td>
+      <td><span class="pill ${stratPillCls}">${s.strategy}</span></td>
+      <td><span class="pill ${sidePillCls}">${s.side}</span></td>
+      <td><span class="pill ${statusPillCls}">${s.status}</span></td>
+    </tr>`;
+  }).join("");
 }
 
 function getCurrentNode() {
@@ -463,13 +680,22 @@ async function loadDashboard(bustCache = false) {
   } catch (err) {
     console.error("Failed to load data.json:", err);
     document.getElementById("updatedIst").textContent = "Failed to load data.json";
+    renderGithubSignalsTab();
   }
 }
 
 function renderAll() {
+  const isGhTab = activeKey === "github_signals";
   const isAll1y = activeKey.startsWith("all1y:");
-  document.getElementById("regularDashboard").style.display = isAll1y ? "none" : "block";
+
+  document.getElementById("githubSignalsSection").style.display = isGhTab ? "block" : "none";
+  document.getElementById("regularDashboard").style.display = (!isGhTab && !isAll1y) ? "block" : "none";
   document.getElementById("all1ySection").style.display = isAll1y ? "block" : "none";
+
+  if (isGhTab) {
+    renderGithubSignalsTab();
+    return;
+  }
 
   if (isAll1y) {
     renderAll1yTable();
