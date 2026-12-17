@@ -22,11 +22,9 @@ DHAN_CLIENT_ID     = os.environ.get("DHAN_CLIENT_ID", "").strip()
 DHAN_ACCESS_TOKEN  = os.environ.get("DHAN_ACCESS_TOKEN", "").strip()
 TG_BOT_TOKEN       = os.environ.get("TG_BOT_TOKEN", "").strip()
 TG_CHAT_ID         = os.environ.get("TG_CHAT_ID", "").strip()
-RUN_MODE           = os.environ.get("RUN_MODE", "backtest1y").strip().lower()  # "live_day", "live", "seed60d", "backtest1y", "test"
+RUN_MODE           = os.environ.get("RUN_MODE", "backtest1y").strip().lower()
 BACKTEST_DAYS      = int(os.environ.get("BACKTEST_DAYS", "365").strip() or "365")
 
-# Strategy combinations to backtest & publish:
-# Supported keys: "S1", "S2", "S3", "S1_S2", "S2_S3", "S3_S1", "S1_S2_S3"
 STRATEGY_COMBOS = {
     "S1":       [1],
     "S2":       [2],
@@ -55,12 +53,11 @@ CSV_COMBOS_FILE    = DATA_DIR / "strategy_combos_backtest.csv"
 STATE_JSON_FILE    = DATA_DIR / "engine_state.json"
 WEB_DATA_JSON      = DOCS_DIR / "data.json"
 
-# Per-Strategy / Per-Combo Capital & Daily Risk Rules
-STRATEGY_CAPITAL_CAP       = 100000.0  # Rs 1,00,000 initial capital per strategy/combo (compounds day-to-day)
-CAPITAL_PER_TRADE          = 20000.0   # Rs 20,000 target per option slot
-MAX_DAILY_TRADES_PER_STRAT = 5         # Max trades per strategy/combo per day
-MAX_CONSECUTIVE_LOSSES     = 2         # Close day after 2 continuous losses
-MAX_TRADES_PER_SYM_DAY     = 3         # Matches Pine maxDailyTrd = 3
+STRATEGY_CAPITAL_CAP       = 100000.0
+CAPITAL_PER_TRADE          = 20000.0
+MAX_DAILY_TRADES_PER_STRAT = 5
+MAX_CONSECUTIVE_LOSSES     = 2
+MAX_TRADES_PER_SYM_DAY     = 3
 LAST_ENTRY_HOUR            = 14
 LAST_ENTRY_MIN             = 15
 EOD_HOUR, EOD_MIN          = 15, 15
@@ -87,6 +84,8 @@ def _env_bool(name: str, default: bool) -> bool:
     return raw.strip().lower() in ("1", "true", "yes", "on")
 
 
+MAX_TRADES_PER_SYM_1Y = _env_int("MAX_TRADES_PER_SYM_1Y", 5)
+
 MIN_START_MINS_ALL = 5
 S1_START_MINS      = _env_int("S1_START_MINS", 5)
 S2_START_MINS      = _env_int("S2_START_MINS", 5)
@@ -94,7 +93,6 @@ S3_START_MINS      = _env_int("S3_START_MINS", 16)
 
 
 def first_entry_bar_label(start_mins: int) -> str:
-    """HH:MM of the first 5-min bar (by bar-open time) allowed by a start gate."""
     m = 9 * 60 + 15 + max(MIN_START_MINS_ALL, start_mins)
     m = ((m + 4) // 5) * 5
     return f"{m // 60:02d}:{m % 60:02d}"
@@ -104,7 +102,7 @@ EARLY_OPEN_ENTRY     = _env_bool("LIVE_EARLY_OPEN_ENTRY", True)
 LIVE_SCAN_OFFSET_SEC = _env_int("LIVE_SCAN_OFFSET_SEC", 3)
 LIVE_LOOP_MAX_MIN    = _env_int("LIVE_LOOP_MAX_MIN", 0)
 
-# Exact Pine Script v5 Shared Parameters (Improved Filters Enabled)
+# Improved Shared Parameters (Filters ON by default)
 ST_PERIOD          = 10
 ST_FACTOR          = 2.0
 EMA9_LEN           = 9
@@ -137,19 +135,16 @@ USE_VOL            = _env_bool("USE_VOL", True)
 VOL_MULT           = _env_float("VOL_MULT", 1.1)
 USE_CPR            = _env_bool("USE_CPR", True)
 
-# SMC Suite Parameters
 SWING_LEN          = 5
 FVG_MIN_ATR        = 0.35
 PD_LOOKBACK        = 100
 BOX_EXTEND         = 35
 SMC_USE_PD         = False
 
-# Strategy 1 Dedicated SL Reduction & Tightening Controls
 S1_SL_MULT         = _env_float("S1_SL_MULT", 0.35)
 S1_BE_LOCK_PCT     = _env_float("S1_BE_LOCK_PCT", 0.05)
 S1_MAX_SL_PCT      = _env_float("S1_MAX_SL_PCT", 0.45)
 
-# Strategy 2 Dedicated Shield & SL Reduction Parameters
 S2_RSI_LEN         = 14
 S2_RSI_BULL        = 55.0
 S2_RSI_BEAR        = 45.0
@@ -157,7 +152,6 @@ S2_SL_MULT         = _env_float("S2_SL_MULT", 0.55)
 S2_BE_LOCK_PCT     = _env_float("S2_BE_LOCK_PCT", 0.05)
 S2_MAX_SL_PCT      = _env_float("S2_MAX_SL_PCT", 0.50)
 
-# Strategy 3 (SMC FVG + OB Retracement & SL Reduction) Parameters
 S3_USE_FVG         = True
 S3_USE_OB          = True
 S3_OWN_OB          = True
@@ -170,15 +164,11 @@ S3_SL_MULT         = _env_float("S3_SL_MULT", 0.30)
 S3_BE_LOCK_PCT     = _env_float("S3_BE_LOCK_PCT", 0.05)
 S3_MAX_SL_PCT      = _env_float("S3_MAX_SL_PCT", 0.45)
 
-# Global Stop-Loss Reduction & Dynamic Indicator Tightener (VWAP / Supertrend / ATR)
 USE_SL_TIGHTENER   = _env_bool("USE_SL_TIGHTENER", True)
 SL_TIGHTEN_FACTOR  = _env_float("SL_TIGHTEN_FACTOR", 0.75)
 USE_VWAP_SL_CAP    = _env_bool("USE_VWAP_SL_CAP", True)
 USE_ST_SL_CAP      = _env_bool("USE_ST_SL_CAP", True)
 
-# ==========================================
-# 1B. NEGATIVE ENTRY-TIME BLOCKLIST
-# ==========================================
 BLOCKED_ENTRY_TIMES = {
     1: {
         "09:45", "09:50", "10:00", "10:15", "10:25", "10:30", "10:35",
@@ -203,7 +193,6 @@ for _sid, _env_key in [(1, "EXTRA_BLOCKED_S1"), (2, "EXTRA_BLOCKED_S2"), (3, "EX
     if _extra:
         BLOCKED_ENTRY_TIMES[_sid].update({t.strip()[:5] for t in _extra.split(",") if t.strip()})
 
-# Post-Target, 1:1 RR Auto-Breakeven & Pre-Target Trailing Parameters
 TRAIL_AFTER_TGT    = True
 POST_TGT_LOCK_FRAC = 0.50
 POST_TGT_MUL       = 1.0
@@ -214,9 +203,6 @@ USE_RR_BREAKEVEN   = _env_bool("USE_RR_BREAKEVEN", True)
 RR_BE_TRIGGER      = _env_float("RR_BE_TRIGGER", 1.0)
 RR_BE_LOCK_FRAC    = _env_float("RR_BE_LOCK_FRAC", 0.05)
 
-# ==========================================
-# 2. ALL 221 F&O SYMBOLS + TIER MAPPER
-# ==========================================
 INDEX_SECURITY_IDS = {
     "NIFTY":     {"securityId": "13", "exchangeSegment": "IDX_I", "instrument": "INDEX", "lotSize": 75, "is_mcx": False},
     "BANKNIFTY": {"securityId": "25", "exchangeSegment": "IDX_I", "instrument": "INDEX", "lotSize": 30, "is_mcx": False},
@@ -302,9 +288,6 @@ def get_symbol_tier_info(sym: str) -> tuple:
         return "Tier 3 (0.70%)", 0.70
 
 
-# ==========================================
-# 3. DHANHQ DATA & INSTRUMENT LOADER
-# ==========================================
 def dhan_headers() -> dict:
     return {
         "Content-Type": "application/json",
@@ -530,9 +513,6 @@ def fetch_dhan_intraday_chunked(inst_info: dict, total_days: int = 365, chunk_da
     return full_df
 
 
-# ==========================================
-# 4. OPTION PRICING & INDIAN BROKERAGE
-# ==========================================
 def bs_option_price(spot: float, strike: float, dte_days: float, iv: float, side: str, r: float = 0.07) -> float:
     T = max(dte_days / 365.0, 1.0 / (365.0 * 24.0))
     sigma = max(iv, 0.12)
@@ -617,9 +597,6 @@ def calc_atm_option_leg(
     }
 
 
-# ==========================================
-# 5. INDICATORS & STRATEGY ENGINE (S1, S2 & S3)
-# ==========================================
 def wilder_rma(series: pd.Series, length: int) -> pd.Series:
     return series.ewm(alpha=1.0 / length, min_periods=length, adjust=False).mean()
 
@@ -1386,9 +1363,6 @@ def extract_symbol_raw_events(sym: str, df_prep: pd.DataFrame, lot_size: int, st
     return raw_trades, block
 
 
-# ==========================================
-# 6B. PINE-EXACT S1 / S2 ENGINE
-# ==========================================
 S12_SIGNAL_MODEL     = os.environ.get("S12_SIGNAL_MODEL", "pine").strip().lower()
 S3_NEXT_CANDLE_ENTRY = _env_bool("S3_NEXT_CANDLE_ENTRY", True)
 
@@ -1536,8 +1510,7 @@ def extract_pine_s12_events(sym: str, df_prep: pd.DataFrame, lot_size: int, stra
             htf_bull = (not PINE_USE_HTF) or np.isnan(htf_c[i]) or (htf_d[i] < 0 and htf_c[i] > htf_e[i])
             htf_bear = (not PINE_USE_HTF) or np.isnan(htf_c[i]) or (htf_d[i] > 0 and htf_c[i] < htf_e[i])
 
-            time_ok = (hhmm <= PINE_LAST_ENTRY_HHMM) and (not is_eod) and (mins_open >= 5) \
-                      and not (PINE_USE_BLOCKLIST and hm_str in blocked)
+            time_ok = (hhmm <= PINE_LAST_ENTRY_HHMM) and (not is_eod) and (mins_open >= 5)                       and not (PINE_USE_BLOCKLIST and hm_str in blocked)
 
             shd_ce = shd_pe = True
             if not is_s1:
@@ -1751,6 +1724,7 @@ def apply_strategy_daily_risk(raw_trades: list, blocks_map: dict, label_id: str,
     approved_trades = []
     day_pools = {}
     today_approved_by_sym = {}
+    sym_1y_counts = {}
     running_capital = STRATEGY_CAPITAL_CAP
 
     for d_str in all_dates_with_today:
@@ -1770,6 +1744,7 @@ def apply_strategy_daily_risk(raw_trades: list, blocks_map: dict, label_id: str,
 
         for ev in events_by_date.get(d_str, []):
             ent_t = ev["Entry_Time"]
+            sym_key = ev["Symbol"]
 
             still_open = []
             for ex_t, rel_cap, rel_pnl in pool["open_positions"]:
@@ -1793,6 +1768,8 @@ def apply_strategy_daily_risk(raw_trades: list, blocks_map: dict, label_id: str,
                 pool["closed"] = True
                 pool["reason"] = f"Max {MAX_DAILY_TRADES_PER_STRAT} trades/day reached"
                 continue
+            if sym_1y_counts.get(sym_key, 0) >= MAX_TRADES_PER_SYM_1Y:
+                continue
 
             opt_leg = calc_atm_option_leg(
                 spot_entry=ev["Spot_Entry"],
@@ -1812,6 +1789,7 @@ def apply_strategy_daily_risk(raw_trades: list, blocks_map: dict, label_id: str,
             pool["avail_cap"] = max(0.0, pool["avail_cap"] - cap_used)
             pool["day_net_pnl"] = round(pool["day_net_pnl"] + net_pnl, 2)
             pool["trades_cnt"] += 1
+            sym_1y_counts[sym_key] = sym_1y_counts.get(sym_key, 0) + 1
             pool["open_positions"].append((ev["Exit_Time"], cap_used, net_pnl))
 
             if pool["trades_cnt"] >= MAX_DAILY_TRADES_PER_STRAT and not pool["closed"]:
@@ -1921,9 +1899,6 @@ def apply_strategy_daily_risk(raw_trades: list, blocks_map: dict, label_id: str,
     return approved_trades, updated_blocks, today_meta
 
 
-# ==========================================
-# 6. CSV MERGE & WEB DASHBOARD JSON BUILDER
-# ==========================================
 def merge_and_save_csv(new_trades: list, csv_path: Path, overwrite_mode: bool = False) -> pd.DataFrame:
     cols = [
         "Trade_ID", "Strategy", "Date", "Symbol", "Tier", "Setup", "Side",
@@ -2026,9 +2001,6 @@ def send_telegram(msg: str):
         pass
 
 
-# ==========================================
-# 7. MAIN ENTRYPOINT
-# ==========================================
 def main():
     now_ist = datetime.now(IST)
     print(f"[{now_ist.strftime('%Y-%m-%d %H:%M:%S IST')}] Running Tri-Strategy + Combos Engine (Mode={RUN_MODE}, start gates aligned to Pine)...")
@@ -2232,6 +2204,7 @@ def main():
                 "max_daily_trades_per_strategy": MAX_DAILY_TRADES_PER_STRAT,
                 "max_consecutive_losses": MAX_CONSECUTIVE_LOSSES,
                 "max_trades_per_symbol_day": MAX_TRADES_PER_SYM_DAY,
+                "max_trades_per_symbol_1y": MAX_TRADES_PER_SYM_1Y,
                 "min_start_mins_all": MIN_START_MINS_ALL,
                 "first_entry_bar_ist": {"S1": first_entry_bar_label(S1_START_MINS), "S2": first_entry_bar_label(S2_START_MINS), "S3": first_entry_bar_label(S3_START_MINS)},
                 "entry_time_blocklist_enabled": USE_ENTRY_TIME_BLOCKLIST,
@@ -2240,18 +2213,21 @@ def main():
                 "name": f"Strategy 1 — Classic Trend-Day v2 ({first_entry_bar_label(S1_START_MINS)}+ IST, 9 EMA Retest + FLIP EMA9, 0.5x ATR SL)",
                 "blocks": s1_blocks_ordered,
                 "paper": build_strategy_summary(df_s1_full, s1_risk),
+                "all_entries_1y": df_s1_full.to_dict(orient="records"),
                 "csv_url": "strategy1_unlimited_trades.csv",
             },
             "strategy2": {
                 "name": f"Strategy 2 — Anti-SL Shielded v2 ({first_entry_bar_label(S2_START_MINS)}+ IST, RSI + 20EMA + NIFTY + BE Lock, 1.0x ATR SL)",
                 "blocks": s2_blocks_ordered,
                 "paper": build_strategy_summary(df_s2_full, s2_risk),
+                "all_entries_1y": df_s2_full.to_dict(orient="records"),
                 "csv_url": "strategy2_unlimited_trades.csv",
             },
             "strategy3": {
                 "name": f"Strategy 3 — SMC Retracement ({first_entry_bar_label(S3_START_MINS)}+ IST, FVG + Order Block Pullback + 2/4 Confluence)",
                 "blocks": s3_blocks_ordered,
                 "paper": build_strategy_summary(df_s3_full, s3_risk),
+                "all_entries_1y": df_s3_full.to_dict(orient="records"),
                 "csv_url": "strategy3_unlimited_trades.csv",
             },
             "combinations": combo_results,
@@ -2303,5 +2279,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-
-Rendum unga repo-la replace pannitu `backtest1y` or `live` run panni parunga—filters, blocklist, SL tightener, and 1:1 RR breakeven ellam synced-a work aagum[cite: 6, 7].
