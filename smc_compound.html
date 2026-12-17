@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DhanHQ F&O SMC — ₹1L Compounding Dashboard</title>
+  <style>
+    :root {
+      --bg: #0b0f19;
+      --card: #121826;
+      --border: #232d42;
+      --text: #e5e7eb;
+      --muted: #9ca3af;
+      --green: #10b981;
+      --red: #ef4444;
+      --amber: #f59e0b;
+      --blue: #3b82f6;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 20px;
+      line-height: 1.5;
+    }
+    .container { max-width: 1280px; margin: 0 auto; }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 20px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+    h1 { font-size: 1.4rem; }
+    .meta { color: var(--muted); font-size: 0.85rem; }
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+    }
+    .kpi-label { color: var(--muted); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.04em; }
+    .kpi-val { font-size: 1.35rem; font-weight: 700; margin-top: 4px; }
+    .green { color: var(--green); }
+    .red { color: var(--red); }
+    .amber { color: var(--amber); }
+    .blue { color: var(--blue); }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 12px;
+      align-items: center;
+    }
+    input, select {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 11px;
+      font-size: 0.85rem;
+    }
+    .section-title {
+      font-size: 1.05rem;
+      margin: 22px 0 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+    th, td { padding: 9px 8px; border-bottom: 1px solid var(--border); text-align: left; white-space: nowrap; }
+    th { color: var(--muted); font-weight: 600; font-size: 0.75rem; text-transform: uppercase; }
+    .badge { padding: 2px 8px; border-radius: 999px; font-size: 0.72rem; font-weight: 600; }
+    .b-long { background: rgba(16,185,129,0.16); color: var(--green); }
+    .b-short { background: rgba(239,68,68,0.16); color: var(--red); }
+    .b-fvg { background: rgba(59,130,246,0.16); color: var(--blue); }
+    .b-ob { background: rgba(245,158,11,0.16); color: var(--amber); }
+    .b-sweep { background: rgba(16,185,129,0.18); color: #34d399; margin-left: 4px; }
+    .empty { color: var(--muted); padding: 14px 0; font-size: 0.9rem; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>DhanHQ F&O SMC — ₹1L Compounding Deck</h1>
+        <div class="meta" id="meta">Loading data/smc_signals.json...</div>
+      </div>
+      <div class="meta" id="modeBadge"></div>
+    </header>
+
+    <div class="kpis" id="kpis"></div>
+
+    <div class="section-title">
+      <span>Armed Live Setups (FVG & Order Block)</span>
+      <div class="controls">
+        <input type="text" id="searchArmed" placeholder="Filter symbol..." />
+        <select id="filterDir">
+          <option value="ALL">All Directions</option>
+          <option value="LONG">LONG</option>
+          <option value="SHORT">SHORT</option>
+        </select>
+        <select id="filterType">
+          <option value="ALL">All Zones</option>
+          <option value="FVG">FVG</option>
+          <option value="OB">OB</option>
+        </select>
+      </div>
+    </div>
+    <div class="card table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Symbol</th>
+            <th>Dir</th>
+            <th>Zone</th>
+            <th>Range</th>
+            <th>Entry Ref</th>
+            <th>SL</th>
+            <th>TP</th>
+            <th>Qty</th>
+            <th>Risk (₹)</th>
+            <th>Created (IST)</th>
+          </tr>
+        </thead>
+        <tbody id="armedBody"></tbody>
+      </table>
+      <div class="empty" id="armedEmpty" style="display:none;">No armed setups match the current filter.</div>
+    </div>
+
+    <div class="section-title">
+      <span>Compounded Trade History</span>
+      <span class="meta" id="tradeCount"></span>
+    </div>
+    <div class="card table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Symbol</th>
+            <th>Dir</th>
+            <th>Zone</th>
+            <th>Entry</th>
+            <th>SL</th>
+            <th>TP</th>
+            <th>Qty</th>
+            <th>Risk (₹)</th>
+            <th>P&L (₹)</th>
+            <th>Capital After</th>
+            <th>Outcome</th>
+            <th>R</th>
+            <th>Entry Time</th>
+          </tr>
+        </thead>
+        <tbody id="tradesBody"></tbody>
+      </table>
+      <div class="empty" id="tradesEmpty" style="display:none;">No historical trades recorded yet.</div>
+    </div>
+  </div>
+
+  <script>
+    let allArmed = [];
+
+    const fmtRs = (v) => "₹" + Number(v || 0).toLocaleString("en-IN", { maximumFractionDigits: 2 });
+    const fmtTime = (iso) => {
+      if (!iso) return "-";
+      try {
+        return new Date(iso).toLocaleString("en-IN", { timeZone: "Asia/Kolkata", day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" });
+      } catch { return iso; }
+    };
+
+    function renderArmed() {
+      const q = document.getElementById("searchArmed").value.trim().toUpperCase();
+      const dir = document.getElementById("filterDir").value;
+      const type = document.getElementById("filterType").value;
+
+      const filtered = allArmed.filter(z => {
+        if (q && !z.symbol.toUpperCase().includes(q)) return false;
+        if (dir !== "ALL" && z.direction !== dir) return false;
+        if (type !== "ALL" && z.zone_type !== type) return false;
+        return true;
+      });
+
+      const tbody = document.getElementById("armedBody");
+      const empty = document.getElementById("armedEmpty");
+      if (!filtered.length) {
+        tbody.innerHTML = "";
+        empty.style.display = "block";
+        return;
+      }
+      empty.style.display = "none";
+      tbody.innerHTML = filtered.map(z => `
+        <tr>
+          <td><strong>${z.symbol}</strong>${z.sweep_confirmed ? '<span class="badge b-sweep">SWEEP</span>' : ''}</td>
+          <td><span class="badge ${z.direction === 'LONG' ? 'b-long' : 'b-short'}">${z.direction}</span></td>
+          <td><span class="badge ${z.zone_type === 'FVG' ? 'b-fvg' : 'b-ob'}">${z.zone_type}</span></td>
+          <td>${z.bottom} – ${z.top}</td>
+          <td>${z.entry_ref}</td>
+          <td class="red">${z.sl}</td>
+          <td class="green">${z.tp}</td>
+          <td>${z.suggested_qty}</td>
+          <td>${fmtRs(z.risk_rs)}</td>
+          <td class="meta">${fmtTime(z.created_time)}</td>
+        </tr>
+      `).join("");
+    }
+
+    async function loadDashboard() {
+      try {
+        const res = await fetch("./data/smc_signals.json?t=" + Date.now());
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const data = await res.json();
+
+        const cap = data.capital || {};
+        const st = data.stats || {};
+        const pnlClass = (cap.net_pnl_rs || 0) >= 0 ? "green" : "red";
+
+        document.getElementById("meta").textContent =
+          `Updated: ${fmtTime(data.updated_at)} | Universe: ${st.instruments_scanned || 0} F&O & Index scrips`;
+        document.getElementById("modeBadge").innerHTML =
+          `<span class="badge b-fvg">${data.run_mode || "LIVE"}</span>`;
+
+        const kpis = [
+          { label: "Starting Capital", val: fmtRs(cap.initial), cls: "" },
+          { label: "Final Capital", val: fmtRs(cap.final), cls: pnlClass },
+          { label: "Net P&L", val: `${fmtRs(cap.net_pnl_rs)} (${cap.return_pct || 0}%)`, cls: pnlClass },
+          { label: "Max Drawdown", val: `${cap.max_drawdown_pct || 0}%`, cls: "amber" },
+          { label: "Win Rate", val: `${st.win_rate || 0}%`, cls: "blue" },
+          { label: "Closed Trades", val: `${st.closed_trades || 0} (${st.wins || 0}W / ${st.losses || 0}L)`, cls: "" },
+          { label: "Net R-Multiple", val: `${st.net_r || 0}R`, cls: (st.net_r || 0) >= 0 ? "green" : "red" },
+          { label: "Armed Setups", val: `${st.armed_count || 0}`, cls: "blue" },
+        ];
+        document.getElementById("kpis").innerHTML = kpis.map(k => `
+          <div class="card">
+            <div class="kpi-label">${k.label}</div>
+            <div class="kpi-val ${k.cls}">${k.val}</div>
+          </div>
+        `).join("");
+
+        allArmed = data.armed_zones || [];
+        renderArmed();
+
+        const trades = data.trades || [];
+        document.getElementById("tradeCount").textContent = `Showing latest ${trades.length} trades`;
+        const tBody = document.getElementById("tradesBody");
+        const tEmpty = document.getElementById("tradesEmpty");
+        if (!trades.length) {
+          tBody.innerHTML = "";
+          tEmpty.style.display = "block";
+        } else {
+          tEmpty.style.display = "none";
+          tBody.innerHTML = trades.map(t => `
+            <tr>
+              <td><strong>${t.symbol}</strong></td>
+              <td><span class="badge ${t.direction === 'LONG' ? 'b-long' : 'b-short'}">${t.direction}</span></td>
+              <td><span class="badge ${t.zone_type === 'FVG' ? 'b-fvg' : 'b-ob'}">${t.zone_type}</span></td>
+              <td>${t.entry_price}</td>
+              <td class="red">${t.sl}</td>
+              <td class="green">${t.tp}</td>
+              <td>${t.qty}</td>
+              <td>${fmtRs(t.risk_rs)}</td>
+              <td class="${t.pnl_rs >= 0 ? 'green' : 'red'}">${fmtRs(t.pnl_rs)}</td>
+              <td>${fmtRs(t.capital_after)}</td>
+              <td class="${t.outcome === 'WIN' ? 'green' : (t.outcome === 'LOSS' ? 'red' : 'blue')}">${t.outcome}</td>
+              <td>${t.r_multiple}R</td>
+              <td class="meta">${fmtTime(t.entry_time)}</td>
+            </tr>
+          `).join("");
+        }
+      } catch (err) {
+        document.getElementById("meta").textContent = "Failed to load data/smc_signals.json: " + err.message;
+      }
+    }
+
+    document.getElementById("searchArmed").addEventListener("input", renderArmed);
+    document.getElementById("filterDir").addEventListener("change", renderArmed);
+    document.getElementById("filterType").addEventListener("change", renderArmed);
+    loadDashboard();
+  </script>
+</body>
+</html>
