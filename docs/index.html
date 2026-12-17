@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>F&O Tri-Strategy Live Feed & 1-Year P&L Calendar</title>
+  <title>F&amp;O Tri-Strategy Live Feed &amp; 1-Year P&amp;L Calendar</title>
   <style>
     :root {
       --bg: #0f172a;
@@ -86,6 +86,7 @@
     }
     .kpi-label { font-size: 0.75rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
     .kpi-val { font-size: 1.35rem; font-weight: 700; margin-top: 4px; }
+    .kpi-sub { font-size: 0.75rem; color: var(--muted); margin-top: 4px; }
     .pos { color: var(--green); }
     .neg { color: var(--red); }
     .section-card {
@@ -120,7 +121,7 @@
     .pill-closed { background: rgba(56, 189, 248, 0.14); color: var(--blue); }
 
     /* Calendar Grid */
-    .cal-controls { display: flex; gap: 8px; align-items: center; }
+    .cal-controls { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
     .cal-grid {
       display: grid;
       grid-template-columns: repeat(7, 1fr);
@@ -135,7 +136,7 @@
       padding: 6px 0;
     }
     .cal-day {
-      min-height: 76px;
+      min-height: 88px;
       background: var(--panel-alt);
       border: 1px solid var(--border);
       border-radius: 8px;
@@ -152,11 +153,13 @@
     .cal-day.loss { background: var(--red-bg); border-color: rgba(239, 68, 68, 0.45); }
     .cal-date-num { font-size: 0.78rem; color: var(--muted); font-weight: 600; }
     .cal-pnl { font-size: 0.84rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+    .cal-cap { font-size: 0.69rem; color: var(--text); font-variant-numeric: tabular-nums; opacity: 0.9; }
     .cal-meta { font-size: 0.7rem; color: var(--muted); }
     .table-wrap { max-height: 430px; overflow: auto; border: 1px solid var(--border); border-radius: 8px; }
     @media (max-width: 768px) {
-      .cal-day { min-height: 62px; padding: 4px; }
+      .cal-day { min-height: 68px; padding: 4px; }
       .cal-pnl { font-size: 0.74rem; }
+      .cal-cap { font-size: 0.62rem; }
     }
   </style>
 </head>
@@ -166,7 +169,7 @@
     <div>
       <h1>F&amp;O Tri-Strategy Live Feed &amp; 1-Year P&amp;L Calendar</h1>
       <div style="font-size:0.8rem;color:var(--muted);margin-top:2px;">
-        Time-Filtered &amp; SL-Reduced Engine • Auto-synced from GitHub Actions (<code>docs/data.json</code>)
+        Compounding Daily Capital • Time-Filtered &amp; SL-Reduced Engine • Auto-synced from GitHub Actions (<code>docs/data.json</code>)
       </div>
     </div>
     <div class="meta-badges">
@@ -189,6 +192,11 @@
 
   <div class="kpi-grid">
     <div class="kpi-card"><div class="kpi-label">Net P&amp;L (INR)</div><div class="kpi-val" id="kpiNet">-</div></div>
+    <div class="kpi-card">
+      <div class="kpi-label">Compounded Capital</div>
+      <div class="kpi-val" id="kpiCapital">-</div>
+      <div class="kpi-sub" id="kpiCapSub">Start: - • Avail: -</div>
+    </div>
     <div class="kpi-card"><div class="kpi-label">Gross P&amp;L (INR)</div><div class="kpi-val" id="kpiGross">-</div></div>
     <div class="kpi-card"><div class="kpi-label">Charges &amp; Taxes</div><div class="kpi-val" id="kpiCharges">-</div></div>
     <div class="kpi-card"><div class="kpi-label">Total Trades</div><div class="kpi-val" id="kpiTrades">-</div></div>
@@ -233,7 +241,7 @@
   <!-- 1-YEAR P&L CALENDAR SECTION -->
   <div class="section-card">
     <div class="section-header">
-      <h2>1-Year Date-Wise P&amp;L Calendar</h2>
+      <h2>1-Year Date-Wise P&amp;L &amp; Compounding Calendar</h2>
       <div class="cal-controls">
         <button onclick="shiftMonth(-1)">&larr; Prev</button>
         <select id="monthSelect" onchange="renderCalendar()"></select>
@@ -302,6 +310,11 @@ function fmtInr(val) {
   return sign + n.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 }
 
+function fmtPlainInr(val) {
+  const n = Number(val || 0);
+  return "₹" + n.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+
 function getCurrentNode() {
   if (!rawData) return null;
   if (activeKey.startsWith("combo:")) {
@@ -337,17 +350,25 @@ function renderAll() {
   const node = getCurrentNode();
   if (!node || !node.paper) return;
   const p = node.paper;
+  const r = p.risk_status || {};
 
   const netEl = document.getElementById("kpiNet");
   netEl.textContent = "₹ " + fmtInr(p.net_pnl);
   netEl.className = "kpi-val " + (p.net_pnl >= 0 ? "pos" : "neg");
+
+  const endCap = r.day_end_capital ?? r.available_capital ?? r.capital_cap ?? 100000;
+  const startCap = r.day_start_capital ?? r.capital_cap ?? 100000;
+  const availCap = r.available_capital ?? endCap;
+  const capEl = document.getElementById("kpiCapital");
+  capEl.textContent = fmtPlainInr(endCap);
+  capEl.className = "kpi-val " + (endCap >= 100000 ? "pos" : "neg");
+  document.getElementById("kpiCapSub").textContent = `Start: ${fmtPlainInr(startCap)} • Avail: ${fmtPlainInr(availCap)}`;
 
   document.getElementById("kpiGross").textContent = "₹ " + fmtInr(p.gross_pnl);
   document.getElementById("kpiCharges").textContent = "₹ " + Number(p.total_charges || 0).toLocaleString("en-IN", { minimumFractionDigits: 2 });
   document.getElementById("kpiTrades").textContent = `${p.total_trades} (${p.wins}W / ${p.losses}L)`;
   document.getElementById("kpiWinRate").textContent = `${Number(p.win_rate || 0).toFixed(2)}%`;
 
-  const r = p.risk_status || {};
   document.getElementById("kpiToday").textContent = r.day_closed
     ? `CLOSED (${r.trades_today}/${r.max_trades})`
     : `OPEN (${r.trades_today || 0}/${r.max_trades || 5} trades)`;
@@ -448,9 +469,12 @@ function renderCalendar() {
       monthSum += Number(info.net_pnl || 0);
       const cls = info.net_pnl > 0 ? "win" : (info.net_pnl < 0 ? "loss" : "");
       const pnlCls = info.net_pnl >= 0 ? "pos" : "neg";
+      const endCapVal = info.day_end_capital;
+      const capLine = endCapVal !== undefined ? `Cap: ₹${Math.round(endCapVal).toLocaleString("en-IN")}` : "";
       html += `<div class="cal-day ${cls}" onclick="selectedDate='${dStr}'; renderTradesTable();">
         <div class="cal-date-num">${d}</div>
         <div class="cal-pnl ${pnlCls}">₹${Math.round(info.net_pnl).toLocaleString("en-IN")}</div>
+        ${capLine ? `<div class="cal-cap">${capLine}</div>` : ""}
         <div class="cal-meta">${info.trades}T • ${info.wins}W/${info.losses}L</div>
       </div>`;
     } else {
@@ -474,8 +498,12 @@ function renderTradesTable() {
 
   let items = node.paper.recent_trades || [];
   if (selectedDate && node.paper.daily_calendar && node.paper.daily_calendar[selectedDate]) {
-    items = node.paper.daily_calendar[selectedDate].items || [];
-    document.getElementById("tradesHeading").textContent = `Executed Trades on ${selectedDate} (${items.length})`;
+    const dayObj = node.paper.daily_calendar[selectedDate];
+    items = dayObj.items || [];
+    const capInfo = (dayObj.day_start_capital !== undefined && dayObj.day_end_capital !== undefined)
+      ? ` • Start: ${fmtPlainInr(dayObj.day_start_capital)} → End: ${fmtPlainInr(dayObj.day_end_capital)}`
+      : "";
+    document.getElementById("tradesHeading").textContent = `Executed Trades on ${selectedDate} (${items.length})${capInfo}`;
   } else {
     document.getElementById("tradesHeading").textContent = `Recent Executed Trades (${items.length})`;
   }
@@ -522,3 +550,9 @@ setInterval(() => loadDashboard(true), 60000);
 </script>
 </body>
 </html>
+```[cite: 28]
+
+### Upload & Deploy Steps
+* **Update `docs/index.html`:** Replace `docs/index.html` in your GitHub repository with the updated HTML above and commit to `main`[cite: 28].
+* **Run the Engine Workflow:** Run `Live Feed & 1-Year Calendar Web Sync` (`backtest1y` or `live`) in GitHub Actions so `docs/data.json` is generated with `day_start_capital` and `day_end_capital`[cite: 26, 27].
+* **Check the Webpage:** After `pages build and deployment` completes, open your GitHub Pages URL and check the **Compounded Capital** KPI card, each calendar day's `Cap: ₹...` line, and the day-click trade heading[cite: 26, 28].
