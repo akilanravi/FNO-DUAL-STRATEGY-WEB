@@ -145,7 +145,6 @@
     .pill-pe { background: var(--red-bg); color: var(--red); }
     .pill-closed { background: rgba(56, 189, 248, 0.14); color: var(--blue); }
 
-    /* Grey styling for exited rows */
     tr.row-exited td {
       color: var(--grey);
       background: rgba(15, 23, 42, 0.55);
@@ -232,7 +231,6 @@
     </div>
   </header>
 
-  <!-- FIRST TAB IS NOW GITHUB / LIVE SIGNALS TAB -->
   <div class="controls" id="strategyTabs">
     <button class="tab-btn first-sig-tab active" data-key="github_signals">GitHub Signals (Live / Feed)</button>
     <button class="tab-btn" data-key="strategy1">Strategy 1 (Trend-Day)</button>
@@ -250,15 +248,16 @@
   <!-- FIRST TAB VIEW: GITHUB SIGNALS -->
   <div id="githubSignalsSection">
     <div class="kpi-grid">
-      <div class="kpi-card"><div class="kpi-label">Total GitHub Signals</div><div class="kpi-val" id="ghSigTotal">-</div></div>
-      <div class="kpi-card"><div class="kpi-label">Active / Open Signals</div><div class="kpi-val pos" id="ghSigActive">-</div></div>
-      <div class="kpi-card"><div class="kpi-label">Exited / Closed Signals</div><div class="kpi-val exited-txt" id="ghSigExited">-</div></div>
+      <div class="kpi-card"><div class="kpi-label">Signals Shown</div><div class="kpi-val" id="ghSigTotal">-</div></div>
+      <div class="kpi-card"><div class="kpi-label">Active CE (Green)</div><div class="kpi-val pos" id="ghSigCe">-</div></div>
+      <div class="kpi-card"><div class="kpi-label">Active PE (Red)</div><div class="kpi-val neg" id="ghSigPe">-</div></div>
+      <div class="kpi-card"><div class="kpi-label">Exited (Grey)</div><div class="kpi-val exited-txt" id="ghSigExited">-</div></div>
       <div class="kpi-card"><div class="kpi-label">Last GitHub Sync</div><div class="kpi-val" id="ghSigSync" style="font-size:1rem;">-</div></div>
     </div>
 
     <div class="section-card">
       <div class="section-header">
-        <h2>GitHub Signals Feed (Green = Active CE / Bull • Red = Active PE / Bear • Grey = Exited)</h2>
+        <h2 id="ghFeedTitle">GitHub Signals Feed (Green = CE • Red = PE • Grey = Exited)</h2>
         <div class="toolbar-inline">
           <input id="ghSearch" type="text" placeholder="Search stock name..." oninput="renderGithubSignalsTab()" />
           <select id="ghStrategyFilter" onchange="renderGithubSignalsTab()">
@@ -272,10 +271,11 @@
             <option value="CE">CE Only</option>
             <option value="PE">PE Only</option>
           </select>
-          <select id="ghStateFilter" onchange="renderGithubSignalsTab()">
-            <option value="ALL">All States (Active + Exited)</option>
-            <option value="ACTIVE">Active Only</option>
-            <option value="EXITED">Exited (Grey) Only</option>
+          <select id="ghScopeFilter" onchange="renderGithubSignalsTab()">
+            <option value="LATEST_SESSION">Latest Session Signals</option>
+            <option value="ACTIVE_ONLY">Active Only</option>
+            <option value="EXITED_ONLY">Exited (Grey) Only</option>
+            <option value="ALL_1Y">All 1-Year Signals</option>
           </select>
         </div>
       </div>
@@ -512,13 +512,15 @@ function estimateTargetFallback(entryPx, side, tierStr) {
 }
 
 function collectGithubSignals() {
-  if (!rawData) return [];
+  if (!rawData) return { rows: [], latestDate: "-" };
   const signals = [];
   const stratDefs = [
     { key: "strategy1", label: "Strategy 1" },
     { key: "strategy2", label: "Strategy 2" },
     { key: "strategy3", label: "Strategy 3" },
   ];
+
+  let latestDate = rawData.date || "";
 
   for (const sd of stratDefs) {
     const sNode = rawData[sd.key];
@@ -528,10 +530,12 @@ function collectGithubSignals() {
     const blocks = Array.isArray(sNode.blocks) ? sNode.blocks : [];
     for (const b of blocks) {
       if (!b || b.status === "IDLE") continue;
-      const isExited = b.status === "CLOSED_TODAY" || String(b.status || "").includes("EXIT");
+      const isActive = String(b.status || "").startsWith("ACTIVE");
       const side = String(b.side || (String(b.status).includes("PE") ? "PE" : "CE")).toUpperCase();
+      const dtLabel = rawData.date || "";
       signals.push({
         symbol: b.symbol || "-",
+        date: dtLabel,
         entryTime: b.entry_time || "-",
         target: b.tp_px != null ? b.tp_px : estimateTargetFallback(b.entry_px, side, b.tier),
         stopLoss: b.sl_px != null ? b.sl_px : "-",
@@ -539,37 +543,57 @@ function collectGithubSignals() {
         strike: b.strike_atm || estimateAtmStrike(b.entry_px),
         strategy: sd.label,
         side: side,
-        status: b.status,
-        isExited: isExited,
-        sortKey: `${b.entry_time || "00:00"}_${b.symbol || ""}`,
+        status: isActive ? `ACTIVE (${side})` : `EXITED (${b.status})`,
+        isActive: isActive,
+        isExited: !isActive,
+        sortKey: `${dtLabel} ${b.entry_time || "00:00"}_${b.symbol || ""}`,
       });
     }
 
-    // 2) Exited trades from recent_trades (marked GREY)
-    const recent = (sNode.paper && Array.isArray(sNode.paper.recent_trades)) ? sNode.paper.recent_trades : [];
-    for (const t of recent) {
+    // 2) Executed trades from recent_trades / all_entries_1y
+    const tradePool = Array.isArray(sNode.all_entries_1y) && sNode.all_entries_1y.length > 0
+      ? sNode.all_entries_1y
+      : ((sNode.paper && Array.isArray(sNode.paper.recent_trades)) ? sNode.paper.recent_trades : []);
+
+    for (const t of tradePool) {
+      const tDate = String(t.Date || "");
+      if (tDate && tDate > latestDate) latestDate = tDate;
       const side = String(t.Side || "CE").toUpperCase();
       signals.push({
         symbol: t.Symbol || "-",
-        entryTime: `${t.Date || ""} ${t.Entry_Time || ""}`.trim(),
-        target: estimateTargetFallback(t.Spot_Entry, side, t.Tier),
-        stopLoss: t.Spot_Exit ?? "-",
+        date: tDate,
+        entryTime: `${tDate} ${t.Entry_Time || ""}`.trim(),
+        target: t.tp_px != null ? t.tp_px : estimateTargetFallback(t.Spot_Entry, side, t.Tier),
+        stopLoss: t.sl_px != null ? t.sl_px : (t.Spot_Exit ?? "-"),
         entryPrice: t.Spot_Entry ?? "-",
         strike: t.Strike_ATM || estimateAtmStrike(t.Spot_Entry),
         strategy: sd.label,
         side: side,
         status: t.Exit_Reason ? `EXITED (${t.Exit_Reason})` : "EXITED",
+        isActive: false,
         isExited: true,
-        sortKey: `${t.Date || ""} ${t.Entry_Time || ""}`,
+        sortKey: `${tDate} ${t.Entry_Time || ""}`,
       });
     }
   }
 
-  // Active signals first, then most recent entries first
-  return signals.sort((a, b) => {
-    if (a.isExited !== b.isExited) return a.isExited ? 1 : -1;
+  // Deduplicate by symbol + strategy + entryTime so a closed-today trade isn't listed twice
+  const seen = new Map();
+  for (const sig of signals) {
+    const dedupKey = `${sig.strategy}|${sig.symbol}|${sig.entryTime}|${sig.side}`;
+    if (!seen.has(dedupKey)) {
+      seen.set(dedupKey, sig);
+    } else if (sig.isActive) {
+      seen.set(dedupKey, sig);
+    }
+  }
+
+  const deduped = Array.from(seen.values()).sort((a, b) => {
+    if (a.isActive !== b.isActive) return a.isActive ? -1 : 1;
     return String(b.sortKey).localeCompare(String(a.sortKey));
   });
+
+  return { rows: deduped, latestDate };
 }
 
 function renderGithubSignalsTab() {
@@ -579,40 +603,49 @@ function renderGithubSignalsTab() {
     return;
   }
 
-  const allSigs = collectGithubSignals();
-  const activeCount = allSigs.filter(s => !s.isExited).length;
-  const exitedCount = allSigs.filter(s => s.isExited).length;
-
-  document.getElementById("ghSigTotal").textContent = allSigs.length;
-  document.getElementById("ghSigActive").textContent = activeCount;
-  document.getElementById("ghSigExited").textContent = exitedCount;
-  document.getElementById("ghSigSync").textContent = rawData.updated_ist || "-";
-
+  const { rows: allSigs, latestDate } = collectGithubSignals();
   const q = (document.getElementById("ghSearch").value || "").trim().toUpperCase();
   const stF = document.getElementById("ghStrategyFilter").value;
   const sideF = document.getElementById("ghSideFilter").value;
-  const stateF = document.getElementById("ghStateFilter").value;
+  const scopeF = document.getElementById("ghScopeFilter").value;
 
-  const rows = allSigs.filter(s => {
-    if (q && !String(s.symbol).toUpperCase().includes(q)) return false;
-    if (stF !== "ALL" && s.strategy !== stF) return false;
-    if (sideF !== "ALL" && s.side !== sideF) return false;
-    if (stateF === "ACTIVE" && s.isExited) return false;
-    if (stateF === "EXITED" && !s.isExited) return false;
+  const scoped = allSigs.filter(s => {
+    if (scopeF === "LATEST_SESSION") return s.date === latestDate;
+    if (scopeF === "ACTIVE_ONLY") return s.isActive;
+    if (scopeF === "EXITED_ONLY") return s.isExited && (latestDate ? s.date === latestDate : true);
     return true;
   });
 
+  const rows = scoped.filter(s => {
+    if (q && !String(s.symbol).toUpperCase().includes(q)) return false;
+    if (stF !== "ALL" && s.strategy !== stF) return false;
+    if (sideF !== "ALL" && s.side !== sideF) return false;
+    return true;
+  });
+
+  const ceCount = rows.filter(s => s.isActive && s.side === "CE").length;
+  const peCount = rows.filter(s => s.isActive && s.side === "PE").length;
+  const exitedCount = rows.filter(s => s.isExited).length;
+
+  document.getElementById("ghSigTotal").textContent = rows.length;
+  document.getElementById("ghSigCe").textContent = ceCount;
+  document.getElementById("ghSigPe").textContent = peCount;
+  document.getElementById("ghSigExited").textContent = exitedCount;
+  document.getElementById("ghSigSync").textContent = rawData.updated_ist || "-";
+  document.getElementById("ghFeedTitle").textContent =
+    `GitHub Signals Feed (${latestDate || "Latest"}) — Green = CE • Red = PE • Grey = Exited`;
+
   if (!rows.length) {
-    tbody.innerHTML = `<tr><td colspan="9" style="text-align:center;color:var(--muted);padding:18px;">No GitHub signals match the selected filter.</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="9" style="text-align:center;color:var(--muted);padding:18px;">No signals for ${latestDate || "selected filter"} — switch scope to "All 1-Year Signals" to browse historical entries.</td></tr>`;
     return;
   }
 
   tbody.innerHTML = rows.map(s => {
-    // Strategy pill color: GREY if exited, GREEN if CE, RED if PE
-    const stratPillCls = s.isExited ? "pill-grey" : (s.side === "PE" ? "pill-red" : "pill-green");
-    const sidePillCls = s.isExited ? "pill-grey" : (s.side === "PE" ? "pill-pe" : "pill-ce");
-    const statusPillCls = s.isExited ? "pill-grey" : (s.side === "PE" ? "pill-red" : "pill-green");
-    const rowCls = s.isExited ? "row-exited" : "";
+    const isGrey = s.isExited;
+    const stratPillCls = isGrey ? "pill-grey" : (s.side === "PE" ? "pill-red" : "pill-green");
+    const sidePillCls = isGrey ? "pill-grey" : (s.side === "PE" ? "pill-pe" : "pill-ce");
+    const statusPillCls = isGrey ? "pill-grey" : (s.side === "PE" ? "pill-red" : "pill-green");
+    const rowCls = isGrey ? "row-exited" : "";
 
     return `<tr class="${rowCls}">
       <td><strong>${s.symbol}</strong></td>
