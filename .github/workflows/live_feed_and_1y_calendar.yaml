@@ -1,10 +1,15 @@
 name: Live Feed & 1-Year Calendar Web Sync
 
 on:
-  # Runs every 5 minutes during NSE market hours (Mon-Fri, 09:15 to 15:25 IST = 03:45 to 09:55 UTC)
+  # TWO long-running "live_day" jobs replace the old 5-minute cron.
+  # Why: a GitHub cron fired every 5 min is best-effort — runs start 5-20 min late (or get skipped), and each run
+  # then pays checkout + pip install + 221-symbol fetch. The live_day loop starts ONCE before the open, then scans
+  # at every 5-min boundary (+3 s), so entries appear within ~2-3 min of the bar boundary instead of 5-15 min.
+  #   job 1: starts ~09:00 IST (03:30 UTC), hands over after LIVE_LOOP_MAX_MIN
+  #   job 2: queued at 12:30 IST (07:00 UTC) via the concurrency group, runs until 15:20 IST
   schedule:
-    - cron: "45-59/5 3 * * 1-5"
-    - cron: "*/5 4-9 * * 1-5"
+    - cron: "30 3 * * 1-5"
+    - cron: "0 7 * * 1-5"
   workflow_dispatch:
     inputs:
       run_mode:
@@ -23,9 +28,15 @@ on:
 permissions:
   contents: write
 
+# never let two engine runs push at the same time; the 2nd live_day job waits for the 1st to hand over
+concurrency:
+  group: dual-strategy-web-live
+  cancel-in-progress: false
+
 jobs:
   sync-live-and-calendar:
     runs-on: ubuntu-latest
+    timeout-minutes: 240
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -47,7 +58,15 @@ jobs:
           DHAN_ACCESS_TOKEN: ${{ secrets.DHAN_ACCESS_TOKEN }}
           TG_BOT_TOKEN: ${{ secrets.TG_BOT_TOKEN }}
           TG_CHAT_ID: ${{ secrets.TG_CHAT_ID }}
-          RUN_MODE: ${{ github.event.inputs.run_mode || 'live' }}
+          RUN_MODE: ${{ github.event.inputs.run_mode || (github.event_name == 'schedule' && 'live_day' || 'live') }}
+          # entry start gates = Pine (S1/S2 first bar 09:20, S3 first bar 09:35)
+          S1_START_MINS: "5"
+          S2_START_MINS: "5"
+          S3_START_MINS: "16"
+          # show EMA9-retest / FLIP entries at the bar OPEN (open price only, nothing repaints)
+          LIVE_EARLY_OPEN_ENTRY: "true"
+          LIVE_SCAN_OFFSET_SEC: "3"
+          LIVE_LOOP_MAX_MIN: "215"
           BACKTEST_DAYS: ${{ github.event.inputs.backtest_days || '365' }}
           S1_SL_MULT: "0.35"
           S1_BE_LOCK_PCT: "0.05"
