@@ -65,11 +65,36 @@ LAST_ENTRY_HOUR            = 14
 LAST_ENTRY_MIN             = 15
 EOD_HOUR, EOD_MIN          = 15, 15
 
-# All entries start after 09:30 AM IST (09:31 IST = 16 mins after 09:15 NSE open)
-MIN_START_MINS_ALL = 16
-S1_START_MINS      = 16
-S2_START_MINS      = 25        # Kept configurable >= 16 (25 mins = 09:40 IST)
-S3_START_MINS      = 16        # 16 mins from 09:15 open = 09:31 IST
+# ENTRY START GATES — must equal the Pine scripts (minutes after the 09:15 NSE open, compared with
+# the 5-min BAR OPEN time, which is also what Pine prints on the chart):
+#   Pine "S1+S2 time" indicator : mins_open >= 5   -> first allowed bar = 09:20 (S1 and S2)
+#   Pine "S3 with time" strategy: mins_open >= 16  -> first allowed bar = 09:35
+# The old values here (S1=16, S2=25) silently pushed every S1 entry to >= 09:35 and every S2 entry to
+# >= 09:40, so a Pine signal on the 09:30 bar could never show up on the web page at 09:30.
+# Override per workflow with env vars S1_START_MINS / S2_START_MINS / S3_START_MINS if needed.
+def _env_int(name: str, default: int) -> int:
+    try:
+        return int(os.environ.get(name, str(default)).strip() or default)
+    except ValueError:
+        return default
+
+MIN_START_MINS_ALL = 5
+S1_START_MINS      = _env_int("S1_START_MINS", 5)
+S2_START_MINS      = _env_int("S2_START_MINS", 5)
+S3_START_MINS      = _env_int("S3_START_MINS", 16)
+
+def first_entry_bar_label(start_mins: int) -> str:
+    """HH:MM of the first 5-min bar (by bar-open time) allowed by a start gate."""
+    m = 9 * 60 + 15 + max(MIN_START_MINS_ALL, start_mins)
+    m = ((m + 4) // 5) * 5
+    return f"{m // 60:02d}:{m % 60:02d}"
+
+# LIVE: show open-price entries (EMA9 retest / FLIP EMA9) the moment the new 5-min bar OPENS,
+# instead of one full bar later when it has closed. Only the bar's OPEN is used (no partial
+# high/low/close), so nothing can repaint. SMC OB/FVG entries are close-based and still wait for the close.
+EARLY_OPEN_ENTRY   = os.environ.get("LIVE_EARLY_OPEN_ENTRY", "true").strip().lower() in ("1", "true", "yes", "on")
+LIVE_SCAN_OFFSET_SEC = _env_int("LIVE_SCAN_OFFSET_SEC", 3)   # seconds after each 5-min boundary to start a scan
+LIVE_LOOP_MAX_MIN    = _env_int("LIVE_LOOP_MAX_MIN", 0)      # 0 = run until 15:20; else stop the loop after N minutes
 
 # Exact Pine Script v5 Shared Parameters
 ST_PERIOD          = 10
@@ -405,10 +430,19 @@ def fetch_dhan_intraday_5m(inst_info: dict, days_back: int = 5, drop_unclosed_ba
         if r is None or r.status_code != 200:
             return pd.DataFrame()
         df = _parse_intraday_response(r.json())
+        df["is_forming"] = False
         if drop_unclosed_bar and not df.empty:
             last_bar_end = df["datetime"].iloc[-1] + timedelta(minutes=5)
             if now_ist < last_bar_end:
-                df = df.iloc[:-1].reset_index(drop=True)
+                if EARLY_OPEN_ENTRY:
+                    # Keep the forming bar but expose ONLY its open price (flat bar, zero volume).
+                    li = df.index[-1]
+                    o  = float(df.at[li, "open"])
+                    df.loc[li, ["high", "low", "close"]] = o
+                    df.loc[li, "volume"] = 0.0
+                    df.loc[li, "is_forming"] = True
+                else:
+                    df = df.iloc[:-1].reset_index(drop=True)
         return df
     except Exception:
         return pd.DataFrame()
@@ -750,6 +784,7 @@ def extract_symbol_raw_events(sym: str, df_prep: pd.DataFrame, lot_size: int, st
     dts     = df_prep["datetime"].tolist()
     dates   = df_prep["date"].tolist()
     has_vol = bool(df_prep["has_vol"].iloc[0])
+    forming_last = bool(df_prep["is_forming"].iloc[-1]) if "is_forming" in df_prep.columns else False
 
     last_sh, sh_broken = np.nan, False
     last_sl, sl_broken = np.nan, False
@@ -985,6 +1020,11 @@ def extract_symbol_raw_events(sym: str, df_prep: pd.DataFrame, lot_size: int, st
                     elif (st_d[i] == 1) and (closes[i] < vwaps[i]) and s3_cpr_pe and pd_pass_pe and s3_adx_pe and s3_chop_pe and (sc_pe >= S3_MIN_SCORE) and (s3_ob_pe or s3_fvg_pe):
                         trig_pe = True
                         setup_tag = f"SMC OB {sc_pe}/4" if s3_ob_pe else f"SMC FVG {sc_pe}/4"
+
+                # Forming (just-opened) bar: only open-price setups may fire; close-based SMC entries wait for the close
+                if forming_last and i == n - 1 and (trig_ce or trig_pe) and (setup_tag.startswith("SMC OB") or setup_tag.startswith("SMC FVG")):
+                    trig_ce = False
+                    trig_pe = False
 
                 if trig_ce:
                     is_smc_close = setup_tag.startswith("SMC OB") or setup_tag.startswith("SMC FVG")
@@ -1535,7 +1575,7 @@ def send_telegram(msg: str):
 # ==========================================
 def main():
     now_ist = datetime.now(IST)
-    print(f"[{now_ist.strftime('%Y-%m-%d %H:%M:%S IST')}] Running Tri-Strategy + Combos Engine (Mode={RUN_MODE}, Entries >09:30 IST)...")
+    print(f"[{now_ist.strftime('%Y-%m-%d %H:%M:%S IST')}] Running Tri-Strategy + Combos Engine (Mode={RUN_MODE}, start gates aligned to Pine)...")
 
     if not DHAN_ACCESS_TOKEN or not DHAN_CLIENT_ID:
         print("[ERROR] Missing DHAN_CLIENT_ID or DHAN_ACCESS_TOKEN!")
@@ -1567,7 +1607,7 @@ def main():
         cycle_today = cycle_now.strftime("%Y-%m-%d")
         engine_state = load_engine_state(cycle_today)
         sent_set = set(engine_state.get("sent_keys", []))
-        print(f"[{cycle_now.strftime('%H:%M:%S IST')}] Starting 221-symbol scan (days_back={days_back}, chunked_1y={use_chunked_1y}, entries >09:30 IST)...")
+        print(f"[{cycle_now.strftime('%H:%M:%S IST')}] Starting 221-symbol scan (days_back={days_back}, chunked_1y={use_chunked_1y}, entries from bar-open gates)...")
 
         nifty_reg = pd.DataFrame()
         if "NIFTY" in inst_map:
@@ -1725,7 +1765,7 @@ def main():
         df_s3_full = merge_and_save_csv(s3_trades_all, CSV_S3_FILE, overwrite_mode=overwrite_csv)
         merge_and_save_csv(all_combo_trades, CSV_COMBOS_FILE, overwrite_mode=overwrite_csv)
 
-        mode_label = f"1Y Backtest ({days_back}d, >09:30 IST)" if use_chunked_1y else f"{days_back}d Scan (>09:30 IST)"
+        mode_label = f"1Y Backtest ({days_back}d, bar-open IST)" if use_chunked_1y else f"{days_back}d Scan (bar-open IST)"
         web_payload = {
             "updated_ist": cycle_now.strftime("%Y-%m-%d %H:%M:%S IST"),
             "date": cycle_today,
@@ -1737,23 +1777,23 @@ def main():
                 "max_consecutive_losses": MAX_CONSECUTIVE_LOSSES,
                 "max_trades_per_symbol_day": MAX_TRADES_PER_SYM_DAY,
                 "min_start_mins_all": MIN_START_MINS_ALL,
-                "entry_cutoff_after_ist": "09:30",
+                "first_entry_bar_ist": {"S1": first_entry_bar_label(S1_START_MINS), "S2": first_entry_bar_label(S2_START_MINS), "S3": first_entry_bar_label(S3_START_MINS)},
                 "entry_time_blocklist_enabled": USE_ENTRY_TIME_BLOCKLIST,
             },
             "strategy1": {
-                "name": "Strategy 1 — Classic Trend-Day v2 (09:31+ IST, 9 EMA Retest + FLIP EMA9, 0.5x ATR SL)",
+                "name": f"Strategy 1 — Classic Trend-Day v2 ({first_entry_bar_label(S1_START_MINS)}+ IST, 9 EMA Retest + FLIP EMA9, 0.5x ATR SL)",
                 "blocks": s1_blocks_ordered,
                 "paper": build_strategy_summary(df_s1_full, s1_risk),
                 "csv_url": "strategy1_unlimited_trades.csv",
             },
             "strategy2": {
-                "name": "Strategy 2 — Anti-SL Shielded v2 (09:40+ IST, RSI + 20EMA + NIFTY + BE Lock, 1.0x ATR SL)",
+                "name": f"Strategy 2 — Anti-SL Shielded v2 ({first_entry_bar_label(S2_START_MINS)}+ IST, RSI + 20EMA + NIFTY + BE Lock, 1.0x ATR SL)",
                 "blocks": s2_blocks_ordered,
                 "paper": build_strategy_summary(df_s2_full, s2_risk),
                 "csv_url": "strategy2_unlimited_trades.csv",
             },
             "strategy3": {
-                "name": "Strategy 3 — SMC Retracement (09:31+ IST, FVG + Order Block Pullback + 2/4 Confluence)",
+                "name": f"Strategy 3 — SMC Retracement ({first_entry_bar_label(S3_START_MINS)}+ IST, FVG + Order Block Pullback + 2/4 Confluence)",
                 "blocks": s3_blocks_ordered,
                 "paper": build_strategy_summary(df_s3_full, s3_risk),
                 "csv_url": "strategy3_unlimited_trades.csv",
@@ -1765,7 +1805,7 @@ def main():
 
     if RUN_MODE == "backtest1y":
         execute_scan_cycle(days_back=BACKTEST_DAYS, send_live_alerts=False, overwrite_csv=True, use_chunked_1y=True)
-        git_push_updates(f"chore: publish {BACKTEST_DAYS}-day backtest (all >09:30 IST, S1/S2/S3 & combos) [skip ci]")
+        git_push_updates(f"chore: publish {BACKTEST_DAYS}-day backtest (start gates aligned to Pine, S1/S2/S3 & combos) [skip ci]")
         return
 
     if RUN_MODE == "seed60d":
@@ -1779,9 +1819,15 @@ def main():
         return
 
     print("[LIVE_DAY] Starting continuous market-hours loop until 15:20 IST...")
+    loop_started = time.time()
     while True:
         cur_ist = datetime.now(IST)
         mins_now = cur_ist.hour * 60 + cur_ist.minute
+        if LIVE_LOOP_MAX_MIN > 0 and (time.time() - loop_started) > LIVE_LOOP_MAX_MIN * 60:
+            print(f"[{cur_ist.strftime('%H:%M:%S IST')}] LIVE_LOOP_MAX_MIN reached. Final sync & exit (next job continues).")
+            execute_scan_cycle(days_back=5, send_live_alerts=True, overwrite_csv=False, use_chunked_1y=False)
+            git_push_updates(f"chore: live loop handover {cur_ist.strftime('%H:%M IST')} [skip ci]")
+            break
         if mins_now > (15 * 60 + 20):
             print(f"[{cur_ist.strftime('%H:%M:%S IST')}] Market closed (>15:20 IST). Final sync & exit.")
             execute_scan_cycle(days_back=5, send_live_alerts=True, overwrite_csv=False, use_chunked_1y=False)
@@ -1795,7 +1841,7 @@ def main():
             print(f"[{cur_ist.strftime('%H:%M:%S IST')}] Waiting for market open (09:15 IST)...")
 
         now_sec = datetime.now(IST)
-        sec_to_next_5m = 300 - ((now_sec.minute % 5) * 60 + now_sec.second) + 2
+        sec_to_next_5m = 300 - ((now_sec.minute % 5) * 60 + now_sec.second) + LIVE_SCAN_OFFSET_SEC
         time.sleep(max(5, sec_to_next_5m))
 
 
