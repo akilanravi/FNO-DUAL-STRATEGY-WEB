@@ -65,6 +65,9 @@ jobs:
           S3_START_MINS: "16"
           # show EMA9-retest / FLIP entries at the bar OPEN (open price only, nothing repaints)
           LIVE_EARLY_OPEN_ENTRY: "true"
+          # S1/S2 = exact copy of the Pine indicator logic; S3 enters at the next candle open (like Pine)
+          S12_SIGNAL_MODEL: "pine"
+          S3_NEXT_CANDLE_ENTRY: "true"
           LIVE_SCAN_OFFSET_SEC: "3"
           LIVE_LOOP_MAX_MIN: "215"
           BACKTEST_DAYS: ${{ github.event.inputs.backtest_days || '365' }}
