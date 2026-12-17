@@ -1,13 +1,18 @@
 {
   "date": "2026-12-17",
   "sent_keys": [
+    "DAY_CLOSED_2026-12-17_Strategy 1_Completed max 5 trades/day",
     "DAY_CLOSED_2026-12-17_Strategy 1_Day closed at 09:40 after 2 consecutive losses",
+    "ENTRY_2026-12-17_Strategy 2 (Anti-SL)_MUTHOOTFIN_PE_10:00",
     "ENTRY_2026-12-17_Strategy 3 (SMC)_360ONE_PE_09:55",
     "ENTRY_2026-12-17_Strategy 3 (SMC)_ANGELONE_PE_09:55",
     "ENTRY_2026-12-17_Strategy 3 (SMC)_HCLTECH_PE_09:55",
     "ENTRY_2026-12-17_Strategy 3 (SMC)_MFSL_PE_09:55",
     "ENTRY_2026-12-17_Strategy 3 (SMC)_MUTHOOTFIN_PE_09:55",
+    "EXIT_Strategy_1_S1_2026-12-17_ADANIENSOL_0935_10:00",
     "EXIT_Strategy_1_S1_2026-12-17_BANKNIFTY_0935_09:35",
-    "EXIT_Strategy_1_S1_2026-12-17_ETERNAL_0935_09:40"
+    "EXIT_Strategy_1_S1_2026-12-17_ETERNAL_0935_09:40",
+    "EXIT_Strategy_1_S1_2026-12-17_INDHOTEL_0935_10:00",
+    "EXIT_Strategy_1_S1_2026-12-17_TATAPOWER_0935_10:00"
   ]
 }
