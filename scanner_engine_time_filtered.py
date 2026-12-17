@@ -73,6 +73,20 @@ def _env_int(name: str, default: int) -> int:
         return default
 
 
+def _env_float(name: str, default: float) -> float:
+    try:
+        return float(os.environ.get(name, str(default)).strip() or default)
+    except ValueError:
+        return default
+
+
+def _env_bool(name: str, default: bool) -> bool:
+    raw = os.environ.get(name)
+    if raw is None or not raw.strip():
+        return default
+    return raw.strip().lower() in ("1", "true", "yes", "on")
+
+
 MIN_START_MINS_ALL = 5
 S1_START_MINS      = _env_int("S1_START_MINS", 5)
 S2_START_MINS      = _env_int("S2_START_MINS", 5)
@@ -86,11 +100,11 @@ def first_entry_bar_label(start_mins: int) -> str:
     return f"{m // 60:02d}:{m % 60:02d}"
 
 
-EARLY_OPEN_ENTRY     = os.environ.get("LIVE_EARLY_OPEN_ENTRY", "true").strip().lower() in ("1", "true", "yes", "on")
+EARLY_OPEN_ENTRY     = _env_bool("LIVE_EARLY_OPEN_ENTRY", True)
 LIVE_SCAN_OFFSET_SEC = _env_int("LIVE_SCAN_OFFSET_SEC", 3)
 LIVE_LOOP_MAX_MIN    = _env_int("LIVE_LOOP_MAX_MIN", 0)
 
-# Exact Pine Script v5 Shared Parameters
+# Exact Pine Script v5 Shared Parameters (Improved Filters Enabled)
 ST_PERIOD          = 10
 ST_FACTOR          = 2.0
 EMA9_LEN           = 9
@@ -105,23 +119,23 @@ FLIP_MAX_BARS      = 6
 FLIP_TOUCH_TOL     = 0.15
 FLIP_USE_CHOP      = False
 
-USE_CHOP_IDX       = True
-CHOP_LEN           = 14
-CHOP_MAX           = 50.0
-USE_ST_COOL        = True
-ST_MIN_BARS        = 6
-USE_HTF            = True
-USE_CPR_WIDTH      = True
-MAX_CPR_PCT        = 0.35
-MIN_VWAP_DIST      = 0.12
-USE_ADX            = True
-ADX_LEN            = 14
-ADX_MIN            = 22.0
-ADX_RISING         = True
-ADX_RISE_BARS      = 1
-USE_VOL            = True
-VOL_MULT           = 1.1
-USE_CPR            = True
+USE_CHOP_IDX       = _env_bool("USE_CHOP_IDX", True)
+CHOP_LEN           = _env_int("CHOP_LEN", 14)
+CHOP_MAX           = _env_float("CHOP_MAX", 50.0)
+USE_ST_COOL        = _env_bool("USE_ST_COOL", True)
+ST_MIN_BARS        = _env_int("ST_MIN_BARS", 6)
+USE_HTF            = _env_bool("USE_HTF", True)
+USE_CPR_WIDTH      = _env_bool("USE_CPR_WIDTH", True)
+MAX_CPR_PCT        = _env_float("MAX_CPR_PCT", 0.35)
+MIN_VWAP_DIST      = _env_float("MIN_VWAP_DIST", 0.12)
+USE_ADX            = _env_bool("USE_ADX", True)
+ADX_LEN            = _env_int("ADX_LEN", 14)
+ADX_MIN            = _env_float("ADX_MIN", 22.0)
+ADX_RISING         = _env_bool("ADX_RISING", True)
+ADX_RISE_BARS      = _env_int("ADX_RISE_BARS", 1)
+USE_VOL            = _env_bool("USE_VOL", True)
+VOL_MULT           = _env_float("VOL_MULT", 1.1)
+USE_CPR            = _env_bool("USE_CPR", True)
 
 # SMC Suite Parameters
 SWING_LEN          = 5
@@ -131,17 +145,17 @@ BOX_EXTEND         = 35
 SMC_USE_PD         = False
 
 # Strategy 1 Dedicated SL Reduction & Tightening Controls
-S1_SL_MULT         = float(os.environ.get("S1_SL_MULT", "0.35").strip() or "0.35")
-S1_BE_LOCK_PCT     = float(os.environ.get("S1_BE_LOCK_PCT", "0.05").strip() or "0.05")
-S1_MAX_SL_PCT      = float(os.environ.get("S1_MAX_SL_PCT", "0.45").strip() or "0.45")
+S1_SL_MULT         = _env_float("S1_SL_MULT", 0.35)
+S1_BE_LOCK_PCT     = _env_float("S1_BE_LOCK_PCT", 0.05)
+S1_MAX_SL_PCT      = _env_float("S1_MAX_SL_PCT", 0.45)
 
 # Strategy 2 Dedicated Shield & SL Reduction Parameters
 S2_RSI_LEN         = 14
 S2_RSI_BULL        = 55.0
 S2_RSI_BEAR        = 45.0
-S2_SL_MULT         = float(os.environ.get("S2_SL_MULT", "0.55").strip() or "0.55")
-S2_BE_LOCK_PCT     = float(os.environ.get("S2_BE_LOCK_PCT", "0.05").strip() or "0.05")
-S2_MAX_SL_PCT      = float(os.environ.get("S2_MAX_SL_PCT", "0.50").strip() or "0.50")
+S2_SL_MULT         = _env_float("S2_SL_MULT", 0.55)
+S2_BE_LOCK_PCT     = _env_float("S2_BE_LOCK_PCT", 0.05)
+S2_MAX_SL_PCT      = _env_float("S2_MAX_SL_PCT", 0.50)
 
 # Strategy 3 (SMC FVG + OB Retracement & SL Reduction) Parameters
 S3_USE_FVG         = True
@@ -152,15 +166,15 @@ S3_SWEEP_BARS      = 5
 S3_REQ_ADX         = False
 S3_USE_CHOP        = False
 S3_USE_CPR         = False
-S3_SL_MULT         = float(os.environ.get("S3_SL_MULT", "0.30").strip() or "0.30")
-S3_BE_LOCK_PCT     = float(os.environ.get("S3_BE_LOCK_PCT", "0.05").strip() or "0.05")
-S3_MAX_SL_PCT      = float(os.environ.get("S3_MAX_SL_PCT", "0.45").strip() or "0.45")
+S3_SL_MULT         = _env_float("S3_SL_MULT", 0.30)
+S3_BE_LOCK_PCT     = _env_float("S3_BE_LOCK_PCT", 0.05)
+S3_MAX_SL_PCT      = _env_float("S3_MAX_SL_PCT", 0.45)
 
 # Global Stop-Loss Reduction & Dynamic Indicator Tightener (VWAP / Supertrend / ATR)
-USE_SL_TIGHTENER   = os.environ.get("USE_SL_TIGHTENER", "true").strip().lower() in ("1", "true", "yes", "on")
-SL_TIGHTEN_FACTOR  = float(os.environ.get("SL_TIGHTEN_FACTOR", "0.75").strip() or "0.75")
-USE_VWAP_SL_CAP    = os.environ.get("USE_VWAP_SL_CAP", "true").strip().lower() in ("1", "true", "yes", "on")
-USE_ST_SL_CAP      = os.environ.get("USE_ST_SL_CAP", "true").strip().lower() in ("1", "true", "yes", "on")
+USE_SL_TIGHTENER   = _env_bool("USE_SL_TIGHTENER", True)
+SL_TIGHTEN_FACTOR  = _env_float("SL_TIGHTEN_FACTOR", 0.75)
+USE_VWAP_SL_CAP    = _env_bool("USE_VWAP_SL_CAP", True)
+USE_ST_SL_CAP      = _env_bool("USE_ST_SL_CAP", True)
 
 # ==========================================
 # 1B. NEGATIVE ENTRY-TIME BLOCKLIST
@@ -182,20 +196,23 @@ BLOCKED_ENTRY_TIMES = {
     },
 }
 
-USE_ENTRY_TIME_BLOCKLIST = os.environ.get("USE_ENTRY_TIME_BLOCKLIST", "true").strip().lower() in ("1", "true", "yes", "on")
+USE_ENTRY_TIME_BLOCKLIST = _env_bool("USE_ENTRY_TIME_BLOCKLIST", True)
 
 for _sid, _env_key in [(1, "EXTRA_BLOCKED_S1"), (2, "EXTRA_BLOCKED_S2"), (3, "EXTRA_BLOCKED_S3")]:
     _extra = os.environ.get(_env_key, "").strip()
     if _extra:
         BLOCKED_ENTRY_TIMES[_sid].update({t.strip()[:5] for t in _extra.split(",") if t.strip()})
 
-# Post-Target & Pre-Target Trailing Parameters
+# Post-Target, 1:1 RR Auto-Breakeven & Pre-Target Trailing Parameters
 TRAIL_AFTER_TGT    = True
 POST_TGT_LOCK_FRAC = 0.50
 POST_TGT_MUL       = 1.0
 PRE_TGT_TRAIL      = True
 ATR_TRAIL_MUL      = 1.2
 TRAIL_ACT_PCT      = 0.30
+USE_RR_BREAKEVEN   = _env_bool("USE_RR_BREAKEVEN", True)
+RR_BE_TRIGGER      = _env_float("RR_BE_TRIGGER", 1.0)
+RR_BE_LOCK_FRAC    = _env_float("RR_BE_LOCK_FRAC", 0.05)
 
 # ==========================================
 # 2. ALL 221 F&O SYMBOLS + TIER MAPPER
@@ -566,7 +583,6 @@ def calc_atm_option_leg(
     opt_ent   = round(bs_option_price(spot_entry, strike, dte_entry, iv, side), 2)
     opt_ext   = round(bs_option_price(spot_exit,  strike, dte_exit,  iv, side), 2)
 
-    # Full carried-over available capital is eligible for slot sizing
     usable_cap   = max(0.0, float(available_strat_cap))
     slot_budget  = min(CAPITAL_PER_TRADE, usable_cap)
     cost_per_lot = max(opt_ent * lot, 0.01)
@@ -734,6 +750,32 @@ def prepare_symbol_df(df: pd.DataFrame) -> pd.DataFrame:
     return df
 
 
+def _apply_1to1_rr_be(long_: bool, entry_px: float, init_risk: float, extreme_px: float, cur_close: float, atr_val: float, sl_px: float, be_offset_pct: float, is_trailing: bool):
+    if init_risk <= 0:
+        return sl_px, is_trailing
+    if long_:
+        cur_rr = (extreme_px - entry_px) / init_risk
+        if USE_RR_BREAKEVEN and cur_rr >= RR_BE_TRIGGER:
+            is_trailing = True
+            rr_be_lvl = entry_px + (init_risk * RR_BE_LOCK_FRAC)
+            pct_be_lvl = entry_px * (1.0 + be_offset_pct / 100.0)
+            be_floor = max(rr_be_lvl, pct_be_lvl)
+            trail_lvl = max(cur_close - (atr_val * ATR_TRAIL_MUL), be_floor)
+            if trail_lvl > sl_px:
+                sl_px = trail_lvl
+    else:
+        cur_rr = (entry_px - extreme_px) / init_risk
+        if USE_RR_BREAKEVEN and cur_rr >= RR_BE_TRIGGER:
+            is_trailing = True
+            rr_be_lvl = entry_px - (init_risk * RR_BE_LOCK_FRAC)
+            pct_be_lvl = entry_px * (1.0 - be_offset_pct / 100.0)
+            be_ceil = min(rr_be_lvl, pct_be_lvl)
+            trail_lvl = min(cur_close + (atr_val * ATR_TRAIL_MUL), be_ceil)
+            if trail_lvl < sl_px:
+                sl_px = trail_lvl
+    return sl_px, is_trailing
+
+
 def extract_symbol_raw_events(sym: str, df_prep: pd.DataFrame, lot_size: int, strat_id: int) -> tuple:
     tier_name, tgt_pct = get_symbol_tier_info(sym)
     n = len(df_prep)
@@ -798,7 +840,7 @@ def extract_symbol_raw_events(sym: str, df_prep: pd.DataFrame, lot_size: int, st
     is_choppy_flip_arr = np.ones(n, dtype=bool)
 
     trade_state = 0
-    entry_px, sl_px, tp_px = np.nan, np.nan, np.nan
+    entry_px, sl_px, tp_px, init_risk = np.nan, np.nan, np.nan, np.nan
     tp_reached, is_trailing, peak_px = False, False, np.nan
     entry_dt, entry_iv, entry_setup, entry_side = None, 0.24, "", ""
     entry_bar_idx = -1
@@ -907,9 +949,11 @@ def extract_symbol_raw_events(sym: str, df_prep: pd.DataFrame, lot_size: int, st
                 ep = float(opens[i])
                 if ps["side"] == "CE":
                     sp, tp_px = min(ps["sp"], ep - 0.05), ep * (1.0 + tgt_pct / 100.0)
+                    init_risk = max(ep - sp, 0.05)
                     trade_state = 1
                 else:
                     sp, tp_px = max(ps["sp"], ep + 0.05), ep * (1.0 - tgt_pct / 100.0)
+                    init_risk = max(sp - ep, 0.05)
                     trade_state = -1
                 entry_side, entry_setup, entry_px, sl_px = ps["side"], ps["setup"], ep, sp
                 tp_reached, is_trailing, peak_px = False, False, ep
@@ -1081,6 +1125,7 @@ def extract_symbol_raw_events(sym: str, df_prep: pd.DataFrame, lot_size: int, st
                     entry_px      = ep
                     sl_px         = sp
                     tp_px         = ep * (1.0 + tgt_pct / 100.0)
+                    init_risk     = max(ep - sp, 0.05)
                     tp_reached    = False
                     is_trailing   = False
                     peak_px       = ep
@@ -1100,7 +1145,7 @@ def extract_symbol_raw_events(sym: str, df_prep: pd.DataFrame, lot_size: int, st
                     if is_smc_close and S3_NEXT_CANDLE_ENTRY:
                         pending_smc = {"side": "CE", "setup": setup_tag, "sp": float(sp), "bar": i, "day": d}
                         trade_state = 0
-                        entry_px, sl_px, tp_px = np.nan, np.nan, np.nan
+                        entry_px, sl_px, tp_px, init_risk = np.nan, np.nan, np.nan, np.nan
                         last_day_signal = None
 
                 elif trig_pe:
@@ -1146,6 +1191,7 @@ def extract_symbol_raw_events(sym: str, df_prep: pd.DataFrame, lot_size: int, st
                     entry_px      = ep
                     sl_px         = sp
                     tp_px         = ep * (1.0 - tgt_pct / 100.0)
+                    init_risk     = max(sp - ep, 0.05)
                     tp_reached    = False
                     is_trailing   = False
                     peak_px       = ep
@@ -1165,11 +1211,10 @@ def extract_symbol_raw_events(sym: str, df_prep: pd.DataFrame, lot_size: int, st
                     if is_smc_close and S3_NEXT_CANDLE_ENTRY:
                         pending_smc = {"side": "PE", "setup": setup_tag, "sp": float(sp), "bar": i, "day": d}
                         trade_state = 0
-                        entry_px, sl_px, tp_px = np.nan, np.nan, np.nan
+                        entry_px, sl_px, tp_px, init_risk = np.nan, np.nan, np.nan, np.nan
                         last_day_signal = None
 
         exit_window = (i > entry_bar_idx) or entry_at_open
-        use_be_lock = strat_id in (1, 2, 3)
         be_offset   = S1_BE_LOCK_PCT if strat_id == 1 else (S2_BE_LOCK_PCT if strat_id == 2 else S3_BE_LOCK_PCT)
 
         if trade_state == 1 and exit_window:
@@ -1190,7 +1235,7 @@ def extract_symbol_raw_events(sym: str, df_prep: pd.DataFrame, lot_size: int, st
                     exit_px, exit_reason = tp_px, "TARGET HIT"
             elif sl_hit:
                 exit_px = min(float(opens[i]), sl_px)
-                exit_reason = "POST-TGT TRAIL EXIT" if tp_reached else ("ATR TRAIL EXIT" if is_trailing else "STOP LOSS")
+                exit_reason = "POST-TGT TRAIL EXIT" if tp_reached else ("1:1 RR BE / TRAIL EXIT" if is_trailing else "STOP LOSS")
             elif is_eod_bar:
                 exit_px, exit_reason = float(closes[i]), "EOD SQUARE-OFF"
 
@@ -1221,14 +1266,21 @@ def extract_symbol_raw_events(sym: str, df_prep: pd.DataFrame, lot_size: int, st
                     p_trail = peak_px - (float(atrs[i]) * POST_TGT_MUL)
                     if p_trail > sl_px:
                         sl_px = p_trail
-                elif PRE_TGT_TRAIL:
-                    gain_pct = ((float(highs[i]) - entry_px) / entry_px) * 100.0
-                    if gain_pct >= TRAIL_ACT_PCT:
-                        is_trailing = True
-                        lock_sl   = entry_px * (1.0 + be_offset / 100.0) if use_be_lock else sl_px
-                        new_trail = max(float(closes[i]) - (float(atrs[i]) * ATR_TRAIL_MUL), lock_sl)
-                        if new_trail > sl_px:
-                            sl_px = new_trail
+                else:
+                    sl_px, is_trailing = _apply_1to1_rr_be(
+                        long_=True, entry_px=entry_px, init_risk=init_risk,
+                        extreme_px=float(highs[i]), cur_close=float(closes[i]),
+                        atr_val=float(atrs[i]), sl_px=sl_px,
+                        be_offset_pct=be_offset, is_trailing=is_trailing,
+                    )
+                    if PRE_TGT_TRAIL:
+                        gain_pct = ((float(highs[i]) - entry_px) / entry_px) * 100.0
+                        if gain_pct >= TRAIL_ACT_PCT:
+                            is_trailing = True
+                            lock_sl   = entry_px * (1.0 + be_offset / 100.0)
+                            new_trail = max(float(closes[i]) - (float(atrs[i]) * ATR_TRAIL_MUL), lock_sl)
+                            if new_trail > sl_px:
+                                sl_px = new_trail
 
         elif trade_state == -1 and exit_window:
             tp_hit   = (not tp_reached) and (lows[i] <= tp_px)
@@ -1248,7 +1300,7 @@ def extract_symbol_raw_events(sym: str, df_prep: pd.DataFrame, lot_size: int, st
                     exit_px, exit_reason = tp_px, "TARGET HIT"
             elif sl_hit:
                 exit_px = max(float(opens[i]), sl_px)
-                exit_reason = "POST-TGT TRAIL EXIT" if tp_reached else ("ATR TRAIL EXIT" if is_trailing else "STOP LOSS")
+                exit_reason = "POST-TGT TRAIL EXIT" if tp_reached else ("1:1 RR BE / TRAIL EXIT" if is_trailing else "STOP LOSS")
             elif is_eod_bar:
                 exit_px, exit_reason = float(closes[i]), "EOD SQUARE-OFF"
 
@@ -1279,14 +1331,21 @@ def extract_symbol_raw_events(sym: str, df_prep: pd.DataFrame, lot_size: int, st
                     p_trail = peak_px + (float(atrs[i]) * POST_TGT_MUL)
                     if p_trail < sl_px:
                         sl_px = p_trail
-                elif PRE_TGT_TRAIL:
-                    gain_pct = ((entry_px - float(lows[i])) / entry_px) * 100.0
-                    if gain_pct >= TRAIL_ACT_PCT:
-                        is_trailing = True
-                        lock_sl   = entry_px * (1.0 - be_offset / 100.0) if use_be_lock else sl_px
-                        new_trail = min(float(closes[i]) + (float(atrs[i]) * ATR_TRAIL_MUL), lock_sl)
-                        if new_trail < sl_px:
-                            sl_px = new_trail
+                else:
+                    sl_px, is_trailing = _apply_1to1_rr_be(
+                        long_=False, entry_px=entry_px, init_risk=init_risk,
+                        extreme_px=float(lows[i]), cur_close=float(closes[i]),
+                        atr_val=float(atrs[i]), sl_px=sl_px,
+                        be_offset_pct=be_offset, is_trailing=is_trailing,
+                    )
+                    if PRE_TGT_TRAIL:
+                        gain_pct = ((entry_px - float(lows[i])) / entry_px) * 100.0
+                        if gain_pct >= TRAIL_ACT_PCT:
+                            is_trailing = True
+                            lock_sl   = entry_px * (1.0 - be_offset / 100.0)
+                            new_trail = min(float(closes[i]) + (float(atrs[i]) * ATR_TRAIL_MUL), lock_sl)
+                            if new_trail < sl_px:
+                                sl_px = new_trail
 
     today_ist_date = datetime.now(IST).date()
     last_ltp = round(float(closes[-1]), 2)
@@ -1330,8 +1389,8 @@ def extract_symbol_raw_events(sym: str, df_prep: pd.DataFrame, lot_size: int, st
 # ==========================================
 # 6B. PINE-EXACT S1 / S2 ENGINE
 # ==========================================
-S12_SIGNAL_MODEL = os.environ.get("S12_SIGNAL_MODEL", "pine").strip().lower()
-S3_NEXT_CANDLE_ENTRY = os.environ.get("S3_NEXT_CANDLE_ENTRY", "true").strip().lower() in ("1", "true", "yes", "on")
+S12_SIGNAL_MODEL     = os.environ.get("S12_SIGNAL_MODEL", "pine").strip().lower()
+S3_NEXT_CANDLE_ENTRY = _env_bool("S3_NEXT_CANDLE_ENTRY", True)
 
 
 def _pcfg(name: str, default):
@@ -1360,20 +1419,20 @@ PINE_FLIP_MIN     = _pcfg("FLIP_MIN_BARS", 1)
 PINE_FLIP_MAX     = _pcfg("FLIP_MAX_BARS", 6)
 PINE_FLIP_TOL     = _pcfg("FLIP_TOUCH_TOL", 0.15)
 PINE_FLIP_CHOP    = _pcfg("FLIP_USE_CHOP", False)
-PINE_USE_CHOP     = _pcfg("USE_CHOP_IDX", True)
-PINE_CHOP_MAX     = _pcfg("CHOP_MAX", 50.0)
-PINE_USE_COOL     = _pcfg("USE_ST_COOL", True)
-PINE_COOL_BARS    = _pcfg("ST_MIN_BARS", 6)
-PINE_USE_HTF      = _pcfg("USE_HTF", True)
-PINE_USE_CPRW     = _pcfg("USE_CPR_WIDTH", True)
-PINE_MAX_CPRW     = _pcfg("MAX_CPR_PCT", 0.35)
-PINE_MIN_VWD      = _pcfg("MIN_VWAP_DIST", 0.12)
-PINE_USE_ADX      = _pcfg("USE_ADX", True)
-PINE_ADX_MIN      = _pcfg("ADX_MIN", 22.0)
-PINE_ADX_RISING   = _pcfg("ADX_RISING", True)
-PINE_USE_VOL      = _pcfg("USE_VOL", True)
-PINE_VOL_MULT     = _pcfg("VOL_MULT", 1.10)
-PINE_USE_CPR      = _pcfg("USE_CPR", True)
+PINE_USE_CHOP     = _pcfg("USE_CHOP_IDX", USE_CHOP_IDX)
+PINE_CHOP_MAX     = _pcfg("CHOP_MAX", CHOP_MAX)
+PINE_USE_COOL     = _pcfg("USE_ST_COOL", USE_ST_COOL)
+PINE_COOL_BARS    = _pcfg("ST_MIN_BARS", ST_MIN_BARS)
+PINE_USE_HTF      = _pcfg("USE_HTF", USE_HTF)
+PINE_USE_CPRW     = _pcfg("USE_CPR_WIDTH", USE_CPR_WIDTH)
+PINE_MAX_CPRW     = _pcfg("MAX_CPR_PCT", MAX_CPR_PCT)
+PINE_MIN_VWD      = _pcfg("MIN_VWAP_DIST", MIN_VWAP_DIST)
+PINE_USE_ADX      = _pcfg("USE_ADX", USE_ADX)
+PINE_ADX_MIN      = _pcfg("ADX_MIN", ADX_MIN)
+PINE_ADX_RISING   = _pcfg("ADX_RISING", ADX_RISING)
+PINE_USE_VOL      = _pcfg("USE_VOL", USE_VOL)
+PINE_VOL_MULT     = _pcfg("VOL_MULT", VOL_MULT)
+PINE_USE_CPR      = _pcfg("USE_CPR", USE_CPR)
 PINE_RSI_BULL     = _pcfg("RSI_BULL", 55.0)
 PINE_RSI_BEAR     = _pcfg("RSI_BEAR", 45.0)
 PINE_USE_NIFTY_S2 = _pcfg("USE_NIFTY_S2", True)
@@ -1413,7 +1472,7 @@ def extract_pine_s12_events(sym: str, df_prep: pd.DataFrame, lot_size: int, stra
     flip_up_used = flip_dn_used = False
 
     trade_state = 0
-    entry_px = sl_px = tp_px = peak_px = np.nan
+    entry_px = sl_px = tp_px = peak_px = init_risk = np.nan
     tp_reached = is_trailing = False
     entry_dt, entry_iv, entry_setup = None, 0.24, ""
     day_cnt, cur_day = 0, None
@@ -1512,6 +1571,7 @@ def extract_pine_s12_events(sym: str, df_prep: pd.DataFrame, lot_size: int, stra
             if sp >= ep:
                 sp = ep - atr_p * min(0.50, max(0.20, sl_mult))
             trade_state, entry_px, sl_px = 1, ep, sp
+            init_risk = max(ep - sp, 0.05)
             tp_px, tp_reached, is_trailing, peak_px = ep * (1.0 + tgt_pct / 100.0), False, False, ep
             entry_dt, entry_iv = dt, float(ivs[i - 1])
             entry_setup = "FLIP EMA9" if pend_flip_ce else "EMA9 RET"
@@ -1541,6 +1601,7 @@ def extract_pine_s12_events(sym: str, df_prep: pd.DataFrame, lot_size: int, stra
             if sp <= ep:
                 sp = ep + atr_p * min(0.50, max(0.20, sl_mult))
             trade_state, entry_px, sl_px = -1, ep, sp
+            init_risk = max(sp - ep, 0.05)
             tp_px, tp_reached, is_trailing, peak_px = ep * (1.0 - tgt_pct / 100.0), False, False, ep
             entry_dt, entry_iv = dt, float(ivs[i - 1])
             entry_setup = "FLIP EMA9" if pend_flip_pe else "EMA9 RET"
@@ -1570,7 +1631,7 @@ def extract_pine_s12_events(sym: str, df_prep: pd.DataFrame, lot_size: int, stra
                     exit_px, exit_reason = tp_px, "TARGET HIT"
             elif sl_hit:
                 exit_px = min(float(opens[i]), sl_px) if long_ else max(float(opens[i]), sl_px)
-                exit_reason = "POST-TGT TRAIL EXIT" if tp_reached else ("ATR TRAIL EXIT" if is_trailing else "STOP LOSS")
+                exit_reason = "POST-TGT TRAIL EXIT" if tp_reached else ("1:1 RR BE / TRAIL EXIT" if is_trailing else "STOP LOSS")
             elif is_eod:
                 exit_px, exit_reason = float(closes[i]), "EOD SQUARE-OFF"
 
@@ -1596,18 +1657,25 @@ def extract_pine_s12_events(sym: str, df_prep: pd.DataFrame, lot_size: int, stra
                     pt = peak_px + float(atrs[i]) * POST_TGT_MUL
                     if pt < sl_px:
                         sl_px = pt
-            elif PRE_TGT_TRAIL:
-                gain = ((highs[i] - entry_px) if long_ else (entry_px - lows[i])) / entry_px * 100.0
-                if gain >= TRAIL_ACT_PCT:
-                    is_trailing = True
-                    if long_:
-                        nt = max(float(closes[i]) - float(atrs[i]) * ATR_TRAIL_MUL, entry_px * (1.0 + be_offset / 100.0))
-                        if nt > sl_px:
-                            sl_px = nt
-                    else:
-                        nt = min(float(closes[i]) + float(atrs[i]) * ATR_TRAIL_MUL, entry_px * (1.0 - be_offset / 100.0))
-                        if nt < sl_px:
-                            sl_px = nt
+            else:
+                sl_px, is_trailing = _apply_1to1_rr_be(
+                    long_=long_, entry_px=entry_px, init_risk=init_risk,
+                    extreme_px=float(highs[i] if long_ else lows[i]), cur_close=float(closes[i]),
+                    atr_val=float(atrs[i]), sl_px=sl_px,
+                    be_offset_pct=be_offset, is_trailing=is_trailing,
+                )
+                if PRE_TGT_TRAIL:
+                    gain = ((highs[i] - entry_px) if long_ else (entry_px - lows[i])) / entry_px * 100.0
+                    if gain >= TRAIL_ACT_PCT:
+                        is_trailing = True
+                        if long_:
+                            nt = max(float(closes[i]) - float(atrs[i]) * ATR_TRAIL_MUL, entry_px * (1.0 + be_offset / 100.0))
+                            if nt > sl_px:
+                                sl_px = nt
+                        else:
+                            nt = min(float(closes[i]) + float(atrs[i]) * ATR_TRAIL_MUL, entry_px * (1.0 - be_offset / 100.0))
+                            if nt < sl_px:
+                                sl_px = nt
 
         pend_ce, pend_pe = sig_ce, sig_pe
         pend_flip_ce, pend_flip_pe = flp_ce, flp_pe
@@ -1791,7 +1859,6 @@ def apply_strategy_daily_risk(raw_trades: list, blocks_map: dict, label_id: str,
                 pool["consec_losses"] = 0
         pool["open_positions"] = []
 
-        # Carry forward previous day's starting capital + net P&L into the next day
         day_end_cap = max(0.0, round(day_start_cap + pool["day_net_pnl"], 2))
         pool["end_cap"] = day_end_cap
         running_capital = day_end_cap
@@ -2236,3 +2303,5 @@ def main():
 
 if __name__ == "__main__":
     main()
+
+Rendum unga repo-la replace pannitu `backtest1y` or `live` run panni parunga—filters, blocklist, SL tightener, and 1:1 RR breakeven ellam synced-a work aagum[cite: 6, 7].
