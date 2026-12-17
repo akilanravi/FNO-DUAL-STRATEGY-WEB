@@ -84,5 +84,8 @@ jobs:
           SL_TIGHTEN_FACTOR: "0.75"
           USE_VWAP_SL_CAP: "true"
           USE_ST_SL_CAP: "true"
+          USE_RR_BREAKEVEN: "true"
+          RR_BE_TRIGGER: "1.0"
+          RR_BE_LOCK_FRAC: "0.05"
           USE_ENTRY_TIME_BLOCKLIST: ${{ github.event.inputs.use_entry_time_blocklist || 'true' }}
         run: python scanner_engine_time_filtered.py
