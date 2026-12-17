@@ -2236,11 +2236,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-```[cite: 27]
-
-### GitHub-la Upload & Web-la Kaatta Enna Panna Num?
-* **Step 1 — `scanner_engine_time_filtered.py` Update Pannunga:** GitHub repo-la `scanner_engine_time_filtered.py` open panni (`Edit`), mela irukkura full code-a paste panni `main` branch-la commit pannunga[cite: 27].
-* **Step 2 — Workflow Run Pannunga:** **Actions → Live Feed & 1-Year Calendar Web Sync → Run workflow** click panni `run_mode: backtest1y` (or `live`) kuduthu run pannunga; `git_push_updates` auto-aa `data/` CSVs-aiyum `docs/data.json`-aiyum push pannidum[cite: 26, 27].
-* **Step 3 — Web Page-la (`docs/index.html` / UI) Kaatta:** Ippo `docs/data.json` kulla `paper.risk_status` (`day_start_capital`, `day_end_capital`, `available_capital`) and ovvoru calendar day-kkum `daily_calendar[date]` kulla `day_start_capital` & `day_end_capital` vandhurukkum[cite: 27]. Unga web page HTML/JS-la `day_start_capital` and `day_end_capital` fields-a render panna unga web dashboard + calendar-layum adhu clear-aa kaattum[cite: 27].
-
-Unga web page (`docs/index.html`) code-aiyum share pannina, andha `day_start_capital` / `day_end_capital` compounding balance-a web UI-layum directly display panra maari update panni tharen!
