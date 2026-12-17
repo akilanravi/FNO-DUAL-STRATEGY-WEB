@@ -550,9 +550,3 @@ setInterval(() => loadDashboard(true), 60000);
 </script>
 </body>
 </html>
-```[cite: 28]
-
-### Upload & Deploy Steps
-* **Update `docs/index.html`:** Replace `docs/index.html` in your GitHub repository with the updated HTML above and commit to `main`[cite: 28].
-* **Run the Engine Workflow:** Run `Live Feed & 1-Year Calendar Web Sync` (`backtest1y` or `live`) in GitHub Actions so `docs/data.json` is generated with `day_start_capital` and `day_end_capital`[cite: 26, 27].
-* **Check the Webpage:** After `pages build and deployment` completes, open your GitHub Pages URL and check the **Compounded Capital** KPI card, each calendar day's `Cap: ₹...` line, and the day-click trade heading[cite: 26, 28].
