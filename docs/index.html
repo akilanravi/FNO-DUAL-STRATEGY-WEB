@@ -285,7 +285,7 @@
           <thead>
             <tr>
               <th>Stock Name</th>
-              <th>Entry Time</th>
+              <th>Entry Date &amp; Time</th>
               <th class="num">Target</th>
               <th class="num">Stop Loss</th>
               <th class="num">Entry Price</th>
@@ -511,89 +511,126 @@ function estimateTargetFallback(entryPx, side, tierStr) {
   return tgt.toFixed(2);
 }
 
+function parseDateAndTime(rawDate, rawTime) {
+  let dStr = String(rawDate || "").trim();
+  let tStr = String(rawTime || "").trim();
+  const combinedMatch = tStr.match(/^(\d{4}-\d{2}-\d{2})\s+(\d{2}:\d{2})$/);
+  if (combinedMatch) {
+    if (!dStr) dStr = combinedMatch[1];
+    tStr = combinedMatch[2];
+  }
+  const hhmmMatch = tStr.match(/(\d{2}:\d{2})/);
+  if (hhmmMatch) tStr = hhmmMatch[1];
+  return {
+    date: dStr,
+    time: tStr,
+    displayDateTime: [dStr, tStr].filter(Boolean).join(" ") || "-",
+  };
+}
+
 function collectGithubSignals() {
   if (!rawData) return { rows: [], latestDate: "-" };
-  const signals = [];
   const stratDefs = [
     { key: "strategy1", label: "Strategy 1" },
     { key: "strategy2", label: "Strategy 2" },
     { key: "strategy3", label: "Strategy 3" },
   ];
 
-  let latestDate = rawData.date || "";
+  let latestDate = String(rawData.date || "").trim();
+  const dedupMap = new Map();
 
   for (const sd of stratDefs) {
     const sNode = rawData[sd.key];
     if (!sNode) continue;
 
-    // 1) Active / Today blocks from GitHub scan
-    const blocks = Array.isArray(sNode.blocks) ? sNode.blocks : [];
-    for (const b of blocks) {
-      if (!b || b.status === "IDLE") continue;
-      const isActive = String(b.status || "").startsWith("ACTIVE");
-      const side = String(b.side || (String(b.status).includes("PE") ? "PE" : "CE")).toUpperCase();
-      const dtLabel = rawData.date || "";
-      signals.push({
-        symbol: b.symbol || "-",
-        date: dtLabel,
-        entryTime: b.entry_time || "-",
-        target: b.tp_px != null ? b.tp_px : estimateTargetFallback(b.entry_px, side, b.tier),
-        stopLoss: b.sl_px != null ? b.sl_px : "-",
-        entryPrice: b.entry_px != null ? b.entry_px : "-",
-        strike: b.strike_atm || estimateAtmStrike(b.entry_px),
-        strategy: sd.label,
-        side: side,
-        status: isActive ? `ACTIVE (${side})` : `EXITED (${b.status})`,
-        isActive: isActive,
-        isExited: !isActive,
-        sortKey: `${dtLabel} ${b.entry_time || "00:00"}_${b.symbol || ""}`,
-      });
-    }
-
-    // 2) Executed trades from recent_trades / all_entries_1y
+    // 1) Executed trades first (more detailed exit reason & exact ATM strike)
     const tradePool = Array.isArray(sNode.all_entries_1y) && sNode.all_entries_1y.length > 0
       ? sNode.all_entries_1y
       : ((sNode.paper && Array.isArray(sNode.paper.recent_trades)) ? sNode.paper.recent_trades : []);
 
     for (const t of tradePool) {
-      const tDate = String(t.Date || "");
-      if (tDate && tDate > latestDate) latestDate = tDate;
-      const side = String(t.Side || "CE").toUpperCase();
-      signals.push({
-        symbol: t.Symbol || "-",
-        date: tDate,
-        entryTime: `${tDate} ${t.Entry_Time || ""}`.trim(),
+      const { date, time, displayDateTime } = parseDateAndTime(t.Date, t.Entry_Time);
+      if (date && date > latestDate) latestDate = date;
+      const sym = String(t.Symbol || "-").trim().toUpperCase();
+      const side = String(t.Side || "CE").trim().toUpperCase();
+      const key = `${sd.label}|${sym}|${date}|${time}|${side}`;
+
+      dedupMap.set(key, {
+        symbol: sym,
+        date,
+        entryTime: displayDateTime,
         target: t.tp_px != null ? t.tp_px : estimateTargetFallback(t.Spot_Entry, side, t.Tier),
         stopLoss: t.sl_px != null ? t.sl_px : (t.Spot_Exit ?? "-"),
         entryPrice: t.Spot_Entry ?? "-",
         strike: t.Strike_ATM || estimateAtmStrike(t.Spot_Entry),
         strategy: sd.label,
-        side: side,
+        side,
         status: t.Exit_Reason ? `EXITED (${t.Exit_Reason})` : "EXITED",
         isActive: false,
         isExited: true,
-        sortKey: `${tDate} ${t.Entry_Time || ""}`,
+        priority: 2,
+        sortKey: `${date} ${time}_${sym}`,
       });
     }
-  }
 
-  // Deduplicate by symbol + strategy + entryTime so a closed-today trade isn't listed twice
-  const seen = new Map();
-  for (const sig of signals) {
-    const dedupKey = `${sig.strategy}|${sig.symbol}|${sig.entryTime}|${sig.side}`;
-    if (!seen.has(dedupKey)) {
-      seen.set(dedupKey, sig);
-    } else if (sig.isActive) {
-      seen.set(dedupKey, sig);
+    // 2) Live / Today blocks
+    const blocks = Array.isArray(sNode.blocks) ? sNode.blocks : [];
+    for (const b of blocks) {
+      if (!b || b.status === "IDLE") continue;
+      const isActive = String(b.status || "").startsWith("ACTIVE");
+      const sym = String(b.symbol || "-").trim().toUpperCase();
+      const side = String(b.side || (String(b.status).includes("PE") ? "PE" : "CE")).trim().toUpperCase();
+      const blockDate = String(b.date || rawData.date || latestDate || "").trim();
+      const { date, time, displayDateTime } = parseDateAndTime(blockDate, b.entry_time);
+      if (date && date > latestDate) latestDate = date;
+
+      const key = `${sd.label}|${sym}|${date}|${time}|${side}`;
+      const existing = dedupMap.get(key);
+
+      if (isActive) {
+        dedupMap.set(key, {
+          symbol: sym,
+          date,
+          entryTime: displayDateTime,
+          target: b.tp_px != null ? b.tp_px : estimateTargetFallback(b.entry_px, side, b.tier),
+          stopLoss: b.sl_px != null ? b.sl_px : "-",
+          entryPrice: b.entry_px != null ? b.entry_px : "-",
+          strike: b.strike_atm || (existing ? existing.strike : estimateAtmStrike(b.entry_px)),
+          strategy: sd.label,
+          side,
+          status: `ACTIVE (${side})`,
+          isActive: true,
+          isExited: false,
+          priority: 3,
+          sortKey: `${date} ${time}_${sym}`,
+        });
+      } else if (!existing) {
+        dedupMap.set(key, {
+          symbol: sym,
+          date,
+          entryTime: displayDateTime,
+          target: b.tp_px != null ? b.tp_px : estimateTargetFallback(b.entry_px, side, b.tier),
+          stopLoss: b.sl_px != null ? b.sl_px : "-",
+          entryPrice: b.entry_px != null ? b.entry_px : "-",
+          strike: b.strike_atm || estimateAtmStrike(b.entry_px),
+          strategy: sd.label,
+          side,
+          status: `EXITED (${b.status})`,
+          isActive: false,
+          isExited: true,
+          priority: 1,
+          sortKey: `${date} ${time}_${sym}`,
+        });
+      }
     }
   }
 
-  const deduped = Array.from(seen.values()).sort((a, b) => {
+  const rows = Array.from(dedupMap.values()).sort((a, b) => {
     if (a.isActive !== b.isActive) return a.isActive ? -1 : 1;
     return String(b.sortKey).localeCompare(String(a.sortKey));
   });
 
-  return { rows: deduped, latestDate };
+  return { rows, latestDate };
 }
 
 function renderGithubSignalsTab() {
