@@ -128,8 +128,6 @@
     .pill-ce { background: var(--green-bg); color: var(--green); }
     .pill-pe { background: var(--red-bg); color: var(--red); }
     .pill-closed { background: rgba(56, 189, 248, 0.14); color: var(--blue); }
-
-    /* Calendar Grid */
     .cal-controls { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
     .cal-grid {
       display: grid;
@@ -216,13 +214,11 @@
     <button class="tab-btn" data-key="combo:S2_S3">Combo S2 + S3</button>
     <button class="tab-btn" data-key="combo:S3_S1">Combo S3 + S1</button>
     <button class="tab-btn" data-key="combo:S1_S2_S3">Combo S1 + S2 + S3</button>
-    <!-- 3 New 1-Year All Entries Tabs (Max 5 per Stock) -->
     <button class="tab-btn all1y-tab" data-key="all1y:strategy1">S1 All Entries (1Y)</button>
     <button class="tab-btn all1y-tab" data-key="all1y:strategy2">S2 All Entries (1Y)</button>
     <button class="tab-btn all1y-tab" data-key="all1y:strategy3">S3 All Entries (1Y)</button>
   </div>
 
-  <!-- REGULAR DASHBOARD VIEW (S1/S2/S3 & COMBOS) -->
   <div id="regularDashboard">
     <div class="kpi-grid">
       <div class="kpi-card"><div class="kpi-label">Net P&amp;L (INR)</div><div class="kpi-val" id="kpiNet">-</div></div>
@@ -238,7 +234,6 @@
       <div class="kpi-card"><div class="kpi-label">Today Status</div><div class="kpi-val" id="kpiToday" style="font-size:1rem;">-</div></div>
     </div>
 
-    <!-- LIVE FEED SECTION -->
     <div class="section-card" id="liveSection">
       <div class="section-header">
         <h2>Live Intraday Feed (Active &amp; Closed Today Signals)</h2>
@@ -271,7 +266,6 @@
       </div>
     </div>
 
-    <!-- 1-YEAR P&L CALENDAR SECTION -->
     <div class="section-card">
       <div class="section-header">
         <h2>1-Year Date-Wise P&amp;L &amp; Compounding Calendar</h2>
@@ -294,7 +288,6 @@
       <div class="cal-grid" id="calDaysGrid"></div>
     </div>
 
-    <!-- SELECTED DAY / RECENT TRADES LOG -->
     <div class="section-card">
       <div class="section-header">
         <h2 id="tradesHeading">Recent Executed Trades</h2>
@@ -331,7 +324,6 @@
     </div>
   </div>
 
-  <!-- NEW 3-TAB VIEW: ALL 1-YEAR ENTRIES (MAX 5 PER STOCK) -->
   <div id="all1ySection" style="display:none;">
     <div class="kpi-grid">
       <div class="kpi-card"><div class="kpi-label">Total 1Y Entries</div><div class="kpi-val" id="all1yTotal">-</div></div>
@@ -762,7 +754,6 @@ document.querySelectorAll(".tab-btn").forEach(btn => {
 });
 
 loadDashboard(false);
-// Auto-refresh every 60 seconds during live market hours
 setInterval(() => loadDashboard(true), 60000);
 </script>
 </body>
