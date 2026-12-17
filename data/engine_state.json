@@ -3,6 +3,7 @@
   "sent_keys": [
     "DAY_CLOSED_2026-12-17_Strategy 1_Completed max 5 trades/day",
     "DAY_CLOSED_2026-12-17_Strategy 1_Day closed at 09:40 after 2 consecutive losses",
+    "DAY_CLOSED_2026-12-17_Strategy 2 (Anti-SL)_Completed max 5 trades/day",
     "DAY_CLOSED_2026-12-17_Strategy 3 (SMC)_Completed max 5 trades/day",
     "DAY_CLOSED_2026-12-17_Strategy 3 (SMC)_Day closed at 10:10 after 2 consecutive losses",
     "ENTRY_2026-12-17_Strategy 2 (Anti-SL)_ADANIPOWER_PE_10:10",
@@ -29,6 +30,7 @@
     "EXIT_Strategy_1_S1_2026-12-17_PNB_0940_09:40",
     "EXIT_Strategy_1_S1_2026-12-17_TATAPOWER_0935_10:00",
     "EXIT_Strategy_2_S2_2026-12-17_ADANIPOWER_1010_10:15",
+    "EXIT_Strategy_2_S2_2026-12-17_BEL_1010_11:30",
     "EXIT_Strategy_2_S2_2026-12-17_BIOCON_1035_11:10",
     "EXIT_Strategy_2_S2_2026-12-17_KALYANKJIL_1105_11:20",
     "EXIT_Strategy_2_S2_2026-12-17_MUTHOOTFIN_1000_10:35",
