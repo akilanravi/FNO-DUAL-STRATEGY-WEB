@@ -1,5 +1,5 @@
 {
-  "updated_ist": "2026-12-17 11:15:02 IST",
+  "updated_ist": "2026-12-17 11:20:02 IST",
   "date": "2026-12-17",
   "mode": "5d Scan (>09:30 IST)",
   "total_symbols": 221,
@@ -18,7 +18,7 @@
       {
         "symbol": "NIFTY",
         "tier": "Tier 1 (0.45%)",
-        "ltp": 25566.15,
+        "ltp": 25574.5,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -31,20 +31,20 @@
       {
         "symbol": "BANKNIFTY",
         "tier": "Tier 1 (0.45%)",
-        "ltp": 63364.1,
-        "status": "CLOSED_TODAY",
-        "side": "PE",
-        "setup": "FLIP EMA9",
-        "entry_px": 62907.6,
-        "sl_px": 63088.67,
-        "tp_px": 62624.52,
-        "entry_time": "09:35",
+        "ltp": 0.0,
+        "status": "IDLE",
+        "side": "-",
+        "setup": "-",
+        "entry_px": null,
+        "sl_px": null,
+        "tp_px": null,
+        "entry_time": "-",
         "live_pnl_pct": 0.0
       },
       {
         "symbol": "FINNIFTY",
         "tier": "Tier 1 (0.45%)",
-        "ltp": 28500.25,
+        "ltp": 28523.25,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -57,7 +57,7 @@
       {
         "symbol": "RECLTD",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 279.8,
+        "ltp": 279.35,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -70,7 +70,7 @@
       {
         "symbol": "BANDHANBNK",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 152.15,
+        "ltp": 151.95,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -83,7 +83,7 @@
       {
         "symbol": "BANKBARODA",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 290.3,
+        "ltp": 290.45,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -96,7 +96,7 @@
       {
         "symbol": "CANBK",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 126.06,
+        "ltp": 126.11,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -109,7 +109,7 @@
       {
         "symbol": "MCX",
         "tier": "Tier 4 (0.85%)",
-        "ltp": 4018.5,
+        "ltp": 4021.4,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -122,7 +122,7 @@
       {
         "symbol": "HAL",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 5453.0,
+        "ltp": 5448.0,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -135,7 +135,7 @@
       {
         "symbol": "TMPV",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 253.7,
+        "ltp": 253.35,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -148,7 +148,7 @@
       {
         "symbol": "UNIONBANK",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 198.09,
+        "ltp": 198.14,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -161,7 +161,7 @@
       {
         "symbol": "MOTHERSON",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 172.12,
+        "ltp": 172.05,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -174,7 +174,7 @@
       {
         "symbol": "PAYTM",
         "tier": "Tier 4 (0.85%)",
-        "ltp": 1642.6,
+        "ltp": 1647.4,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -187,7 +187,7 @@
       {
         "symbol": "PFC",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 311.4,
+        "ltp": 311.1,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -200,7 +200,7 @@
       {
         "symbol": "JIOFIN",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 209.78,
+        "ltp": 209.51,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -213,7 +213,7 @@
       {
         "symbol": "TITAN",
         "tier": "Tier 2 (0.55%)",
-        "ltp": 4702.2,
+        "ltp": 4703.5,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -226,7 +226,7 @@
       {
         "symbol": "ANGELONE",
         "tier": "Tier 4 (0.85%)",
-        "ltp": 394.6,
+        "ltp": 395.4,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -239,7 +239,7 @@
       {
         "symbol": "RELIANCE",
         "tier": "Tier 2 (0.55%)",
-        "ltp": 1228.8,
+        "ltp": 1229.3,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -252,7 +252,7 @@
       {
         "symbol": "UPL",
         "tier": "Tier 2 (0.55%)",
-        "ltp": 509.25,
+        "ltp": 509.2,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -265,7 +265,7 @@
       {
         "symbol": "POLICYBZR",
         "tier": "Tier 4 (0.85%)",
-        "ltp": 1233.5,
+        "ltp": 1246.7,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -278,7 +278,7 @@
       {
         "symbol": "INDUSINDBK",
         "tier": "Tier 2 (0.55%)",
-        "ltp": 980.25,
+        "ltp": 980.2,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -291,7 +291,7 @@
       {
         "symbol": "BAJAJ-AUTO",
         "tier": "Tier 2 (0.55%)",
-        "ltp": 10351.0,
+        "ltp": 10343.0,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -304,7 +304,7 @@
       {
         "symbol": "VBL",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 414.3,
+        "ltp": 414.75,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -317,7 +317,7 @@
       {
         "symbol": "JINDALSTEL",
         "tier": "Tier 4 (0.85%)",
-        "ltp": 1099.9,
+        "ltp": 1096.9,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -330,7 +330,7 @@
       {
         "symbol": "TATAPOWER",
         "tier": "Tier 2 (0.55%)",
-        "ltp": 325.0,
+        "ltp": 325.1,
         "status": "CLOSED_TODAY",
         "side": "PE",
         "setup": "FLIP EMA9",
@@ -343,7 +343,7 @@
       {
         "symbol": "HDFCAMC",
         "tier": "Tier 2 (0.55%)",
-        "ltp": 2679.5,
+        "ltp": 2680.3,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -356,7 +356,7 @@
       {
         "symbol": "SWIGGY",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 214.4,
+        "ltp": 212.3,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -369,7 +369,7 @@
       {
         "symbol": "M&M",
         "tier": "Tier 2 (0.55%)",
-        "ltp": 3436.3,
+        "ltp": 3437.9,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -382,7 +382,7 @@
       {
         "symbol": "BIOCON",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 423.4,
+        "ltp": 424.1,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -395,7 +395,7 @@
       {
         "symbol": "PREMIERENE",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 790.35,
+        "ltp": 788.4,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -408,7 +408,7 @@
       {
         "symbol": "HEROMOTOCO",
         "tier": "Tier 2 (0.55%)",
-        "ltp": 5246.5,
+        "ltp": 5246.0,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -421,7 +421,7 @@
       {
         "symbol": "SRF",
         "tier": "Tier 2 (0.55%)",
-        "ltp": 2659.2,
+        "ltp": 2651.8,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -434,7 +434,7 @@
       {
         "symbol": "BHARTIARTL",
         "tier": "Tier 1 (0.45%)",
-        "ltp": 2021.5,
+        "ltp": 2024.1,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -447,7 +447,7 @@
       {
         "symbol": "APOLLOHOSP",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 9600.0,
+        "ltp": 9597.5,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -460,7 +460,7 @@
       {
         "symbol": "LTF",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 263.25,
+        "ltp": 263.0,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -473,7 +473,7 @@
       {
         "symbol": "CDSL",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 1401.2,
+        "ltp": 1401.8,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -486,7 +486,7 @@
       {
         "symbol": "SBIN",
         "tier": "Tier 2 (0.55%)",
-        "ltp": 1085.7,
+        "ltp": 1087.6,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -499,7 +499,7 @@
       {
         "symbol": "SONACOMS",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 993.6,
+        "ltp": 996.4,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -512,7 +512,7 @@
       {
         "symbol": "360ONE",
         "tier": "Tier 2 (0.55%)",
-        "ltp": 1252.3,
+        "ltp": 1256.1,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -525,7 +525,7 @@
       {
         "symbol": "ABB",
         "tier": "Tier 2 (0.55%)",
-        "ltp": 7507.5,
+        "ltp": 7506.0,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -538,7 +538,7 @@
       {
         "symbol": "ABCAPITAL",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 405.85,
+        "ltp": 405.75,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -551,7 +551,7 @@
       {
         "symbol": "ACUTAAS",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 4228.2,
+        "ltp": 4235.0,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -564,7 +564,7 @@
       {
         "symbol": "ADANIENSOL",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 1307.8,
+        "ltp": 1307.6,
         "status": "CLOSED_TODAY",
         "side": "PE",
         "setup": "FLIP EMA9",
@@ -577,7 +577,7 @@
       {
         "symbol": "ADANIENT",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 2408.1,
+        "ltp": 2401.4,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -590,7 +590,7 @@
       {
         "symbol": "ADANIGREEN",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 1124.0,
+        "ltp": 1122.7,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -603,7 +603,7 @@
       {
         "symbol": "ADANIPORTS",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 1815.3,
+        "ltp": 1813.2,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -616,7 +616,7 @@
       {
         "symbol": "ADANIPOWER",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 190.1,
+        "ltp": 190.06,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -629,7 +629,7 @@
       {
         "symbol": "ALKEM",
         "tier": "Tier 2 (0.55%)",
-        "ltp": 5201.0,
+        "ltp": 5197.5,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -642,7 +642,7 @@
       {
         "symbol": "AMBER",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 6477.5,
+        "ltp": 6467.5,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -655,7 +655,7 @@
       {
         "symbol": "AMBUJACEM",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 347.75,
+        "ltp": 347.2,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -668,7 +668,7 @@
       {
         "symbol": "ANANDRATHI",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 2471.4,
+        "ltp": 2477.6,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -681,7 +681,7 @@
       {
         "symbol": "APARINDS",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 15175.0,
+        "ltp": 15141.0,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -694,7 +694,7 @@
       {
         "symbol": "APLAPOLLO",
         "tier": "Tier 4 (0.85%)",
-        "ltp": 1648.8,
+        "ltp": 1644.0,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -707,7 +707,7 @@
       {
         "symbol": "ASHOKLEY",
         "tier": "Tier 2 (0.55%)",
-        "ltp": 147.94,
+        "ltp": 147.91,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -720,7 +720,7 @@
       {
         "symbol": "ASIANPAINT",
         "tier": "Tier 1 (0.45%)",
-        "ltp": 2562.5,
+        "ltp": 2561.4,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -733,7 +733,7 @@
       {
         "symbol": "ASTRAL",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 1225.7,
+        "ltp": 1224.2,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -746,7 +746,7 @@
       {
         "symbol": "ATHERENERG",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 2092.1,
+        "ltp": 2102.1,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -759,7 +759,7 @@
       {
         "symbol": "AUBANK",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 950.8,
+        "ltp": 951.2,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -772,7 +772,7 @@
       {
         "symbol": "AUROPHARMA",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 1898.3,
+        "ltp": 1898.7,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -785,7 +785,7 @@
       {
         "symbol": "AXISBANK",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 1434.6,
+        "ltp": 1435.7,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -798,7 +798,7 @@
       {
         "symbol": "BAJAJFINSV",
         "tier": "Tier 2 (0.55%)",
-        "ltp": 1851.3,
+        "ltp": 1852.1,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -811,7 +811,7 @@
       {
         "symbol": "BAJFINANCE",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 1072.6,
+        "ltp": 1073.7,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -824,7 +824,7 @@
       {
         "symbol": "BANKINDIA",
         "tier": "Tier 4 (0.85%)",
-        "ltp": 166.3,
+        "ltp": 166.51,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -837,7 +837,7 @@
       {
         "symbol": "BDL",
         "tier": "Tier 4 (0.85%)",
-        "ltp": 1133.2,
+        "ltp": 1132.0,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -850,7 +850,7 @@
       {
         "symbol": "BEL",
         "tier": "Tier 2 (0.55%)",
-        "ltp": 421.45,
+        "ltp": 421.4,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -863,7 +863,7 @@
       {
         "symbol": "BHARATFORG",
         "tier": "Tier 4 (0.85%)",
-        "ltp": 1923.0,
+        "ltp": 1924.8,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -876,7 +876,7 @@
       {
         "symbol": "BHEL",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 451.6,
+        "ltp": 452.1,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -889,7 +889,7 @@
       {
         "symbol": "BLUESTARCO",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 1755.7,
+        "ltp": 1753.9,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -902,7 +902,7 @@
       {
         "symbol": "BOSCHLTD",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 57875.0,
+        "ltp": 57870.0,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -915,7 +915,7 @@
       {
         "symbol": "BPCL",
         "tier": "Tier 2 (0.55%)",
-        "ltp": 291.45,
+        "ltp": 291.4,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -928,7 +928,7 @@
       {
         "symbol": "BRITANNIA",
         "tier": "Tier 1 (0.45%)",
-        "ltp": 4864.8,
+        "ltp": 4865.0,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -941,7 +941,7 @@
       {
         "symbol": "BSE",
         "tier": "Tier 4 (0.85%)",
-        "ltp": 3953.7,
+        "ltp": 3961.3,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -954,7 +954,7 @@
       {
         "symbol": "CAMS",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 737.7,
+        "ltp": 738.6,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -967,7 +967,7 @@
       {
         "symbol": "CGPOWER",
         "tier": "Tier 4 (0.85%)",
-        "ltp": 817.5,
+        "ltp": 817.0,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -980,7 +980,7 @@
       {
         "symbol": "CHOLAFIN",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 1726.8,
+        "ltp": 1728.1,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -993,7 +993,7 @@
       {
         "symbol": "CIPLA",
         "tier": "Tier 1 (0.45%)",
-        "ltp": 1520.4,
+        "ltp": 1522.6,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -1006,7 +1006,7 @@
       {
         "symbol": "COALINDIA",
         "tier": "Tier 2 (0.55%)",
-        "ltp": 384.9,
+        "ltp": 385.0,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -1019,7 +1019,7 @@
       {
         "symbol": "COCHINSHIP",
         "tier": "Tier 4 (0.85%)",
-        "ltp": 1086.1,
+        "ltp": 1084.5,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -1032,7 +1032,7 @@
       {
         "symbol": "COFORGE",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 2261.7,
+        "ltp": 2263.4,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -1045,7 +1045,7 @@
       {
         "symbol": "COLPAL",
         "tier": "Tier 1 (0.45%)",
-        "ltp": 1709.8,
+        "ltp": 1710.3,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -1058,7 +1058,7 @@
       {
         "symbol": "CONCOR",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 402.4,
+        "ltp": 402.25,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -1071,7 +1071,7 @@
       {
         "symbol": "COROMANDEL",
         "tier": "Tier 2 (0.55%)",
-        "ltp": 2077.8,
+        "ltp": 2074.4,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -1084,7 +1084,7 @@
       {
         "symbol": "CROMPTON",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 210.19,
+        "ltp": 206.81,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -1097,7 +1097,7 @@
       {
         "symbol": "CUB",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 196.6,
+        "ltp": 196.85,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -1110,7 +1110,7 @@
       {
         "symbol": "CUMMINSIND",
         "tier": "Tier 2 (0.55%)",
-        "ltp": 4255.5,
+        "ltp": 4257.8,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -1123,7 +1123,7 @@
       {
         "symbol": "DABUR",
         "tier": "Tier 1 (0.45%)",
-        "ltp": 396.6,
+        "ltp": 396.5,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -1136,7 +1136,7 @@
       {
         "symbol": "DATAPATTNS",
         "tier": "Tier 4 (0.85%)",
-        "ltp": 5031.1,
+        "ltp": 5034.9,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -1149,7 +1149,7 @@
       {
         "symbol": "DELHIVERY",
         "tier": "Tier 4 (0.85%)",
-        "ltp": 470.8,
+        "ltp": 470.55,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -1162,7 +1162,7 @@
       {
         "symbol": "DIVISLAB",
         "tier": "Tier 2 (0.55%)",
-        "ltp": 12752.0,
+        "ltp": 12753.0,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -1188,7 +1188,7 @@
       {
         "symbol": "DLF",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 796.5,
+        "ltp": 797.95,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -1201,7 +1201,7 @@
       {
         "symbol": "DMART",
         "tier": "Tier 2 (0.55%)",
-        "ltp": 3512.1,
+        "ltp": 3509.6,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -1214,7 +1214,7 @@
       {
         "symbol": "DRREDDY",
         "tier": "Tier 1 (0.45%)",
-        "ltp": 1375.3,
+        "ltp": 1382.3,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -1227,7 +1227,7 @@
       {
         "symbol": "EICHERMOT",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 8350.0,
+        "ltp": 8355.0,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -1240,7 +1240,7 @@
       {
         "symbol": "ENRIN",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 3405.4,
+        "ltp": 3410.0,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -1253,7 +1253,7 @@
       {
         "symbol": "ETERNAL",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 406.95,
+        "ltp": 406.1,
         "status": "CLOSED_TODAY",
         "side": "PE",
         "setup": "FLIP EMA9",
@@ -1266,7 +1266,7 @@
       {
         "symbol": "FEDERALBNK",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 344.75,
+        "ltp": 345.3,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -1279,7 +1279,7 @@
       {
         "symbol": "FORCEMOT",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 25600.0,
+        "ltp": 25550.0,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -1292,7 +1292,7 @@
       {
         "symbol": "FORTIS",
         "tier": "Tier 4 (0.85%)",
-        "ltp": 886.0,
+        "ltp": 886.2,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -1305,7 +1305,7 @@
       {
         "symbol": "GAIL",
         "tier": "Tier 2 (0.55%)",
-        "ltp": 186.24,
+        "ltp": 186.2,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -1318,7 +1318,7 @@
       {
         "symbol": "GLENMARK",
         "tier": "Tier 4 (0.85%)",
-        "ltp": 3215.0,
+        "ltp": 3221.6,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -1344,7 +1344,7 @@
       {
         "symbol": "GODFRYPHLP",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 1661.5,
+        "ltp": 1657.4,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -1357,7 +1357,7 @@
       {
         "symbol": "GODREJCP",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 890.9,
+        "ltp": 890.45,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -1370,7 +1370,7 @@
       {
         "symbol": "GODREJPROP",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 1882.1,
+        "ltp": 1881.1,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -1383,7 +1383,7 @@
       {
         "symbol": "GRASIM",
         "tier": "Tier 1 (0.45%)",
-        "ltp": 3090.6,
+        "ltp": 3089.5,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -1396,7 +1396,7 @@
       {
         "symbol": "GVT&D",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 4212.0,
+        "ltp": 4219.9,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -1409,7 +1409,7 @@
       {
         "symbol": "HAVELLS",
         "tier": "Tier 2 (0.55%)",
-        "ltp": 1079.0,
+        "ltp": 1076.0,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -1422,7 +1422,7 @@
       {
         "symbol": "HCLTECH",
         "tier": "Tier 1 (0.45%)",
-        "ltp": 1453.2,
+        "ltp": 1452.1,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -1435,7 +1435,7 @@
       {
         "symbol": "HDFCBANK",
         "tier": "Tier 1 (0.45%)",
-        "ltp": 871.3,
+        "ltp": 872.85,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -1448,7 +1448,7 @@
       {
         "symbol": "HDFCLIFE",
         "tier": "Tier 2 (0.55%)",
-        "ltp": 601.35,
+        "ltp": 603.2,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -1461,7 +1461,7 @@
       {
         "symbol": "HINDALCO",
         "tier": "Tier 4 (0.85%)",
-        "ltp": 917.95,
+        "ltp": 917.2,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -1474,7 +1474,7 @@
       {
         "symbol": "HINDPETRO",
         "tier": "Tier 4 (0.85%)",
-        "ltp": 387.55,
+        "ltp": 387.85,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -1487,7 +1487,7 @@
       {
         "symbol": "HINDUNILVR",
         "tier": "Tier 1 (0.45%)",
-        "ltp": 2170.0,
+        "ltp": 2168.8,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -1500,7 +1500,7 @@
       {
         "symbol": "HINDZINC",
         "tier": "Tier 2 (0.55%)",
-        "ltp": 537.0,
+        "ltp": 536.45,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -1513,7 +1513,7 @@
       {
         "symbol": "HYUNDAI",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 1917.3,
+        "ltp": 1918.0,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -1526,7 +1526,7 @@
       {
         "symbol": "ICICIBANK",
         "tier": "Tier 1 (0.45%)",
-        "ltp": 1654.1,
+        "ltp": 1652.8,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -1539,7 +1539,7 @@
       {
         "symbol": "ICICIGI",
         "tier": "Tier 1 (0.45%)",
-        "ltp": 1658.9,
+        "ltp": 1658.4,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -1552,7 +1552,7 @@
       {
         "symbol": "ICICILIFE",
         "tier": "Tier 2 (0.55%)",
-        "ltp": 453.25,
+        "ltp": 453.95,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -1565,7 +1565,7 @@
       {
         "symbol": "IDEA",
         "tier": "Tier 4 (0.85%)",
-        "ltp": 11.17,
+        "ltp": 11.15,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -1578,7 +1578,7 @@
       {
         "symbol": "IDFCFIRSTB",
         "tier": "Tier 4 (0.85%)",
-        "ltp": 80.68,
+        "ltp": 80.62,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -1591,7 +1591,7 @@
       {
         "symbol": "INDHOTEL",
         "tier": "Tier 2 (0.55%)",
-        "ltp": 891.55,
+        "ltp": 891.9,
         "status": "CLOSED_TODAY",
         "side": "PE",
         "setup": "FLIP EMA9",
@@ -1604,7 +1604,7 @@
       {
         "symbol": "INDIANB",
         "tier": "Tier 4 (0.85%)",
-        "ltp": 895.7,
+        "ltp": 896.1,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -1617,7 +1617,7 @@
       {
         "symbol": "INDIGO",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 5692.0,
+        "ltp": 5698.0,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -1630,7 +1630,7 @@
       {
         "symbol": "INDUSTOWER",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 377.85,
+        "ltp": 377.65,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -1643,7 +1643,7 @@
       {
         "symbol": "INFY",
         "tier": "Tier 1 (0.45%)",
-        "ltp": 1110.8,
+        "ltp": 1109.6,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -1656,7 +1656,7 @@
       {
         "symbol": "INOXWIND",
         "tier": "Tier 4 (0.85%)",
-        "ltp": 49.88,
+        "ltp": 49.65,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -1669,7 +1669,7 @@
       {
         "symbol": "IOC",
         "tier": "Tier 1 (0.45%)",
-        "ltp": 142.54,
+        "ltp": 142.47,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -1682,7 +1682,7 @@
       {
         "symbol": "IRFC",
         "tier": "Tier 2 (0.55%)",
-        "ltp": 76.73,
+        "ltp": 76.42,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -1695,7 +1695,7 @@
       {
         "symbol": "ITC",
         "tier": "Tier 1 (0.45%)",
-        "ltp": 293.0,
+        "ltp": 293.1,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -1708,7 +1708,7 @@
       {
         "symbol": "JSWENERGY",
         "tier": "Tier 4 (0.85%)",
-        "ltp": 491.55,
+        "ltp": 490.65,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -1721,7 +1721,7 @@
       {
         "symbol": "JSWSTEEL",
         "tier": "Tier 2 (0.55%)",
-        "ltp": 1304.8,
+        "ltp": 1304.2,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -1734,7 +1734,7 @@
       {
         "symbol": "JUBLFOOD",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 421.45,
+        "ltp": 420.95,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -1747,7 +1747,7 @@
       {
         "symbol": "KALYANKJIL",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 707.35,
+        "ltp": 709.0,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -1760,7 +1760,7 @@
       {
         "symbol": "KARURVYSYA",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 323.85,
+        "ltp": 324.25,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -1773,7 +1773,7 @@
       {
         "symbol": "KAYNES",
         "tier": "Tier 4 (0.85%)",
-        "ltp": 2585.5,
+        "ltp": 2584.0,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -1786,7 +1786,7 @@
       {
         "symbol": "KEI",
         "tier": "Tier 4 (0.85%)",
-        "ltp": 3744.2,
+        "ltp": 3743.8,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -1799,7 +1799,7 @@
       {
         "symbol": "KFINTECH",
         "tier": "Tier 4 (0.85%)",
-        "ltp": 993.95,
+        "ltp": 997.0,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -1812,7 +1812,7 @@
       {
         "symbol": "KOTAKBANK",
         "tier": "Tier 1 (0.45%)",
-        "ltp": 517.95,
+        "ltp": 518.0,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -1825,7 +1825,7 @@
       {
         "symbol": "KPITTECH",
         "tier": "Tier 4 (0.85%)",
-        "ltp": 557.25,
+        "ltp": 556.6,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -1838,7 +1838,7 @@
       {
         "symbol": "LAURUSLABS",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 2741.0,
+        "ltp": 2743.1,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -1851,7 +1851,7 @@
       {
         "symbol": "LICHSGFIN",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 561.0,
+        "ltp": 560.85,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -1864,7 +1864,7 @@
       {
         "symbol": "LICI",
         "tier": "Tier 2 (0.55%)",
-        "ltp": 412.9,
+        "ltp": 413.0,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -1877,7 +1877,7 @@
       {
         "symbol": "LODHA",
         "tier": "Tier 4 (0.85%)",
-        "ltp": 1250.5,
+        "ltp": 1249.0,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -1890,7 +1890,7 @@
       {
         "symbol": "LT",
         "tier": "Tier 1 (0.45%)",
-        "ltp": 4256.9,
+        "ltp": 4257.7,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -1903,7 +1903,7 @@
       {
         "symbol": "LTM",
         "tier": "Tier 2 (0.55%)",
-        "ltp": 4300.2,
+        "ltp": 4292.3,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -1916,7 +1916,7 @@
       {
         "symbol": "LUPIN",
         "tier": "Tier 2 (0.55%)",
-        "ltp": 2127.8,
+        "ltp": 2128.1,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -1929,7 +1929,7 @@
       {
         "symbol": "MAHABANK",
         "tier": "Tier 4 (0.85%)",
-        "ltp": 94.15,
+        "ltp": 94.3,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -1942,7 +1942,7 @@
       {
         "symbol": "MANAPPURAM",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 253.8,
+        "ltp": 253.4,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -1955,7 +1955,7 @@
       {
         "symbol": "MANKIND",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 2798.6,
+        "ltp": 2800.0,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -1968,7 +1968,7 @@
       {
         "symbol": "MARICO",
         "tier": "Tier 1 (0.45%)",
-        "ltp": 949.1,
+        "ltp": 949.0,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -1981,7 +1981,7 @@
       {
         "symbol": "MARUTI",
         "tier": "Tier 2 (0.55%)",
-        "ltp": 13455.0,
+        "ltp": 13461.0,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -1994,7 +1994,7 @@
       {
         "symbol": "MAXHEALTH",
         "tier": "Tier 4 (0.85%)",
-        "ltp": 1126.7,
+        "ltp": 1126.5,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -2007,7 +2007,7 @@
       {
         "symbol": "MAZDOCK",
         "tier": "Tier 4 (0.85%)",
-        "ltp": 1862.4,
+        "ltp": 1858.6,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -2020,7 +2020,7 @@
       {
         "symbol": "MFSL",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 1427.1,
+        "ltp": 1431.7,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -2033,7 +2033,7 @@
       {
         "symbol": "MOTILALOFS",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 1279.8,
+        "ltp": 1283.8,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -2046,7 +2046,7 @@
       {
         "symbol": "MPHASIS",
         "tier": "Tier 4 (0.85%)",
-        "ltp": 2453.7,
+        "ltp": 2452.1,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -2059,7 +2059,7 @@
       {
         "symbol": "MUTHOOTFIN",
         "tier": "Tier 2 (0.55%)",
-        "ltp": 2494.4,
+        "ltp": 2492.9,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -2072,7 +2072,7 @@
       {
         "symbol": "NAM-INDIA",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 1012.85,
+        "ltp": 0.0,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -2085,7 +2085,7 @@
       {
         "symbol": "NATIONALUM",
         "tier": "Tier 4 (0.85%)",
-        "ltp": 293.1,
+        "ltp": 292.9,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -2098,7 +2098,7 @@
       {
         "symbol": "NAUKRI",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 1274.1,
+        "ltp": 1270.0,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -2111,7 +2111,7 @@
       {
         "symbol": "NAVINFLUOR",
         "tier": "Tier 4 (0.85%)",
-        "ltp": 11834.0,
+        "ltp": 11848.0,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -2124,7 +2124,7 @@
       {
         "symbol": "NBCC",
         "tier": "Tier 4 (0.85%)",
-        "ltp": 72.18,
+        "ltp": 72.07,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -2137,7 +2137,7 @@
       {
         "symbol": "NESTLEIND",
         "tier": "Tier 1 (0.45%)",
-        "ltp": 1296.3,
+        "ltp": 1295.5,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -2150,7 +2150,7 @@
       {
         "symbol": "NHPC",
         "tier": "Tier 2 (0.55%)",
-        "ltp": 76.15,
+        "ltp": 76.14,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -2163,7 +2163,7 @@
       {
         "symbol": "NMDC",
         "tier": "Tier 4 (0.85%)",
-        "ltp": 65.81,
+        "ltp": 65.77,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -2176,7 +2176,7 @@
       {
         "symbol": "NTPC",
         "tier": "Tier 1 (0.45%)",
-        "ltp": 318.35,
+        "ltp": 318.5,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -2189,7 +2189,7 @@
       {
         "symbol": "NYKAA",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 374.3,
+        "ltp": 374.55,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -2202,7 +2202,7 @@
       {
         "symbol": "OBEROIRLTY",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 1848.6,
+        "ltp": 1848.3,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -2215,7 +2215,7 @@
       {
         "symbol": "OFSS",
         "tier": "Tier 2 (0.55%)",
-        "ltp": 9321.5,
+        "ltp": 9316.5,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -2228,7 +2228,7 @@
       {
         "symbol": "OIL",
         "tier": "Tier 2 (0.55%)",
-        "ltp": 418.7,
+        "ltp": 418.0,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -2241,7 +2241,7 @@
       {
         "symbol": "ONGC",
         "tier": "Tier 2 (0.55%)",
-        "ltp": 215.05,
+        "ltp": 214.95,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -2254,7 +2254,7 @@
       {
         "symbol": "PAGEIND",
         "tier": "Tier 2 (0.55%)",
-        "ltp": 30645.0,
+        "ltp": 30615.0,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -2267,7 +2267,7 @@
       {
         "symbol": "PATANJALI",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 310.3,
+        "ltp": 310.4,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -2280,7 +2280,7 @@
       {
         "symbol": "PERSISTENT",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 6247.0,
+        "ltp": 6249.0,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -2293,7 +2293,7 @@
       {
         "symbol": "PETRONET",
         "tier": "Tier 1 (0.45%)",
-        "ltp": 332.6,
+        "ltp": 333.45,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -2306,7 +2306,7 @@
       {
         "symbol": "PGEL",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 554.85,
+        "ltp": 552.8,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -2319,7 +2319,7 @@
       {
         "symbol": "PHOENIXLTD",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 2311.3,
+        "ltp": 2310.4,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -2332,7 +2332,7 @@
       {
         "symbol": "PIDILITIND",
         "tier": "Tier 2 (0.55%)",
-        "ltp": 1609.2,
+        "ltp": 1609.5,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -2345,7 +2345,7 @@
       {
         "symbol": "PIIND",
         "tier": "Tier 4 (0.85%)",
-        "ltp": 1337.7,
+        "ltp": 1335.5,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -2358,20 +2358,20 @@
       {
         "symbol": "PNB",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 143.93,
-        "status": "IDLE",
-        "side": "-",
-        "setup": "-",
-        "entry_px": null,
-        "sl_px": null,
-        "tp_px": null,
-        "entry_time": "-",
+        "ltp": 144.02,
+        "status": "CLOSED_TODAY",
+        "side": "CE",
+        "setup": "FLIP EMA9",
+        "entry_px": 144.59,
+        "sl_px": 144.13,
+        "tp_px": 145.6,
+        "entry_time": "09:40",
         "live_pnl_pct": 0.0
       },
       {
         "symbol": "PNBHOUSING",
         "tier": "Tier 4 (0.85%)",
-        "ltp": 1127.9,
+        "ltp": 1125.6,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -2384,7 +2384,7 @@
       {
         "symbol": "POLYCAB",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 7482.0,
+        "ltp": 7488.0,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -2397,7 +2397,7 @@
       {
         "symbol": "POWERGRID",
         "tier": "Tier 1 (0.45%)",
-        "ltp": 265.4,
+        "ltp": 265.45,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -2410,7 +2410,7 @@
       {
         "symbol": "POWERINDIA",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 31640.0,
+        "ltp": 31720.0,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -2423,7 +2423,7 @@
       {
         "symbol": "PRESTIGE",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 1710.0,
+        "ltp": 1711.3,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -2436,7 +2436,7 @@
       {
         "symbol": "RADICO",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 4421.3,
+        "ltp": 4422.0,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -2449,7 +2449,7 @@
       {
         "symbol": "RBLBANK",
         "tier": "Tier 4 (0.85%)",
-        "ltp": 411.45,
+        "ltp": 412.45,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -2462,7 +2462,7 @@
       {
         "symbol": "RVNL",
         "tier": "Tier 4 (0.85%)",
-        "ltp": 181.5,
+        "ltp": 180.65,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -2488,7 +2488,7 @@
       {
         "symbol": "SAIL",
         "tier": "Tier 4 (0.85%)",
-        "ltp": 154.46,
+        "ltp": 154.49,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -2501,7 +2501,7 @@
       {
         "symbol": "SBICARD",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 554.85,
+        "ltp": 554.35,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -2514,7 +2514,7 @@
       {
         "symbol": "SBILIFE",
         "tier": "Tier 1 (0.45%)",
-        "ltp": 1808.1,
+        "ltp": 1814.0,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -2527,7 +2527,7 @@
       {
         "symbol": "SHREECEM",
         "tier": "Tier 2 (0.55%)",
-        "ltp": 22980.0,
+        "ltp": 22985.0,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -2540,7 +2540,7 @@
       {
         "symbol": "SHRIRAMFIN",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 870.55,
+        "ltp": 871.25,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -2553,7 +2553,7 @@
       {
         "symbol": "SIEMENS",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 3805.0,
+        "ltp": 3818.6,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -2566,7 +2566,7 @@
       {
         "symbol": "SOLARINDS",
         "tier": "Tier 2 (0.55%)",
-        "ltp": 20065.0,
+        "ltp": 20050.0,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -2579,7 +2579,7 @@
       {
         "symbol": "SUNPHARMA",
         "tier": "Tier 2 (0.55%)",
-        "ltp": 2075.9,
+        "ltp": 2078.4,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -2592,7 +2592,7 @@
       {
         "symbol": "SUPREMEIND",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 2935.0,
+        "ltp": 2920.0,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -2605,7 +2605,7 @@
       {
         "symbol": "SUZLON",
         "tier": "Tier 4 (0.85%)",
-        "ltp": 33.92,
+        "ltp": 33.84,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -2618,7 +2618,7 @@
       {
         "symbol": "SYRMA",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 1623.4,
+        "ltp": 1641.3,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -2631,7 +2631,7 @@
       {
         "symbol": "TATACONSUM",
         "tier": "Tier 1 (0.45%)",
-        "ltp": 1150.6,
+        "ltp": 1150.4,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -2644,7 +2644,7 @@
       {
         "symbol": "TATAELXSI",
         "tier": "Tier 4 (0.85%)",
-        "ltp": 3830.2,
+        "ltp": 3825.0,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -2657,7 +2657,7 @@
       {
         "symbol": "TATASTEEL",
         "tier": "Tier 4 (0.85%)",
-        "ltp": 161.84,
+        "ltp": 161.57,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -2670,7 +2670,7 @@
       {
         "symbol": "TCS",
         "tier": "Tier 2 (0.55%)",
-        "ltp": 2542.3,
+        "ltp": 2539.0,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -2683,7 +2683,7 @@
       {
         "symbol": "TECHM",
         "tier": "Tier 2 (0.55%)",
-        "ltp": 948.45,
+        "ltp": 947.65,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -2696,7 +2696,7 @@
       {
         "symbol": "TIINDIA",
         "tier": "Tier 4 (0.85%)",
-        "ltp": 2100.4,
+        "ltp": 2100.7,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -2709,7 +2709,7 @@
       {
         "symbol": "TORNTPHARM",
         "tier": "Tier 1 (0.45%)",
-        "ltp": 5171.0,
+        "ltp": 5175.5,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -2722,7 +2722,7 @@
       {
         "symbol": "TRENT",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 3226.1,
+        "ltp": 3235.0,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -2735,7 +2735,7 @@
       {
         "symbol": "TVSMOTOR",
         "tier": "Tier 2 (0.55%)",
-        "ltp": 4351.1,
+        "ltp": 4351.9,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -2748,7 +2748,7 @@
       {
         "symbol": "UJJIVANSFB",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 51.07,
+        "ltp": 51.18,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -2761,7 +2761,7 @@
       {
         "symbol": "ULTRACEMCO",
         "tier": "Tier 1 (0.45%)",
-        "ltp": 11940.0,
+        "ltp": 11944.0,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -2774,7 +2774,7 @@
       {
         "symbol": "UNITDSPR",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 1403.7,
+        "ltp": 1404.4,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -2787,7 +2787,7 @@
       {
         "symbol": "UNOMINDA",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 1419.8,
+        "ltp": 1421.6,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -2800,7 +2800,7 @@
       {
         "symbol": "VEDL",
         "tier": "Tier 4 (0.85%)",
-        "ltp": 226.36,
+        "ltp": 225.96,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -2813,7 +2813,7 @@
       {
         "symbol": "VMM",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 77.19,
+        "ltp": 76.93,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -2826,7 +2826,7 @@
       {
         "symbol": "VOLTAS",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 1219.5,
+        "ltp": 1215.5,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -2839,7 +2839,7 @@
       {
         "symbol": "WAAREEENER",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 2332.2,
+        "ltp": 2329.7,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -2852,7 +2852,7 @@
       {
         "symbol": "WIPRO",
         "tier": "Tier 1 (0.45%)",
-        "ltp": 189.54,
+        "ltp": 189.16,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -2865,7 +2865,7 @@
       {
         "symbol": "YESBANK",
         "tier": "Tier 4 (0.85%)",
-        "ltp": 17.62,
+        "ltp": 17.61,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -2878,7 +2878,7 @@
       {
         "symbol": "ZYDUSLIFE",
         "tier": "Tier 2 (0.55%)",
-        "ltp": 1278.0,
+        "ltp": 1278.7,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -2890,13 +2890,13 @@
       }
     ],
     "paper": {
-      "total_trades": 1011,
+      "total_trades": 1012,
       "wins": 483,
-      "losses": 528,
-      "win_rate": 47.77,
-      "gross_pnl": 499090.84,
-      "total_charges": 79608.65,
-      "net_pnl": 419482.19,
+      "losses": 529,
+      "win_rate": 47.73,
+      "gross_pnl": 497330.84,
+      "total_charges": 79681.47,
+      "net_pnl": 417649.37,
       "risk_status": {
         "capital_cap": 100000.0,
         "available_capital": 100000.0,
@@ -29748,13 +29748,37 @@
         },
         "2026-12-17": {
           "date": "2026-12-17",
-          "trades": 5,
+          "trades": 6,
           "wins": 3,
-          "losses": 2,
-          "net_pnl": 13366.23,
-          "gross_pnl": 13752.55,
-          "charges": 386.32,
+          "losses": 3,
+          "net_pnl": 11533.41,
+          "gross_pnl": 11992.55,
+          "charges": 459.14,
           "items": [
+            {
+              "Trade_ID": "Strategy_1_S1_2026-12-17_PNB_0940",
+              "Strategy": "Strategy_1",
+              "Date": "2026-12-17",
+              "Symbol": "PNB",
+              "Tier": "Tier 3 (0.70%)",
+              "Setup": "FLIP EMA9",
+              "Side": "CE",
+              "Entry_Time": "09:40",
+              "Exit_Time": "09:40",
+              "Spot_Entry": 144.59,
+              "Spot_Exit": 144.13,
+              "Spot_PnL_%": -0.32,
+              "Exit_Reason": "STOP LOSS",
+              "Strike_ATM": 145.0,
+              "Opt_Entry": 1.89,
+              "Opt_Exit": 1.67,
+              "Qty": 8000,
+              "Capital_Used": 15120.0,
+              "Gross_PnL_Rs": -1760.0,
+              "Total_Cost_Rs": 72.82,
+              "Net_PnL_Rs": -1832.82,
+              "Net_ROI_%": -12.12
+            },
             {
               "Trade_ID": "Strategy_1_S1_2026-12-17_ADANIENSOL_0935",
               "Strategy": "Strategy_1",
@@ -29879,6 +29903,30 @@
         }
       },
       "recent_trades": [
+        {
+          "Trade_ID": "Strategy_1_S1_2026-12-17_PNB_0940",
+          "Strategy": "Strategy_1",
+          "Date": "2026-12-17",
+          "Symbol": "PNB",
+          "Tier": "Tier 3 (0.70%)",
+          "Setup": "FLIP EMA9",
+          "Side": "CE",
+          "Entry_Time": "09:40",
+          "Exit_Time": "09:40",
+          "Spot_Entry": 144.59,
+          "Spot_Exit": 144.13,
+          "Spot_PnL_%": -0.32,
+          "Exit_Reason": "STOP LOSS",
+          "Strike_ATM": 145.0,
+          "Opt_Entry": 1.89,
+          "Opt_Exit": 1.67,
+          "Qty": 8000,
+          "Capital_Used": 15120.0,
+          "Gross_PnL_Rs": -1760.0,
+          "Total_Cost_Rs": 72.82,
+          "Net_PnL_Rs": -1832.82,
+          "Net_ROI_%": -12.12
+        },
         {
           "Trade_ID": "Strategy_1_S1_2026-12-17_ADANIENSOL_0935",
           "Strategy": "Strategy_1",
@@ -37054,30 +37102,6 @@
           "Total_Cost_Rs": 72.68,
           "Net_PnL_Rs": -1398.68,
           "Net_ROI_%": -9.51
-        },
-        {
-          "Trade_ID": "Strategy_1_S1_2026-09-03_OFSS_1010",
-          "Strategy": "Strategy_1",
-          "Date": "2026-09-03",
-          "Symbol": "OFSS",
-          "Tier": "Tier 2 (0.55%)",
-          "Setup": "FLIP EMA9",
-          "Side": "CE",
-          "Entry_Time": "10:10",
-          "Exit_Time": "10:10",
-          "Spot_Entry": 12146.0,
-          "Spot_Exit": 12117.36,
-          "Spot_PnL_%": -0.236,
-          "Exit_Reason": "STOP LOSS",
-          "Strike_ATM": 12139.0,
-          "Opt_Entry": 157.07,
-          "Opt_Exit": 142.42,
-          "Qty": 100,
-          "Capital_Used": 15707.0,
-          "Gross_PnL_Rs": -1465.0,
-          "Total_Cost_Rs": 74.32,
-          "Net_PnL_Rs": -1539.32,
-          "Net_ROI_%": -9.8
         }
       ]
     },
@@ -37089,7 +37113,7 @@
       {
         "symbol": "NIFTY",
         "tier": "Tier 1 (0.45%)",
-        "ltp": 25566.15,
+        "ltp": 25574.5,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -37102,7 +37126,7 @@
       {
         "symbol": "BANKNIFTY",
         "tier": "Tier 1 (0.45%)",
-        "ltp": 63364.1,
+        "ltp": 0.0,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -37115,7 +37139,7 @@
       {
         "symbol": "FINNIFTY",
         "tier": "Tier 1 (0.45%)",
-        "ltp": 28500.25,
+        "ltp": 28523.25,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -37128,7 +37152,7 @@
       {
         "symbol": "RECLTD",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 279.8,
+        "ltp": 279.35,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -37141,7 +37165,7 @@
       {
         "symbol": "BANDHANBNK",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 152.15,
+        "ltp": 151.95,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -37154,7 +37178,7 @@
       {
         "symbol": "BANKBARODA",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 290.3,
+        "ltp": 290.45,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -37167,7 +37191,7 @@
       {
         "symbol": "CANBK",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 126.06,
+        "ltp": 126.11,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -37180,7 +37204,7 @@
       {
         "symbol": "MCX",
         "tier": "Tier 4 (0.85%)",
-        "ltp": 4018.5,
+        "ltp": 4021.4,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -37193,7 +37217,7 @@
       {
         "symbol": "HAL",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 5453.0,
+        "ltp": 5448.0,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -37206,7 +37230,7 @@
       {
         "symbol": "TMPV",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 253.7,
+        "ltp": 253.35,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -37219,7 +37243,7 @@
       {
         "symbol": "UNIONBANK",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 198.09,
+        "ltp": 198.14,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -37232,7 +37256,7 @@
       {
         "symbol": "MOTHERSON",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 172.12,
+        "ltp": 172.05,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -37245,7 +37269,7 @@
       {
         "symbol": "PAYTM",
         "tier": "Tier 4 (0.85%)",
-        "ltp": 1642.6,
+        "ltp": 1647.4,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -37258,7 +37282,7 @@
       {
         "symbol": "PFC",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 311.4,
+        "ltp": 311.1,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -37271,7 +37295,7 @@
       {
         "symbol": "JIOFIN",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 209.78,
+        "ltp": 209.51,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -37284,7 +37308,7 @@
       {
         "symbol": "TITAN",
         "tier": "Tier 2 (0.55%)",
-        "ltp": 4702.2,
+        "ltp": 4703.5,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -37297,7 +37321,7 @@
       {
         "symbol": "ANGELONE",
         "tier": "Tier 4 (0.85%)",
-        "ltp": 394.6,
+        "ltp": 395.4,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -37310,7 +37334,7 @@
       {
         "symbol": "RELIANCE",
         "tier": "Tier 2 (0.55%)",
-        "ltp": 1228.8,
+        "ltp": 1229.3,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -37323,7 +37347,7 @@
       {
         "symbol": "UPL",
         "tier": "Tier 2 (0.55%)",
-        "ltp": 509.25,
+        "ltp": 509.2,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -37336,7 +37360,7 @@
       {
         "symbol": "POLICYBZR",
         "tier": "Tier 4 (0.85%)",
-        "ltp": 1233.5,
+        "ltp": 1246.7,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -37349,7 +37373,7 @@
       {
         "symbol": "INDUSINDBK",
         "tier": "Tier 2 (0.55%)",
-        "ltp": 980.25,
+        "ltp": 980.2,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -37362,7 +37386,7 @@
       {
         "symbol": "BAJAJ-AUTO",
         "tier": "Tier 2 (0.55%)",
-        "ltp": 10351.0,
+        "ltp": 10343.0,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -37375,7 +37399,7 @@
       {
         "symbol": "VBL",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 414.3,
+        "ltp": 414.75,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -37388,7 +37412,7 @@
       {
         "symbol": "JINDALSTEL",
         "tier": "Tier 4 (0.85%)",
-        "ltp": 1099.9,
+        "ltp": 1096.9,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -37401,7 +37425,7 @@
       {
         "symbol": "TATAPOWER",
         "tier": "Tier 2 (0.55%)",
-        "ltp": 325.0,
+        "ltp": 325.1,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -37414,7 +37438,7 @@
       {
         "symbol": "HDFCAMC",
         "tier": "Tier 2 (0.55%)",
-        "ltp": 2679.5,
+        "ltp": 2680.3,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -37427,7 +37451,7 @@
       {
         "symbol": "SWIGGY",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 214.4,
+        "ltp": 212.3,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -37440,7 +37464,7 @@
       {
         "symbol": "M&M",
         "tier": "Tier 2 (0.55%)",
-        "ltp": 3436.3,
+        "ltp": 3437.9,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -37453,7 +37477,7 @@
       {
         "symbol": "BIOCON",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 423.4,
+        "ltp": 424.1,
         "status": "CLOSED_TODAY",
         "side": "CE",
         "setup": "FLIP EMA9",
@@ -37466,7 +37490,7 @@
       {
         "symbol": "PREMIERENE",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 790.35,
+        "ltp": 788.4,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -37479,7 +37503,7 @@
       {
         "symbol": "HEROMOTOCO",
         "tier": "Tier 2 (0.55%)",
-        "ltp": 5246.5,
+        "ltp": 5246.0,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -37492,7 +37516,7 @@
       {
         "symbol": "SRF",
         "tier": "Tier 2 (0.55%)",
-        "ltp": 2659.2,
+        "ltp": 2651.8,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -37505,7 +37529,7 @@
       {
         "symbol": "BHARTIARTL",
         "tier": "Tier 1 (0.45%)",
-        "ltp": 2021.5,
+        "ltp": 2024.1,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -37518,7 +37542,7 @@
       {
         "symbol": "APOLLOHOSP",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 9600.0,
+        "ltp": 9597.5,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -37531,7 +37555,7 @@
       {
         "symbol": "LTF",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 263.25,
+        "ltp": 263.0,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -37544,7 +37568,7 @@
       {
         "symbol": "CDSL",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 1401.2,
+        "ltp": 1401.8,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -37557,7 +37581,7 @@
       {
         "symbol": "SBIN",
         "tier": "Tier 2 (0.55%)",
-        "ltp": 1085.7,
+        "ltp": 1087.6,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -37570,7 +37594,7 @@
       {
         "symbol": "SONACOMS",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 993.6,
+        "ltp": 996.4,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -37583,7 +37607,7 @@
       {
         "symbol": "360ONE",
         "tier": "Tier 2 (0.55%)",
-        "ltp": 1252.3,
+        "ltp": 1256.1,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -37596,7 +37620,7 @@
       {
         "symbol": "ABB",
         "tier": "Tier 2 (0.55%)",
-        "ltp": 7507.5,
+        "ltp": 7506.0,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -37609,7 +37633,7 @@
       {
         "symbol": "ABCAPITAL",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 405.85,
+        "ltp": 405.75,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -37622,7 +37646,7 @@
       {
         "symbol": "ACUTAAS",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 4228.2,
+        "ltp": 4235.0,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -37635,7 +37659,7 @@
       {
         "symbol": "ADANIENSOL",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 1307.8,
+        "ltp": 1307.6,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -37648,7 +37672,7 @@
       {
         "symbol": "ADANIENT",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 2408.1,
+        "ltp": 2401.4,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -37661,7 +37685,7 @@
       {
         "symbol": "ADANIGREEN",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 1124.0,
+        "ltp": 1122.7,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -37674,7 +37698,7 @@
       {
         "symbol": "ADANIPORTS",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 1815.3,
+        "ltp": 1813.2,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -37687,7 +37711,7 @@
       {
         "symbol": "ADANIPOWER",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 190.1,
+        "ltp": 190.06,
         "status": "CLOSED_TODAY",
         "side": "PE",
         "setup": "FLIP EMA9",
@@ -37700,7 +37724,7 @@
       {
         "symbol": "ALKEM",
         "tier": "Tier 2 (0.55%)",
-        "ltp": 5201.0,
+        "ltp": 5197.5,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -37713,7 +37737,7 @@
       {
         "symbol": "AMBER",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 6477.5,
+        "ltp": 6467.5,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -37726,7 +37750,7 @@
       {
         "symbol": "AMBUJACEM",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 347.75,
+        "ltp": 347.2,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -37739,7 +37763,7 @@
       {
         "symbol": "ANANDRATHI",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 2471.4,
+        "ltp": 2477.6,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -37752,7 +37776,7 @@
       {
         "symbol": "APARINDS",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 15175.0,
+        "ltp": 15141.0,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -37765,7 +37789,7 @@
       {
         "symbol": "APLAPOLLO",
         "tier": "Tier 4 (0.85%)",
-        "ltp": 1648.8,
+        "ltp": 1644.0,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -37778,7 +37802,7 @@
       {
         "symbol": "ASHOKLEY",
         "tier": "Tier 2 (0.55%)",
-        "ltp": 147.94,
+        "ltp": 147.91,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -37791,7 +37815,7 @@
       {
         "symbol": "ASIANPAINT",
         "tier": "Tier 1 (0.45%)",
-        "ltp": 2562.5,
+        "ltp": 2561.4,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -37804,7 +37828,7 @@
       {
         "symbol": "ASTRAL",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 1225.7,
+        "ltp": 1224.2,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -37817,7 +37841,7 @@
       {
         "symbol": "ATHERENERG",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 2092.1,
+        "ltp": 2102.1,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -37830,7 +37854,7 @@
       {
         "symbol": "AUBANK",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 950.8,
+        "ltp": 951.2,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -37843,7 +37867,7 @@
       {
         "symbol": "AUROPHARMA",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 1898.3,
+        "ltp": 1898.7,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -37856,7 +37880,7 @@
       {
         "symbol": "AXISBANK",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 1434.6,
+        "ltp": 1435.7,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -37869,7 +37893,7 @@
       {
         "symbol": "BAJAJFINSV",
         "tier": "Tier 2 (0.55%)",
-        "ltp": 1851.3,
+        "ltp": 1852.1,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -37882,7 +37906,7 @@
       {
         "symbol": "BAJFINANCE",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 1072.6,
+        "ltp": 1073.7,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -37895,7 +37919,7 @@
       {
         "symbol": "BANKINDIA",
         "tier": "Tier 4 (0.85%)",
-        "ltp": 166.3,
+        "ltp": 166.51,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -37908,7 +37932,7 @@
       {
         "symbol": "BDL",
         "tier": "Tier 4 (0.85%)",
-        "ltp": 1133.2,
+        "ltp": 1132.0,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -37921,7 +37945,7 @@
       {
         "symbol": "BEL",
         "tier": "Tier 2 (0.55%)",
-        "ltp": 421.45,
+        "ltp": 421.4,
         "status": "ACTIVE_PE",
         "side": "PE",
         "setup": "FLIP EMA9",
@@ -37929,12 +37953,12 @@
         "sl_px": 422.55,
         "tp_px": 418.68,
         "entry_time": "10:10",
-        "live_pnl_pct": -0.11
+        "live_pnl_pct": -0.1
       },
       {
         "symbol": "BHARATFORG",
         "tier": "Tier 4 (0.85%)",
-        "ltp": 1923.0,
+        "ltp": 1924.8,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -37947,7 +37971,7 @@
       {
         "symbol": "BHEL",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 451.6,
+        "ltp": 452.1,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -37960,7 +37984,7 @@
       {
         "symbol": "BLUESTARCO",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 1755.7,
+        "ltp": 1753.9,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -37973,7 +37997,7 @@
       {
         "symbol": "BOSCHLTD",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 57875.0,
+        "ltp": 57870.0,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -37986,7 +38010,7 @@
       {
         "symbol": "BPCL",
         "tier": "Tier 2 (0.55%)",
-        "ltp": 291.45,
+        "ltp": 291.4,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -37999,7 +38023,7 @@
       {
         "symbol": "BRITANNIA",
         "tier": "Tier 1 (0.45%)",
-        "ltp": 4864.8,
+        "ltp": 4865.0,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -38012,7 +38036,7 @@
       {
         "symbol": "BSE",
         "tier": "Tier 4 (0.85%)",
-        "ltp": 3953.7,
+        "ltp": 3961.3,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -38025,7 +38049,7 @@
       {
         "symbol": "CAMS",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 737.7,
+        "ltp": 738.6,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -38038,7 +38062,7 @@
       {
         "symbol": "CGPOWER",
         "tier": "Tier 4 (0.85%)",
-        "ltp": 817.5,
+        "ltp": 817.0,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -38051,7 +38075,7 @@
       {
         "symbol": "CHOLAFIN",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 1726.8,
+        "ltp": 1728.1,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -38064,7 +38088,7 @@
       {
         "symbol": "CIPLA",
         "tier": "Tier 1 (0.45%)",
-        "ltp": 1520.4,
+        "ltp": 1522.6,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -38077,7 +38101,7 @@
       {
         "symbol": "COALINDIA",
         "tier": "Tier 2 (0.55%)",
-        "ltp": 384.9,
+        "ltp": 385.0,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -38090,7 +38114,7 @@
       {
         "symbol": "COCHINSHIP",
         "tier": "Tier 4 (0.85%)",
-        "ltp": 1086.1,
+        "ltp": 1084.5,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -38103,7 +38127,7 @@
       {
         "symbol": "COFORGE",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 2261.7,
+        "ltp": 2263.4,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -38116,7 +38140,7 @@
       {
         "symbol": "COLPAL",
         "tier": "Tier 1 (0.45%)",
-        "ltp": 1709.8,
+        "ltp": 1710.3,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -38129,7 +38153,7 @@
       {
         "symbol": "CONCOR",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 402.4,
+        "ltp": 402.25,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -38142,7 +38166,7 @@
       {
         "symbol": "COROMANDEL",
         "tier": "Tier 2 (0.55%)",
-        "ltp": 2077.8,
+        "ltp": 2074.4,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -38155,7 +38179,7 @@
       {
         "symbol": "CROMPTON",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 210.19,
+        "ltp": 206.81,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -38168,7 +38192,7 @@
       {
         "symbol": "CUB",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 196.6,
+        "ltp": 196.85,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -38181,7 +38205,7 @@
       {
         "symbol": "CUMMINSIND",
         "tier": "Tier 2 (0.55%)",
-        "ltp": 4255.5,
+        "ltp": 4257.8,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -38194,7 +38218,7 @@
       {
         "symbol": "DABUR",
         "tier": "Tier 1 (0.45%)",
-        "ltp": 396.6,
+        "ltp": 396.5,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -38207,7 +38231,7 @@
       {
         "symbol": "DATAPATTNS",
         "tier": "Tier 4 (0.85%)",
-        "ltp": 5031.1,
+        "ltp": 5034.9,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -38220,7 +38244,7 @@
       {
         "symbol": "DELHIVERY",
         "tier": "Tier 4 (0.85%)",
-        "ltp": 470.8,
+        "ltp": 470.55,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -38233,7 +38257,7 @@
       {
         "symbol": "DIVISLAB",
         "tier": "Tier 2 (0.55%)",
-        "ltp": 12752.0,
+        "ltp": 12753.0,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -38259,7 +38283,7 @@
       {
         "symbol": "DLF",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 796.5,
+        "ltp": 797.95,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -38272,7 +38296,7 @@
       {
         "symbol": "DMART",
         "tier": "Tier 2 (0.55%)",
-        "ltp": 3512.1,
+        "ltp": 3509.6,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -38285,7 +38309,7 @@
       {
         "symbol": "DRREDDY",
         "tier": "Tier 1 (0.45%)",
-        "ltp": 1375.3,
+        "ltp": 1382.3,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -38298,7 +38322,7 @@
       {
         "symbol": "EICHERMOT",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 8350.0,
+        "ltp": 8355.0,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -38311,7 +38335,7 @@
       {
         "symbol": "ENRIN",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 3405.4,
+        "ltp": 3410.0,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -38324,7 +38348,7 @@
       {
         "symbol": "ETERNAL",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 406.95,
+        "ltp": 406.1,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -38337,7 +38361,7 @@
       {
         "symbol": "FEDERALBNK",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 344.75,
+        "ltp": 345.3,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -38350,7 +38374,7 @@
       {
         "symbol": "FORCEMOT",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 25600.0,
+        "ltp": 25550.0,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -38363,7 +38387,7 @@
       {
         "symbol": "FORTIS",
         "tier": "Tier 4 (0.85%)",
-        "ltp": 886.0,
+        "ltp": 886.2,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -38376,7 +38400,7 @@
       {
         "symbol": "GAIL",
         "tier": "Tier 2 (0.55%)",
-        "ltp": 186.24,
+        "ltp": 186.2,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -38389,7 +38413,7 @@
       {
         "symbol": "GLENMARK",
         "tier": "Tier 4 (0.85%)",
-        "ltp": 3215.0,
+        "ltp": 3221.6,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -38415,7 +38439,7 @@
       {
         "symbol": "GODFRYPHLP",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 1661.5,
+        "ltp": 1657.4,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -38428,7 +38452,7 @@
       {
         "symbol": "GODREJCP",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 890.9,
+        "ltp": 890.45,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -38441,7 +38465,7 @@
       {
         "symbol": "GODREJPROP",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 1882.1,
+        "ltp": 1881.1,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -38454,7 +38478,7 @@
       {
         "symbol": "GRASIM",
         "tier": "Tier 1 (0.45%)",
-        "ltp": 3090.6,
+        "ltp": 3089.5,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -38467,7 +38491,7 @@
       {
         "symbol": "GVT&D",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 4212.0,
+        "ltp": 4219.9,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -38480,7 +38504,7 @@
       {
         "symbol": "HAVELLS",
         "tier": "Tier 2 (0.55%)",
-        "ltp": 1079.0,
+        "ltp": 1076.0,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -38493,7 +38517,7 @@
       {
         "symbol": "HCLTECH",
         "tier": "Tier 1 (0.45%)",
-        "ltp": 1453.2,
+        "ltp": 1452.1,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -38506,7 +38530,7 @@
       {
         "symbol": "HDFCBANK",
         "tier": "Tier 1 (0.45%)",
-        "ltp": 871.3,
+        "ltp": 872.85,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -38519,7 +38543,7 @@
       {
         "symbol": "HDFCLIFE",
         "tier": "Tier 2 (0.55%)",
-        "ltp": 601.35,
+        "ltp": 603.2,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -38532,7 +38556,7 @@
       {
         "symbol": "HINDALCO",
         "tier": "Tier 4 (0.85%)",
-        "ltp": 917.95,
+        "ltp": 917.2,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -38545,7 +38569,7 @@
       {
         "symbol": "HINDPETRO",
         "tier": "Tier 4 (0.85%)",
-        "ltp": 387.55,
+        "ltp": 387.85,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -38558,7 +38582,7 @@
       {
         "symbol": "HINDUNILVR",
         "tier": "Tier 1 (0.45%)",
-        "ltp": 2170.0,
+        "ltp": 2168.8,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -38571,7 +38595,7 @@
       {
         "symbol": "HINDZINC",
         "tier": "Tier 2 (0.55%)",
-        "ltp": 537.0,
+        "ltp": 536.45,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -38584,7 +38608,7 @@
       {
         "symbol": "HYUNDAI",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 1917.3,
+        "ltp": 1918.0,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -38597,7 +38621,7 @@
       {
         "symbol": "ICICIBANK",
         "tier": "Tier 1 (0.45%)",
-        "ltp": 1654.1,
+        "ltp": 1652.8,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -38610,7 +38634,7 @@
       {
         "symbol": "ICICIGI",
         "tier": "Tier 1 (0.45%)",
-        "ltp": 1658.9,
+        "ltp": 1658.4,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -38623,7 +38647,7 @@
       {
         "symbol": "ICICILIFE",
         "tier": "Tier 2 (0.55%)",
-        "ltp": 453.25,
+        "ltp": 453.95,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -38636,7 +38660,7 @@
       {
         "symbol": "IDEA",
         "tier": "Tier 4 (0.85%)",
-        "ltp": 11.17,
+        "ltp": 11.15,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -38649,7 +38673,7 @@
       {
         "symbol": "IDFCFIRSTB",
         "tier": "Tier 4 (0.85%)",
-        "ltp": 80.68,
+        "ltp": 80.62,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -38662,7 +38686,7 @@
       {
         "symbol": "INDHOTEL",
         "tier": "Tier 2 (0.55%)",
-        "ltp": 891.55,
+        "ltp": 891.9,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -38675,7 +38699,7 @@
       {
         "symbol": "INDIANB",
         "tier": "Tier 4 (0.85%)",
-        "ltp": 895.7,
+        "ltp": 896.1,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -38688,7 +38712,7 @@
       {
         "symbol": "INDIGO",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 5692.0,
+        "ltp": 5698.0,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -38701,7 +38725,7 @@
       {
         "symbol": "INDUSTOWER",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 377.85,
+        "ltp": 377.65,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -38714,7 +38738,7 @@
       {
         "symbol": "INFY",
         "tier": "Tier 1 (0.45%)",
-        "ltp": 1110.8,
+        "ltp": 1109.6,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -38727,7 +38751,7 @@
       {
         "symbol": "INOXWIND",
         "tier": "Tier 4 (0.85%)",
-        "ltp": 49.88,
+        "ltp": 49.65,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -38740,7 +38764,7 @@
       {
         "symbol": "IOC",
         "tier": "Tier 1 (0.45%)",
-        "ltp": 142.54,
+        "ltp": 142.47,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -38753,7 +38777,7 @@
       {
         "symbol": "IRFC",
         "tier": "Tier 2 (0.55%)",
-        "ltp": 76.73,
+        "ltp": 76.42,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -38766,7 +38790,7 @@
       {
         "symbol": "ITC",
         "tier": "Tier 1 (0.45%)",
-        "ltp": 293.0,
+        "ltp": 293.1,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -38779,7 +38803,7 @@
       {
         "symbol": "JSWENERGY",
         "tier": "Tier 4 (0.85%)",
-        "ltp": 491.55,
+        "ltp": 490.65,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -38792,7 +38816,7 @@
       {
         "symbol": "JSWSTEEL",
         "tier": "Tier 2 (0.55%)",
-        "ltp": 1304.8,
+        "ltp": 1304.2,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -38805,7 +38829,7 @@
       {
         "symbol": "JUBLFOOD",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 421.45,
+        "ltp": 420.95,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -38818,20 +38842,20 @@
       {
         "symbol": "KALYANKJIL",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 707.35,
+        "ltp": 709.0,
         "status": "ACTIVE_CE",
         "side": "CE",
         "setup": "FLIP EMA9",
         "entry_px": 708.4,
-        "sl_px": 704.86,
+        "sl_px": 708.75,
         "tp_px": 713.36,
         "entry_time": "11:05",
-        "live_pnl_pct": -0.15
+        "live_pnl_pct": 0.08
       },
       {
         "symbol": "KARURVYSYA",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 323.85,
+        "ltp": 324.25,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -38844,7 +38868,7 @@
       {
         "symbol": "KAYNES",
         "tier": "Tier 4 (0.85%)",
-        "ltp": 2585.5,
+        "ltp": 2584.0,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -38857,7 +38881,7 @@
       {
         "symbol": "KEI",
         "tier": "Tier 4 (0.85%)",
-        "ltp": 3744.2,
+        "ltp": 3743.8,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -38870,7 +38894,7 @@
       {
         "symbol": "KFINTECH",
         "tier": "Tier 4 (0.85%)",
-        "ltp": 993.95,
+        "ltp": 997.0,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -38883,7 +38907,7 @@
       {
         "symbol": "KOTAKBANK",
         "tier": "Tier 1 (0.45%)",
-        "ltp": 517.95,
+        "ltp": 518.0,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -38896,7 +38920,7 @@
       {
         "symbol": "KPITTECH",
         "tier": "Tier 4 (0.85%)",
-        "ltp": 557.25,
+        "ltp": 556.6,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -38909,7 +38933,7 @@
       {
         "symbol": "LAURUSLABS",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 2741.0,
+        "ltp": 2743.1,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -38922,7 +38946,7 @@
       {
         "symbol": "LICHSGFIN",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 561.0,
+        "ltp": 560.85,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -38935,7 +38959,7 @@
       {
         "symbol": "LICI",
         "tier": "Tier 2 (0.55%)",
-        "ltp": 412.9,
+        "ltp": 413.0,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -38948,7 +38972,7 @@
       {
         "symbol": "LODHA",
         "tier": "Tier 4 (0.85%)",
-        "ltp": 1250.5,
+        "ltp": 1249.0,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -38961,7 +38985,7 @@
       {
         "symbol": "LT",
         "tier": "Tier 1 (0.45%)",
-        "ltp": 4256.9,
+        "ltp": 4257.7,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -38974,7 +38998,7 @@
       {
         "symbol": "LTM",
         "tier": "Tier 2 (0.55%)",
-        "ltp": 4300.2,
+        "ltp": 4292.3,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -38987,7 +39011,7 @@
       {
         "symbol": "LUPIN",
         "tier": "Tier 2 (0.55%)",
-        "ltp": 2127.8,
+        "ltp": 2128.1,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -39000,7 +39024,7 @@
       {
         "symbol": "MAHABANK",
         "tier": "Tier 4 (0.85%)",
-        "ltp": 94.15,
+        "ltp": 94.3,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -39013,7 +39037,7 @@
       {
         "symbol": "MANAPPURAM",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 253.8,
+        "ltp": 253.4,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -39026,7 +39050,7 @@
       {
         "symbol": "MANKIND",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 2798.6,
+        "ltp": 2800.0,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -39039,7 +39063,7 @@
       {
         "symbol": "MARICO",
         "tier": "Tier 1 (0.45%)",
-        "ltp": 949.1,
+        "ltp": 949.0,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -39052,7 +39076,7 @@
       {
         "symbol": "MARUTI",
         "tier": "Tier 2 (0.55%)",
-        "ltp": 13455.0,
+        "ltp": 13461.0,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -39065,7 +39089,7 @@
       {
         "symbol": "MAXHEALTH",
         "tier": "Tier 4 (0.85%)",
-        "ltp": 1126.7,
+        "ltp": 1126.5,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -39078,7 +39102,7 @@
       {
         "symbol": "MAZDOCK",
         "tier": "Tier 4 (0.85%)",
-        "ltp": 1862.4,
+        "ltp": 1858.6,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -39091,7 +39115,7 @@
       {
         "symbol": "MFSL",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 1427.1,
+        "ltp": 1431.7,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -39104,7 +39128,7 @@
       {
         "symbol": "MOTILALOFS",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 1279.8,
+        "ltp": 1283.8,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -39117,7 +39141,7 @@
       {
         "symbol": "MPHASIS",
         "tier": "Tier 4 (0.85%)",
-        "ltp": 2453.7,
+        "ltp": 2452.1,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -39130,7 +39154,7 @@
       {
         "symbol": "MUTHOOTFIN",
         "tier": "Tier 2 (0.55%)",
-        "ltp": 2494.4,
+        "ltp": 2492.9,
         "status": "CLOSED_TODAY",
         "side": "PE",
         "setup": "FLIP EMA9",
@@ -39143,7 +39167,7 @@
       {
         "symbol": "NAM-INDIA",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 1012.85,
+        "ltp": 0.0,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -39156,7 +39180,7 @@
       {
         "symbol": "NATIONALUM",
         "tier": "Tier 4 (0.85%)",
-        "ltp": 293.1,
+        "ltp": 292.9,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -39169,7 +39193,7 @@
       {
         "symbol": "NAUKRI",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 1274.1,
+        "ltp": 1270.0,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -39182,7 +39206,7 @@
       {
         "symbol": "NAVINFLUOR",
         "tier": "Tier 4 (0.85%)",
-        "ltp": 11834.0,
+        "ltp": 11848.0,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -39195,7 +39219,7 @@
       {
         "symbol": "NBCC",
         "tier": "Tier 4 (0.85%)",
-        "ltp": 72.18,
+        "ltp": 72.07,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -39208,7 +39232,7 @@
       {
         "symbol": "NESTLEIND",
         "tier": "Tier 1 (0.45%)",
-        "ltp": 1296.3,
+        "ltp": 1295.5,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -39221,7 +39245,7 @@
       {
         "symbol": "NHPC",
         "tier": "Tier 2 (0.55%)",
-        "ltp": 76.15,
+        "ltp": 76.14,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -39234,7 +39258,7 @@
       {
         "symbol": "NMDC",
         "tier": "Tier 4 (0.85%)",
-        "ltp": 65.81,
+        "ltp": 65.77,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -39247,7 +39271,7 @@
       {
         "symbol": "NTPC",
         "tier": "Tier 1 (0.45%)",
-        "ltp": 318.35,
+        "ltp": 318.5,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -39260,7 +39284,7 @@
       {
         "symbol": "NYKAA",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 374.3,
+        "ltp": 374.55,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -39273,7 +39297,7 @@
       {
         "symbol": "OBEROIRLTY",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 1848.6,
+        "ltp": 1848.3,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -39286,7 +39310,7 @@
       {
         "symbol": "OFSS",
         "tier": "Tier 2 (0.55%)",
-        "ltp": 9321.5,
+        "ltp": 9316.5,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -39299,7 +39323,7 @@
       {
         "symbol": "OIL",
         "tier": "Tier 2 (0.55%)",
-        "ltp": 418.7,
+        "ltp": 418.0,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -39312,7 +39336,7 @@
       {
         "symbol": "ONGC",
         "tier": "Tier 2 (0.55%)",
-        "ltp": 215.05,
+        "ltp": 214.95,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -39325,7 +39349,7 @@
       {
         "symbol": "PAGEIND",
         "tier": "Tier 2 (0.55%)",
-        "ltp": 30645.0,
+        "ltp": 30615.0,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -39338,7 +39362,7 @@
       {
         "symbol": "PATANJALI",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 310.3,
+        "ltp": 310.4,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -39351,7 +39375,7 @@
       {
         "symbol": "PERSISTENT",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 6247.0,
+        "ltp": 6249.0,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -39364,7 +39388,7 @@
       {
         "symbol": "PETRONET",
         "tier": "Tier 1 (0.45%)",
-        "ltp": 332.6,
+        "ltp": 333.45,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -39377,7 +39401,7 @@
       {
         "symbol": "PGEL",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 554.85,
+        "ltp": 552.8,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -39390,7 +39414,7 @@
       {
         "symbol": "PHOENIXLTD",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 2311.3,
+        "ltp": 2310.4,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -39403,7 +39427,7 @@
       {
         "symbol": "PIDILITIND",
         "tier": "Tier 2 (0.55%)",
-        "ltp": 1609.2,
+        "ltp": 1609.5,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -39416,7 +39440,7 @@
       {
         "symbol": "PIIND",
         "tier": "Tier 4 (0.85%)",
-        "ltp": 1337.7,
+        "ltp": 1335.5,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -39429,7 +39453,7 @@
       {
         "symbol": "PNB",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 143.93,
+        "ltp": 144.02,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -39442,7 +39466,7 @@
       {
         "symbol": "PNBHOUSING",
         "tier": "Tier 4 (0.85%)",
-        "ltp": 1127.9,
+        "ltp": 1125.6,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -39455,7 +39479,7 @@
       {
         "symbol": "POLYCAB",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 7482.0,
+        "ltp": 7488.0,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -39468,7 +39492,7 @@
       {
         "symbol": "POWERGRID",
         "tier": "Tier 1 (0.45%)",
-        "ltp": 265.4,
+        "ltp": 265.45,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -39481,7 +39505,7 @@
       {
         "symbol": "POWERINDIA",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 31640.0,
+        "ltp": 31720.0,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -39494,7 +39518,7 @@
       {
         "symbol": "PRESTIGE",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 1710.0,
+        "ltp": 1711.3,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -39507,7 +39531,7 @@
       {
         "symbol": "RADICO",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 4421.3,
+        "ltp": 4422.0,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -39520,7 +39544,7 @@
       {
         "symbol": "RBLBANK",
         "tier": "Tier 4 (0.85%)",
-        "ltp": 411.45,
+        "ltp": 412.45,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -39533,7 +39557,7 @@
       {
         "symbol": "RVNL",
         "tier": "Tier 4 (0.85%)",
-        "ltp": 181.5,
+        "ltp": 180.65,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -39559,7 +39583,7 @@
       {
         "symbol": "SAIL",
         "tier": "Tier 4 (0.85%)",
-        "ltp": 154.46,
+        "ltp": 154.49,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -39572,7 +39596,7 @@
       {
         "symbol": "SBICARD",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 554.85,
+        "ltp": 554.35,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -39585,7 +39609,7 @@
       {
         "symbol": "SBILIFE",
         "tier": "Tier 1 (0.45%)",
-        "ltp": 1808.1,
+        "ltp": 1814.0,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -39598,7 +39622,7 @@
       {
         "symbol": "SHREECEM",
         "tier": "Tier 2 (0.55%)",
-        "ltp": 22980.0,
+        "ltp": 22985.0,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -39611,7 +39635,7 @@
       {
         "symbol": "SHRIRAMFIN",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 870.55,
+        "ltp": 871.25,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -39624,7 +39648,7 @@
       {
         "symbol": "SIEMENS",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 3805.0,
+        "ltp": 3818.6,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -39637,7 +39661,7 @@
       {
         "symbol": "SOLARINDS",
         "tier": "Tier 2 (0.55%)",
-        "ltp": 20065.0,
+        "ltp": 20050.0,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -39650,7 +39674,7 @@
       {
         "symbol": "SUNPHARMA",
         "tier": "Tier 2 (0.55%)",
-        "ltp": 2075.9,
+        "ltp": 2078.4,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -39663,7 +39687,7 @@
       {
         "symbol": "SUPREMEIND",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 2935.0,
+        "ltp": 2920.0,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -39676,7 +39700,7 @@
       {
         "symbol": "SUZLON",
         "tier": "Tier 4 (0.85%)",
-        "ltp": 33.92,
+        "ltp": 33.84,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -39689,7 +39713,7 @@
       {
         "symbol": "SYRMA",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 1623.4,
+        "ltp": 1641.3,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -39702,7 +39726,7 @@
       {
         "symbol": "TATACONSUM",
         "tier": "Tier 1 (0.45%)",
-        "ltp": 1150.6,
+        "ltp": 1150.4,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -39715,7 +39739,7 @@
       {
         "symbol": "TATAELXSI",
         "tier": "Tier 4 (0.85%)",
-        "ltp": 3830.2,
+        "ltp": 3825.0,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -39728,7 +39752,7 @@
       {
         "symbol": "TATASTEEL",
         "tier": "Tier 4 (0.85%)",
-        "ltp": 161.84,
+        "ltp": 161.57,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -39741,7 +39765,7 @@
       {
         "symbol": "TCS",
         "tier": "Tier 2 (0.55%)",
-        "ltp": 2542.3,
+        "ltp": 2539.0,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -39754,7 +39778,7 @@
       {
         "symbol": "TECHM",
         "tier": "Tier 2 (0.55%)",
-        "ltp": 948.45,
+        "ltp": 947.65,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -39767,7 +39791,7 @@
       {
         "symbol": "TIINDIA",
         "tier": "Tier 4 (0.85%)",
-        "ltp": 2100.4,
+        "ltp": 2100.7,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -39780,7 +39804,7 @@
       {
         "symbol": "TORNTPHARM",
         "tier": "Tier 1 (0.45%)",
-        "ltp": 5171.0,
+        "ltp": 5175.5,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -39793,7 +39817,7 @@
       {
         "symbol": "TRENT",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 3226.1,
+        "ltp": 3235.0,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -39806,7 +39830,7 @@
       {
         "symbol": "TVSMOTOR",
         "tier": "Tier 2 (0.55%)",
-        "ltp": 4351.1,
+        "ltp": 4351.9,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -39819,7 +39843,7 @@
       {
         "symbol": "UJJIVANSFB",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 51.07,
+        "ltp": 51.18,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -39832,7 +39856,7 @@
       {
         "symbol": "ULTRACEMCO",
         "tier": "Tier 1 (0.45%)",
-        "ltp": 11940.0,
+        "ltp": 11944.0,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -39845,7 +39869,7 @@
       {
         "symbol": "UNITDSPR",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 1403.7,
+        "ltp": 1404.4,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -39858,7 +39882,7 @@
       {
         "symbol": "UNOMINDA",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 1419.8,
+        "ltp": 1421.6,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -39871,7 +39895,7 @@
       {
         "symbol": "VEDL",
         "tier": "Tier 4 (0.85%)",
-        "ltp": 226.36,
+        "ltp": 225.96,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -39884,7 +39908,7 @@
       {
         "symbol": "VMM",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 77.19,
+        "ltp": 76.93,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -39897,7 +39921,7 @@
       {
         "symbol": "VOLTAS",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 1219.5,
+        "ltp": 1215.5,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -39910,7 +39934,7 @@
       {
         "symbol": "WAAREEENER",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 2332.2,
+        "ltp": 2329.7,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -39923,7 +39947,7 @@
       {
         "symbol": "WIPRO",
         "tier": "Tier 1 (0.45%)",
-        "ltp": 189.54,
+        "ltp": 189.16,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -39936,7 +39960,7 @@
       {
         "symbol": "YESBANK",
         "tier": "Tier 4 (0.85%)",
-        "ltp": 17.62,
+        "ltp": 17.61,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -39949,7 +39973,7 @@
       {
         "symbol": "ZYDUSLIFE",
         "tier": "Tier 2 (0.55%)",
-        "ltp": 1278.0,
+        "ltp": 1278.7,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -73680,7 +73704,7 @@
       {
         "symbol": "NIFTY",
         "tier": "Tier 1 (0.45%)",
-        "ltp": 25566.15,
+        "ltp": 25574.5,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -73693,7 +73717,7 @@
       {
         "symbol": "BANKNIFTY",
         "tier": "Tier 1 (0.45%)",
-        "ltp": 63364.1,
+        "ltp": 0.0,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -73706,7 +73730,7 @@
       {
         "symbol": "FINNIFTY",
         "tier": "Tier 1 (0.45%)",
-        "ltp": 28500.25,
+        "ltp": 28523.25,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -73719,7 +73743,7 @@
       {
         "symbol": "RECLTD",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 279.8,
+        "ltp": 279.35,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -73732,7 +73756,7 @@
       {
         "symbol": "BANDHANBNK",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 152.15,
+        "ltp": 151.95,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -73745,7 +73769,7 @@
       {
         "symbol": "BANKBARODA",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 290.3,
+        "ltp": 290.45,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -73758,7 +73782,7 @@
       {
         "symbol": "CANBK",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 126.06,
+        "ltp": 126.11,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -73771,7 +73795,7 @@
       {
         "symbol": "MCX",
         "tier": "Tier 4 (0.85%)",
-        "ltp": 4018.5,
+        "ltp": 4021.4,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -73784,7 +73808,7 @@
       {
         "symbol": "HAL",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 5453.0,
+        "ltp": 5448.0,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -73797,7 +73821,7 @@
       {
         "symbol": "TMPV",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 253.7,
+        "ltp": 253.35,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -73810,7 +73834,7 @@
       {
         "symbol": "UNIONBANK",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 198.09,
+        "ltp": 198.14,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -73823,7 +73847,7 @@
       {
         "symbol": "MOTHERSON",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 172.12,
+        "ltp": 172.05,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -73836,7 +73860,7 @@
       {
         "symbol": "PAYTM",
         "tier": "Tier 4 (0.85%)",
-        "ltp": 1642.6,
+        "ltp": 1647.4,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -73849,7 +73873,7 @@
       {
         "symbol": "PFC",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 311.4,
+        "ltp": 311.1,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -73862,7 +73886,7 @@
       {
         "symbol": "JIOFIN",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 209.78,
+        "ltp": 209.51,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -73875,7 +73899,7 @@
       {
         "symbol": "TITAN",
         "tier": "Tier 2 (0.55%)",
-        "ltp": 4702.2,
+        "ltp": 4703.5,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -73888,7 +73912,7 @@
       {
         "symbol": "ANGELONE",
         "tier": "Tier 4 (0.85%)",
-        "ltp": 394.6,
+        "ltp": 395.4,
         "status": "CLOSED_TODAY",
         "side": "PE",
         "setup": "SMC FVG 2/4",
@@ -73901,7 +73925,7 @@
       {
         "symbol": "RELIANCE",
         "tier": "Tier 2 (0.55%)",
-        "ltp": 1228.8,
+        "ltp": 1229.3,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -73914,7 +73938,7 @@
       {
         "symbol": "UPL",
         "tier": "Tier 2 (0.55%)",
-        "ltp": 509.25,
+        "ltp": 509.2,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -73927,7 +73951,7 @@
       {
         "symbol": "POLICYBZR",
         "tier": "Tier 4 (0.85%)",
-        "ltp": 1233.5,
+        "ltp": 1246.7,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -73940,7 +73964,7 @@
       {
         "symbol": "INDUSINDBK",
         "tier": "Tier 2 (0.55%)",
-        "ltp": 980.25,
+        "ltp": 980.2,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -73953,7 +73977,7 @@
       {
         "symbol": "BAJAJ-AUTO",
         "tier": "Tier 2 (0.55%)",
-        "ltp": 10351.0,
+        "ltp": 10343.0,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -73966,7 +73990,7 @@
       {
         "symbol": "VBL",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 414.3,
+        "ltp": 414.75,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -73979,7 +74003,7 @@
       {
         "symbol": "JINDALSTEL",
         "tier": "Tier 4 (0.85%)",
-        "ltp": 1099.9,
+        "ltp": 1096.9,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -73992,7 +74016,7 @@
       {
         "symbol": "TATAPOWER",
         "tier": "Tier 2 (0.55%)",
-        "ltp": 325.0,
+        "ltp": 325.1,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -74005,7 +74029,7 @@
       {
         "symbol": "HDFCAMC",
         "tier": "Tier 2 (0.55%)",
-        "ltp": 2679.5,
+        "ltp": 2680.3,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -74018,7 +74042,7 @@
       {
         "symbol": "SWIGGY",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 214.4,
+        "ltp": 212.3,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -74031,7 +74055,7 @@
       {
         "symbol": "M&M",
         "tier": "Tier 2 (0.55%)",
-        "ltp": 3436.3,
+        "ltp": 3437.9,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -74044,7 +74068,7 @@
       {
         "symbol": "BIOCON",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 423.4,
+        "ltp": 424.1,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -74057,7 +74081,7 @@
       {
         "symbol": "PREMIERENE",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 790.35,
+        "ltp": 788.4,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -74070,7 +74094,7 @@
       {
         "symbol": "HEROMOTOCO",
         "tier": "Tier 2 (0.55%)",
-        "ltp": 5246.5,
+        "ltp": 5246.0,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -74083,7 +74107,7 @@
       {
         "symbol": "SRF",
         "tier": "Tier 2 (0.55%)",
-        "ltp": 2659.2,
+        "ltp": 2651.8,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -74096,7 +74120,7 @@
       {
         "symbol": "BHARTIARTL",
         "tier": "Tier 1 (0.45%)",
-        "ltp": 2021.5,
+        "ltp": 2024.1,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -74109,7 +74133,7 @@
       {
         "symbol": "APOLLOHOSP",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 9600.0,
+        "ltp": 9597.5,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -74122,7 +74146,7 @@
       {
         "symbol": "LTF",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 263.25,
+        "ltp": 263.0,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -74135,7 +74159,7 @@
       {
         "symbol": "CDSL",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 1401.2,
+        "ltp": 1401.8,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -74148,7 +74172,7 @@
       {
         "symbol": "SBIN",
         "tier": "Tier 2 (0.55%)",
-        "ltp": 1085.7,
+        "ltp": 1087.6,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -74161,7 +74185,7 @@
       {
         "symbol": "SONACOMS",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 993.6,
+        "ltp": 996.4,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -74174,7 +74198,7 @@
       {
         "symbol": "360ONE",
         "tier": "Tier 2 (0.55%)",
-        "ltp": 1252.3,
+        "ltp": 1256.1,
         "status": "CLOSED_TODAY",
         "side": "PE",
         "setup": "SMC FVG 2/4",
@@ -74187,7 +74211,7 @@
       {
         "symbol": "ABB",
         "tier": "Tier 2 (0.55%)",
-        "ltp": 7507.5,
+        "ltp": 7506.0,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -74200,7 +74224,7 @@
       {
         "symbol": "ABCAPITAL",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 405.85,
+        "ltp": 405.75,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -74213,7 +74237,7 @@
       {
         "symbol": "ACUTAAS",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 4228.2,
+        "ltp": 4235.0,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -74226,7 +74250,7 @@
       {
         "symbol": "ADANIENSOL",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 1307.8,
+        "ltp": 1307.6,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -74239,7 +74263,7 @@
       {
         "symbol": "ADANIENT",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 2408.1,
+        "ltp": 2401.4,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -74252,7 +74276,7 @@
       {
         "symbol": "ADANIGREEN",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 1124.0,
+        "ltp": 1122.7,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -74265,7 +74289,7 @@
       {
         "symbol": "ADANIPORTS",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 1815.3,
+        "ltp": 1813.2,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -74278,7 +74302,7 @@
       {
         "symbol": "ADANIPOWER",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 190.1,
+        "ltp": 190.06,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -74291,7 +74315,7 @@
       {
         "symbol": "ALKEM",
         "tier": "Tier 2 (0.55%)",
-        "ltp": 5201.0,
+        "ltp": 5197.5,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -74304,7 +74328,7 @@
       {
         "symbol": "AMBER",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 6477.5,
+        "ltp": 6467.5,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -74317,7 +74341,7 @@
       {
         "symbol": "AMBUJACEM",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 347.75,
+        "ltp": 347.2,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -74330,7 +74354,7 @@
       {
         "symbol": "ANANDRATHI",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 2471.4,
+        "ltp": 2477.6,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -74343,7 +74367,7 @@
       {
         "symbol": "APARINDS",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 15175.0,
+        "ltp": 15141.0,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -74356,7 +74380,7 @@
       {
         "symbol": "APLAPOLLO",
         "tier": "Tier 4 (0.85%)",
-        "ltp": 1648.8,
+        "ltp": 1644.0,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -74369,7 +74393,7 @@
       {
         "symbol": "ASHOKLEY",
         "tier": "Tier 2 (0.55%)",
-        "ltp": 147.94,
+        "ltp": 147.91,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -74382,7 +74406,7 @@
       {
         "symbol": "ASIANPAINT",
         "tier": "Tier 1 (0.45%)",
-        "ltp": 2562.5,
+        "ltp": 2561.4,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -74395,7 +74419,7 @@
       {
         "symbol": "ASTRAL",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 1225.7,
+        "ltp": 1224.2,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -74408,7 +74432,7 @@
       {
         "symbol": "ATHERENERG",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 2092.1,
+        "ltp": 2102.1,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -74421,7 +74445,7 @@
       {
         "symbol": "AUBANK",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 950.8,
+        "ltp": 951.2,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -74434,7 +74458,7 @@
       {
         "symbol": "AUROPHARMA",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 1898.3,
+        "ltp": 1898.7,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -74447,7 +74471,7 @@
       {
         "symbol": "AXISBANK",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 1434.6,
+        "ltp": 1435.7,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -74460,7 +74484,7 @@
       {
         "symbol": "BAJAJFINSV",
         "tier": "Tier 2 (0.55%)",
-        "ltp": 1851.3,
+        "ltp": 1852.1,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -74473,7 +74497,7 @@
       {
         "symbol": "BAJFINANCE",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 1072.6,
+        "ltp": 1073.7,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -74486,7 +74510,7 @@
       {
         "symbol": "BANKINDIA",
         "tier": "Tier 4 (0.85%)",
-        "ltp": 166.3,
+        "ltp": 166.51,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -74499,7 +74523,7 @@
       {
         "symbol": "BDL",
         "tier": "Tier 4 (0.85%)",
-        "ltp": 1133.2,
+        "ltp": 1132.0,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -74512,7 +74536,7 @@
       {
         "symbol": "BEL",
         "tier": "Tier 2 (0.55%)",
-        "ltp": 421.45,
+        "ltp": 421.4,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -74525,7 +74549,7 @@
       {
         "symbol": "BHARATFORG",
         "tier": "Tier 4 (0.85%)",
-        "ltp": 1923.0,
+        "ltp": 1924.8,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -74538,7 +74562,7 @@
       {
         "symbol": "BHEL",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 451.6,
+        "ltp": 452.1,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -74551,7 +74575,7 @@
       {
         "symbol": "BLUESTARCO",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 1755.7,
+        "ltp": 1753.9,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -74564,7 +74588,7 @@
       {
         "symbol": "BOSCHLTD",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 57875.0,
+        "ltp": 57870.0,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -74577,7 +74601,7 @@
       {
         "symbol": "BPCL",
         "tier": "Tier 2 (0.55%)",
-        "ltp": 291.45,
+        "ltp": 291.4,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -74590,7 +74614,7 @@
       {
         "symbol": "BRITANNIA",
         "tier": "Tier 1 (0.45%)",
-        "ltp": 4864.8,
+        "ltp": 4865.0,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -74603,7 +74627,7 @@
       {
         "symbol": "BSE",
         "tier": "Tier 4 (0.85%)",
-        "ltp": 3953.7,
+        "ltp": 3961.3,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -74616,7 +74640,7 @@
       {
         "symbol": "CAMS",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 737.7,
+        "ltp": 738.6,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -74629,7 +74653,7 @@
       {
         "symbol": "CGPOWER",
         "tier": "Tier 4 (0.85%)",
-        "ltp": 817.5,
+        "ltp": 817.0,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -74642,7 +74666,7 @@
       {
         "symbol": "CHOLAFIN",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 1726.8,
+        "ltp": 1728.1,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -74655,7 +74679,7 @@
       {
         "symbol": "CIPLA",
         "tier": "Tier 1 (0.45%)",
-        "ltp": 1520.4,
+        "ltp": 1522.6,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -74668,7 +74692,7 @@
       {
         "symbol": "COALINDIA",
         "tier": "Tier 2 (0.55%)",
-        "ltp": 384.9,
+        "ltp": 385.0,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -74681,7 +74705,7 @@
       {
         "symbol": "COCHINSHIP",
         "tier": "Tier 4 (0.85%)",
-        "ltp": 1086.1,
+        "ltp": 1084.5,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -74694,7 +74718,7 @@
       {
         "symbol": "COFORGE",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 2261.7,
+        "ltp": 2263.4,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -74707,7 +74731,7 @@
       {
         "symbol": "COLPAL",
         "tier": "Tier 1 (0.45%)",
-        "ltp": 1709.8,
+        "ltp": 1710.3,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -74720,7 +74744,7 @@
       {
         "symbol": "CONCOR",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 402.4,
+        "ltp": 402.25,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -74733,7 +74757,7 @@
       {
         "symbol": "COROMANDEL",
         "tier": "Tier 2 (0.55%)",
-        "ltp": 2077.8,
+        "ltp": 2074.4,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -74746,7 +74770,7 @@
       {
         "symbol": "CROMPTON",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 210.19,
+        "ltp": 206.81,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -74759,7 +74783,7 @@
       {
         "symbol": "CUB",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 196.6,
+        "ltp": 196.85,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -74772,7 +74796,7 @@
       {
         "symbol": "CUMMINSIND",
         "tier": "Tier 2 (0.55%)",
-        "ltp": 4255.5,
+        "ltp": 4257.8,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -74785,7 +74809,7 @@
       {
         "symbol": "DABUR",
         "tier": "Tier 1 (0.45%)",
-        "ltp": 396.6,
+        "ltp": 396.5,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -74798,7 +74822,7 @@
       {
         "symbol": "DATAPATTNS",
         "tier": "Tier 4 (0.85%)",
-        "ltp": 5031.1,
+        "ltp": 5034.9,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -74811,7 +74835,7 @@
       {
         "symbol": "DELHIVERY",
         "tier": "Tier 4 (0.85%)",
-        "ltp": 470.8,
+        "ltp": 470.55,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -74824,7 +74848,7 @@
       {
         "symbol": "DIVISLAB",
         "tier": "Tier 2 (0.55%)",
-        "ltp": 12752.0,
+        "ltp": 12753.0,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -74850,7 +74874,7 @@
       {
         "symbol": "DLF",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 796.5,
+        "ltp": 797.95,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -74863,7 +74887,7 @@
       {
         "symbol": "DMART",
         "tier": "Tier 2 (0.55%)",
-        "ltp": 3512.1,
+        "ltp": 3509.6,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -74876,7 +74900,7 @@
       {
         "symbol": "DRREDDY",
         "tier": "Tier 1 (0.45%)",
-        "ltp": 1375.3,
+        "ltp": 1382.3,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -74889,7 +74913,7 @@
       {
         "symbol": "EICHERMOT",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 8350.0,
+        "ltp": 8355.0,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -74902,7 +74926,7 @@
       {
         "symbol": "ENRIN",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 3405.4,
+        "ltp": 3410.0,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -74915,7 +74939,7 @@
       {
         "symbol": "ETERNAL",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 406.95,
+        "ltp": 406.1,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -74928,7 +74952,7 @@
       {
         "symbol": "FEDERALBNK",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 344.75,
+        "ltp": 345.3,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -74941,7 +74965,7 @@
       {
         "symbol": "FORCEMOT",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 25600.0,
+        "ltp": 25550.0,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -74954,7 +74978,7 @@
       {
         "symbol": "FORTIS",
         "tier": "Tier 4 (0.85%)",
-        "ltp": 886.0,
+        "ltp": 886.2,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -74967,7 +74991,7 @@
       {
         "symbol": "GAIL",
         "tier": "Tier 2 (0.55%)",
-        "ltp": 186.24,
+        "ltp": 186.2,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -74980,7 +75004,7 @@
       {
         "symbol": "GLENMARK",
         "tier": "Tier 4 (0.85%)",
-        "ltp": 3215.0,
+        "ltp": 3221.6,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -75006,7 +75030,7 @@
       {
         "symbol": "GODFRYPHLP",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 1661.5,
+        "ltp": 1657.4,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -75019,7 +75043,7 @@
       {
         "symbol": "GODREJCP",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 890.9,
+        "ltp": 890.45,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -75032,7 +75056,7 @@
       {
         "symbol": "GODREJPROP",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 1882.1,
+        "ltp": 1881.1,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -75045,7 +75069,7 @@
       {
         "symbol": "GRASIM",
         "tier": "Tier 1 (0.45%)",
-        "ltp": 3090.6,
+        "ltp": 3089.5,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -75058,7 +75082,7 @@
       {
         "symbol": "GVT&D",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 4212.0,
+        "ltp": 4219.9,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -75071,7 +75095,7 @@
       {
         "symbol": "HAVELLS",
         "tier": "Tier 2 (0.55%)",
-        "ltp": 1079.0,
+        "ltp": 1076.0,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -75084,7 +75108,7 @@
       {
         "symbol": "HCLTECH",
         "tier": "Tier 1 (0.45%)",
-        "ltp": 1453.2,
+        "ltp": 1452.1,
         "status": "CLOSED_TODAY",
         "side": "PE",
         "setup": "SMC FVG 2/4",
@@ -75097,7 +75121,7 @@
       {
         "symbol": "HDFCBANK",
         "tier": "Tier 1 (0.45%)",
-        "ltp": 871.3,
+        "ltp": 872.85,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -75110,7 +75134,7 @@
       {
         "symbol": "HDFCLIFE",
         "tier": "Tier 2 (0.55%)",
-        "ltp": 601.35,
+        "ltp": 603.2,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -75123,7 +75147,7 @@
       {
         "symbol": "HINDALCO",
         "tier": "Tier 4 (0.85%)",
-        "ltp": 917.95,
+        "ltp": 917.2,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -75136,7 +75160,7 @@
       {
         "symbol": "HINDPETRO",
         "tier": "Tier 4 (0.85%)",
-        "ltp": 387.55,
+        "ltp": 387.85,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -75149,7 +75173,7 @@
       {
         "symbol": "HINDUNILVR",
         "tier": "Tier 1 (0.45%)",
-        "ltp": 2170.0,
+        "ltp": 2168.8,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -75162,7 +75186,7 @@
       {
         "symbol": "HINDZINC",
         "tier": "Tier 2 (0.55%)",
-        "ltp": 537.0,
+        "ltp": 536.45,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -75175,7 +75199,7 @@
       {
         "symbol": "HYUNDAI",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 1917.3,
+        "ltp": 1918.0,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -75188,7 +75212,7 @@
       {
         "symbol": "ICICIBANK",
         "tier": "Tier 1 (0.45%)",
-        "ltp": 1654.1,
+        "ltp": 1652.8,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -75201,7 +75225,7 @@
       {
         "symbol": "ICICIGI",
         "tier": "Tier 1 (0.45%)",
-        "ltp": 1658.9,
+        "ltp": 1658.4,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -75214,7 +75238,7 @@
       {
         "symbol": "ICICILIFE",
         "tier": "Tier 2 (0.55%)",
-        "ltp": 453.25,
+        "ltp": 453.95,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -75227,7 +75251,7 @@
       {
         "symbol": "IDEA",
         "tier": "Tier 4 (0.85%)",
-        "ltp": 11.17,
+        "ltp": 11.15,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -75240,7 +75264,7 @@
       {
         "symbol": "IDFCFIRSTB",
         "tier": "Tier 4 (0.85%)",
-        "ltp": 80.68,
+        "ltp": 80.62,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -75253,7 +75277,7 @@
       {
         "symbol": "INDHOTEL",
         "tier": "Tier 2 (0.55%)",
-        "ltp": 891.55,
+        "ltp": 891.9,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -75266,7 +75290,7 @@
       {
         "symbol": "INDIANB",
         "tier": "Tier 4 (0.85%)",
-        "ltp": 895.7,
+        "ltp": 896.1,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -75279,7 +75303,7 @@
       {
         "symbol": "INDIGO",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 5692.0,
+        "ltp": 5698.0,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -75292,7 +75316,7 @@
       {
         "symbol": "INDUSTOWER",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 377.85,
+        "ltp": 377.65,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -75305,7 +75329,7 @@
       {
         "symbol": "INFY",
         "tier": "Tier 1 (0.45%)",
-        "ltp": 1110.8,
+        "ltp": 1109.6,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -75318,7 +75342,7 @@
       {
         "symbol": "INOXWIND",
         "tier": "Tier 4 (0.85%)",
-        "ltp": 49.88,
+        "ltp": 49.65,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -75331,7 +75355,7 @@
       {
         "symbol": "IOC",
         "tier": "Tier 1 (0.45%)",
-        "ltp": 142.54,
+        "ltp": 142.47,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -75344,7 +75368,7 @@
       {
         "symbol": "IRFC",
         "tier": "Tier 2 (0.55%)",
-        "ltp": 76.73,
+        "ltp": 76.42,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -75357,7 +75381,7 @@
       {
         "symbol": "ITC",
         "tier": "Tier 1 (0.45%)",
-        "ltp": 293.0,
+        "ltp": 293.1,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -75370,7 +75394,7 @@
       {
         "symbol": "JSWENERGY",
         "tier": "Tier 4 (0.85%)",
-        "ltp": 491.55,
+        "ltp": 490.65,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -75383,7 +75407,7 @@
       {
         "symbol": "JSWSTEEL",
         "tier": "Tier 2 (0.55%)",
-        "ltp": 1304.8,
+        "ltp": 1304.2,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -75396,7 +75420,7 @@
       {
         "symbol": "JUBLFOOD",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 421.45,
+        "ltp": 420.95,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -75409,7 +75433,7 @@
       {
         "symbol": "KALYANKJIL",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 707.35,
+        "ltp": 709.0,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -75422,7 +75446,7 @@
       {
         "symbol": "KARURVYSYA",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 323.85,
+        "ltp": 324.25,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -75435,7 +75459,7 @@
       {
         "symbol": "KAYNES",
         "tier": "Tier 4 (0.85%)",
-        "ltp": 2585.5,
+        "ltp": 2584.0,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -75448,7 +75472,7 @@
       {
         "symbol": "KEI",
         "tier": "Tier 4 (0.85%)",
-        "ltp": 3744.2,
+        "ltp": 3743.8,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -75461,7 +75485,7 @@
       {
         "symbol": "KFINTECH",
         "tier": "Tier 4 (0.85%)",
-        "ltp": 993.95,
+        "ltp": 997.0,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -75474,7 +75498,7 @@
       {
         "symbol": "KOTAKBANK",
         "tier": "Tier 1 (0.45%)",
-        "ltp": 517.95,
+        "ltp": 518.0,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -75487,7 +75511,7 @@
       {
         "symbol": "KPITTECH",
         "tier": "Tier 4 (0.85%)",
-        "ltp": 557.25,
+        "ltp": 556.6,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -75500,7 +75524,7 @@
       {
         "symbol": "LAURUSLABS",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 2741.0,
+        "ltp": 2743.1,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -75513,7 +75537,7 @@
       {
         "symbol": "LICHSGFIN",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 561.0,
+        "ltp": 560.85,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -75526,7 +75550,7 @@
       {
         "symbol": "LICI",
         "tier": "Tier 2 (0.55%)",
-        "ltp": 412.9,
+        "ltp": 413.0,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -75539,7 +75563,7 @@
       {
         "symbol": "LODHA",
         "tier": "Tier 4 (0.85%)",
-        "ltp": 1250.5,
+        "ltp": 1249.0,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -75552,7 +75576,7 @@
       {
         "symbol": "LT",
         "tier": "Tier 1 (0.45%)",
-        "ltp": 4256.9,
+        "ltp": 4257.7,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -75565,7 +75589,7 @@
       {
         "symbol": "LTM",
         "tier": "Tier 2 (0.55%)",
-        "ltp": 4300.2,
+        "ltp": 4292.3,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -75578,7 +75602,7 @@
       {
         "symbol": "LUPIN",
         "tier": "Tier 2 (0.55%)",
-        "ltp": 2127.8,
+        "ltp": 2128.1,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -75591,7 +75615,7 @@
       {
         "symbol": "MAHABANK",
         "tier": "Tier 4 (0.85%)",
-        "ltp": 94.15,
+        "ltp": 94.3,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -75604,7 +75628,7 @@
       {
         "symbol": "MANAPPURAM",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 253.8,
+        "ltp": 253.4,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -75617,7 +75641,7 @@
       {
         "symbol": "MANKIND",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 2798.6,
+        "ltp": 2800.0,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -75630,7 +75654,7 @@
       {
         "symbol": "MARICO",
         "tier": "Tier 1 (0.45%)",
-        "ltp": 949.1,
+        "ltp": 949.0,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -75643,7 +75667,7 @@
       {
         "symbol": "MARUTI",
         "tier": "Tier 2 (0.55%)",
-        "ltp": 13455.0,
+        "ltp": 13461.0,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -75656,7 +75680,7 @@
       {
         "symbol": "MAXHEALTH",
         "tier": "Tier 4 (0.85%)",
-        "ltp": 1126.7,
+        "ltp": 1126.5,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -75669,7 +75693,7 @@
       {
         "symbol": "MAZDOCK",
         "tier": "Tier 4 (0.85%)",
-        "ltp": 1862.4,
+        "ltp": 1858.6,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -75682,12 +75706,12 @@
       {
         "symbol": "MFSL",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 1427.1,
+        "ltp": 1431.7,
         "status": "CLOSED_TODAY",
         "side": "PE",
         "setup": "SMC FVG 2/4",
         "entry_px": 1419.9,
-        "sl_px": 1423.69,
+        "sl_px": 1427.81,
         "tp_px": 1437.09,
         "entry_time": "09:55",
         "live_pnl_pct": 0.0
@@ -75695,7 +75719,7 @@
       {
         "symbol": "MOTILALOFS",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 1279.8,
+        "ltp": 1283.8,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -75708,7 +75732,7 @@
       {
         "symbol": "MPHASIS",
         "tier": "Tier 4 (0.85%)",
-        "ltp": 2453.7,
+        "ltp": 2452.1,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -75721,7 +75745,7 @@
       {
         "symbol": "MUTHOOTFIN",
         "tier": "Tier 2 (0.55%)",
-        "ltp": 2494.4,
+        "ltp": 2492.9,
         "status": "CLOSED_TODAY",
         "side": "PE",
         "setup": "SMC OB 2/4",
@@ -75734,7 +75758,7 @@
       {
         "symbol": "NAM-INDIA",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 1012.85,
+        "ltp": 0.0,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -75747,7 +75771,7 @@
       {
         "symbol": "NATIONALUM",
         "tier": "Tier 4 (0.85%)",
-        "ltp": 293.1,
+        "ltp": 292.9,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -75760,7 +75784,7 @@
       {
         "symbol": "NAUKRI",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 1274.1,
+        "ltp": 1270.0,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -75773,7 +75797,7 @@
       {
         "symbol": "NAVINFLUOR",
         "tier": "Tier 4 (0.85%)",
-        "ltp": 11834.0,
+        "ltp": 11848.0,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -75786,7 +75810,7 @@
       {
         "symbol": "NBCC",
         "tier": "Tier 4 (0.85%)",
-        "ltp": 72.18,
+        "ltp": 72.07,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -75799,7 +75823,7 @@
       {
         "symbol": "NESTLEIND",
         "tier": "Tier 1 (0.45%)",
-        "ltp": 1296.3,
+        "ltp": 1295.5,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -75812,7 +75836,7 @@
       {
         "symbol": "NHPC",
         "tier": "Tier 2 (0.55%)",
-        "ltp": 76.15,
+        "ltp": 76.14,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -75825,7 +75849,7 @@
       {
         "symbol": "NMDC",
         "tier": "Tier 4 (0.85%)",
-        "ltp": 65.81,
+        "ltp": 65.77,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -75838,7 +75862,7 @@
       {
         "symbol": "NTPC",
         "tier": "Tier 1 (0.45%)",
-        "ltp": 318.35,
+        "ltp": 318.5,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -75851,7 +75875,7 @@
       {
         "symbol": "NYKAA",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 374.3,
+        "ltp": 374.55,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -75864,7 +75888,7 @@
       {
         "symbol": "OBEROIRLTY",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 1848.6,
+        "ltp": 1848.3,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -75877,7 +75901,7 @@
       {
         "symbol": "OFSS",
         "tier": "Tier 2 (0.55%)",
-        "ltp": 9321.5,
+        "ltp": 9316.5,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -75890,7 +75914,7 @@
       {
         "symbol": "OIL",
         "tier": "Tier 2 (0.55%)",
-        "ltp": 418.7,
+        "ltp": 418.0,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -75903,7 +75927,7 @@
       {
         "symbol": "ONGC",
         "tier": "Tier 2 (0.55%)",
-        "ltp": 215.05,
+        "ltp": 214.95,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -75916,7 +75940,7 @@
       {
         "symbol": "PAGEIND",
         "tier": "Tier 2 (0.55%)",
-        "ltp": 30645.0,
+        "ltp": 30615.0,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -75929,7 +75953,7 @@
       {
         "symbol": "PATANJALI",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 310.3,
+        "ltp": 310.4,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -75942,7 +75966,7 @@
       {
         "symbol": "PERSISTENT",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 6247.0,
+        "ltp": 6249.0,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -75955,7 +75979,7 @@
       {
         "symbol": "PETRONET",
         "tier": "Tier 1 (0.45%)",
-        "ltp": 332.6,
+        "ltp": 333.45,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -75968,7 +75992,7 @@
       {
         "symbol": "PGEL",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 554.85,
+        "ltp": 552.8,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -75981,7 +76005,7 @@
       {
         "symbol": "PHOENIXLTD",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 2311.3,
+        "ltp": 2310.4,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -75994,7 +76018,7 @@
       {
         "symbol": "PIDILITIND",
         "tier": "Tier 2 (0.55%)",
-        "ltp": 1609.2,
+        "ltp": 1609.5,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -76007,7 +76031,7 @@
       {
         "symbol": "PIIND",
         "tier": "Tier 4 (0.85%)",
-        "ltp": 1337.7,
+        "ltp": 1335.5,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -76020,7 +76044,7 @@
       {
         "symbol": "PNB",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 143.93,
+        "ltp": 144.02,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -76033,7 +76057,7 @@
       {
         "symbol": "PNBHOUSING",
         "tier": "Tier 4 (0.85%)",
-        "ltp": 1127.9,
+        "ltp": 1125.6,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -76046,7 +76070,7 @@
       {
         "symbol": "POLYCAB",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 7482.0,
+        "ltp": 7488.0,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -76059,7 +76083,7 @@
       {
         "symbol": "POWERGRID",
         "tier": "Tier 1 (0.45%)",
-        "ltp": 265.4,
+        "ltp": 265.45,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -76072,7 +76096,7 @@
       {
         "symbol": "POWERINDIA",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 31640.0,
+        "ltp": 31720.0,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -76085,7 +76109,7 @@
       {
         "symbol": "PRESTIGE",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 1710.0,
+        "ltp": 1711.3,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -76098,7 +76122,7 @@
       {
         "symbol": "RADICO",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 4421.3,
+        "ltp": 4422.0,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -76111,7 +76135,7 @@
       {
         "symbol": "RBLBANK",
         "tier": "Tier 4 (0.85%)",
-        "ltp": 411.45,
+        "ltp": 412.45,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -76124,7 +76148,7 @@
       {
         "symbol": "RVNL",
         "tier": "Tier 4 (0.85%)",
-        "ltp": 181.5,
+        "ltp": 180.65,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -76150,7 +76174,7 @@
       {
         "symbol": "SAIL",
         "tier": "Tier 4 (0.85%)",
-        "ltp": 154.46,
+        "ltp": 154.49,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -76163,7 +76187,7 @@
       {
         "symbol": "SBICARD",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 554.85,
+        "ltp": 554.35,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -76176,7 +76200,7 @@
       {
         "symbol": "SBILIFE",
         "tier": "Tier 1 (0.45%)",
-        "ltp": 1808.1,
+        "ltp": 1814.0,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -76189,7 +76213,7 @@
       {
         "symbol": "SHREECEM",
         "tier": "Tier 2 (0.55%)",
-        "ltp": 22980.0,
+        "ltp": 22985.0,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -76202,7 +76226,7 @@
       {
         "symbol": "SHRIRAMFIN",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 870.55,
+        "ltp": 871.25,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -76215,7 +76239,7 @@
       {
         "symbol": "SIEMENS",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 3805.0,
+        "ltp": 3818.6,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -76228,7 +76252,7 @@
       {
         "symbol": "SOLARINDS",
         "tier": "Tier 2 (0.55%)",
-        "ltp": 20065.0,
+        "ltp": 20050.0,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -76241,7 +76265,7 @@
       {
         "symbol": "SUNPHARMA",
         "tier": "Tier 2 (0.55%)",
-        "ltp": 2075.9,
+        "ltp": 2078.4,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -76254,7 +76278,7 @@
       {
         "symbol": "SUPREMEIND",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 2935.0,
+        "ltp": 2920.0,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -76267,7 +76291,7 @@
       {
         "symbol": "SUZLON",
         "tier": "Tier 4 (0.85%)",
-        "ltp": 33.92,
+        "ltp": 33.84,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -76280,7 +76304,7 @@
       {
         "symbol": "SYRMA",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 1623.4,
+        "ltp": 1641.3,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -76293,7 +76317,7 @@
       {
         "symbol": "TATACONSUM",
         "tier": "Tier 1 (0.45%)",
-        "ltp": 1150.6,
+        "ltp": 1150.4,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -76306,7 +76330,7 @@
       {
         "symbol": "TATAELXSI",
         "tier": "Tier 4 (0.85%)",
-        "ltp": 3830.2,
+        "ltp": 3825.0,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -76319,7 +76343,7 @@
       {
         "symbol": "TATASTEEL",
         "tier": "Tier 4 (0.85%)",
-        "ltp": 161.84,
+        "ltp": 161.57,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -76332,7 +76356,7 @@
       {
         "symbol": "TCS",
         "tier": "Tier 2 (0.55%)",
-        "ltp": 2542.3,
+        "ltp": 2539.0,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -76345,7 +76369,7 @@
       {
         "symbol": "TECHM",
         "tier": "Tier 2 (0.55%)",
-        "ltp": 948.45,
+        "ltp": 947.65,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -76358,7 +76382,7 @@
       {
         "symbol": "TIINDIA",
         "tier": "Tier 4 (0.85%)",
-        "ltp": 2100.4,
+        "ltp": 2100.7,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -76371,7 +76395,7 @@
       {
         "symbol": "TORNTPHARM",
         "tier": "Tier 1 (0.45%)",
-        "ltp": 5171.0,
+        "ltp": 5175.5,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -76384,7 +76408,7 @@
       {
         "symbol": "TRENT",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 3226.1,
+        "ltp": 3235.0,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -76397,7 +76421,7 @@
       {
         "symbol": "TVSMOTOR",
         "tier": "Tier 2 (0.55%)",
-        "ltp": 4351.1,
+        "ltp": 4351.9,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -76410,7 +76434,7 @@
       {
         "symbol": "UJJIVANSFB",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 51.07,
+        "ltp": 51.18,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -76423,7 +76447,7 @@
       {
         "symbol": "ULTRACEMCO",
         "tier": "Tier 1 (0.45%)",
-        "ltp": 11940.0,
+        "ltp": 11944.0,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -76436,7 +76460,7 @@
       {
         "symbol": "UNITDSPR",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 1403.7,
+        "ltp": 1404.4,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -76449,7 +76473,7 @@
       {
         "symbol": "UNOMINDA",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 1419.8,
+        "ltp": 1421.6,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -76462,7 +76486,7 @@
       {
         "symbol": "VEDL",
         "tier": "Tier 4 (0.85%)",
-        "ltp": 226.36,
+        "ltp": 225.96,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -76475,7 +76499,7 @@
       {
         "symbol": "VMM",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 77.19,
+        "ltp": 76.93,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -76488,7 +76512,7 @@
       {
         "symbol": "VOLTAS",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 1219.5,
+        "ltp": 1215.5,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -76501,7 +76525,7 @@
       {
         "symbol": "WAAREEENER",
         "tier": "Tier 3 (0.70%)",
-        "ltp": 2332.2,
+        "ltp": 2329.7,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -76514,7 +76538,7 @@
       {
         "symbol": "WIPRO",
         "tier": "Tier 1 (0.45%)",
-        "ltp": 189.54,
+        "ltp": 189.16,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -76527,7 +76551,7 @@
       {
         "symbol": "YESBANK",
         "tier": "Tier 4 (0.85%)",
-        "ltp": 17.62,
+        "ltp": 17.61,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -76540,7 +76564,7 @@
       {
         "symbol": "ZYDUSLIFE",
         "tier": "Tier 2 (0.55%)",
-        "ltp": 1278.0,
+        "ltp": 1278.7,
         "status": "IDLE",
         "side": "-",
         "setup": "-",
@@ -115197,9 +115221,9 @@
         "wins": 6,
         "losses": 7,
         "win_rate": 46.15,
-        "gross_pnl": 4262.55,
-        "total_charges": 972.18,
-        "net_pnl": 3290.37,
+        "gross_pnl": 5089.75,
+        "total_charges": 978.62,
+        "net_pnl": 4111.13,
         "risk_status": {
           "capital_cap": 100000.0,
           "available_capital": 100000.0,
@@ -115233,7 +115257,7 @@
                 "Spot_Exit": 8326.29,
                 "Spot_PnL_%": -0.224,
                 "Exit_Reason": "STOP LOSS",
-                "Strike_ATM": 8358,
+                "Strike_ATM": 8358.0,
                 "Opt_Entry": 67.0,
                 "Opt_Exit": 58.15,
                 "Qty": 200,
@@ -115257,7 +115281,7 @@
                 "Spot_Exit": 2351.42,
                 "Spot_PnL_%": 0.05,
                 "Exit_Reason": "ATR TRAIL EXIT",
-                "Strike_ATM": 2352,
+                "Strike_ATM": 2352.0,
                 "Opt_Entry": 19.05,
                 "Opt_Exit": 19.58,
                 "Qty": 875,
@@ -115281,7 +115305,7 @@
                 "Spot_Exit": 2351.42,
                 "Spot_PnL_%": 0.05,
                 "Exit_Reason": "ATR TRAIL EXIT",
-                "Strike_ATM": 2352,
+                "Strike_ATM": 2352.0,
                 "Opt_Entry": 19.05,
                 "Opt_Exit": 19.58,
                 "Qty": 875,
@@ -115305,7 +115329,7 @@
                 "Spot_Exit": 918.39,
                 "Spot_PnL_%": -0.267,
                 "Exit_Reason": "STOP LOSS",
-                "Strike_ATM": 920,
+                "Strike_ATM": 920.0,
                 "Opt_Entry": 11.52,
                 "Opt_Exit": 10.26,
                 "Qty": 1000,
@@ -115329,7 +115353,7 @@
                 "Spot_Exit": 1343.17,
                 "Spot_PnL_%": 0.05,
                 "Exit_Reason": "ATR TRAIL EXIT",
-                "Strike_ATM": 1344,
+                "Strike_ATM": 1344.0,
                 "Opt_Entry": 16.19,
                 "Opt_Exit": 16.45,
                 "Qty": 675,
@@ -115364,7 +115388,7 @@
                 "Spot_Exit": 2402.35,
                 "Spot_PnL_%": -0.169,
                 "Exit_Reason": "STOP LOSS",
-                "Strike_ATM": 2400,
+                "Strike_ATM": 2400.0,
                 "Opt_Entry": 16.3,
                 "Opt_Exit": 14.37,
                 "Qty": 1000,
@@ -115388,7 +115412,7 @@
                 "Spot_Exit": 411.34,
                 "Spot_PnL_%": -0.45,
                 "Exit_Reason": "STOP LOSS",
-                "Strike_ATM": 414,
+                "Strike_ATM": 414.0,
                 "Opt_Entry": 3.07,
                 "Opt_Exit": 2.25,
                 "Qty": 4850,
@@ -115412,7 +115436,7 @@
                 "Spot_Exit": 1147.01,
                 "Spot_PnL_%": -0.173,
                 "Exit_Reason": "STOP LOSS",
-                "Strike_ATM": 1152,
+                "Strike_ATM": 1152.0,
                 "Opt_Entry": 10.48,
                 "Opt_Exit": 9.56,
                 "Qty": 1800,
@@ -115429,34 +115453,10 @@
             "trades": 5,
             "wins": 3,
             "losses": 2,
-            "net_pnl": 13366.23,
-            "gross_pnl": 13752.55,
-            "charges": 386.32,
+            "net_pnl": 14186.99,
+            "gross_pnl": 14579.75,
+            "charges": 392.76,
             "items": [
-              {
-                "Trade_ID": "S1_S2_S1_2026-12-17_BANKNIFTY_0935",
-                "Strategy": "S1_S2",
-                "Date": "2026-12-17",
-                "Symbol": "BANKNIFTY",
-                "Tier": "Tier 1 (0.45%)",
-                "Setup": "S1:FLIP EMA9",
-                "Side": "PE",
-                "Entry_Time": "09:35",
-                "Exit_Time": "09:35",
-                "Spot_Entry": 62907.6,
-                "Spot_Exit": 63088.67,
-                "Spot_PnL_%": -0.288,
-                "Exit_Reason": "STOP LOSS",
-                "Strike_ATM": 63000,
-                "Opt_Entry": 409.56,
-                "Opt_Exit": 323.32,
-                "Qty": 30,
-                "Capital_Used": 12286.8,
-                "Gross_PnL_Rs": -2587.2,
-                "Total_Cost_Rs": 66.38,
-                "Net_PnL_Rs": -2653.58,
-                "Net_ROI_%": -21.6
-              },
               {
                 "Trade_ID": "S1_S2_S1_2026-12-17_ETERNAL_0935",
                 "Strategy": "S1_S2",
@@ -115471,7 +115471,7 @@
                 "Spot_Exit": 404.35,
                 "Spot_PnL_%": -0.049,
                 "Exit_Reason": "ATR TRAIL EXIT",
-                "Strike_ATM": 404,
+                "Strike_ATM": 404.0,
                 "Opt_Entry": 4.69,
                 "Opt_Exit": 4.6,
                 "Qty": 2425,
@@ -115495,7 +115495,7 @@
                 "Spot_Exit": 1311.37,
                 "Spot_PnL_%": 0.586,
                 "Exit_Reason": "POST-TGT TRAIL EXIT",
-                "Strike_ATM": 1323,
+                "Strike_ATM": 1323.0,
                 "Opt_Entry": 15.7,
                 "Opt_Exit": 20.06,
                 "Qty": 675,
@@ -115519,7 +115519,7 @@
                 "Spot_Exit": 888.8,
                 "Spot_PnL_%": 0.992,
                 "Exit_Reason": "POST-TGT TRAIL EXIT",
-                "Strike_ATM": 900,
+                "Strike_ATM": 900.0,
                 "Opt_Entry": 8.86,
                 "Opt_Exit": 14.29,
                 "Qty": 2000,
@@ -115543,7 +115543,7 @@
                 "Spot_Exit": 323.14,
                 "Spot_PnL_%": 0.235,
                 "Exit_Reason": "ATR TRAIL EXIT",
-                "Strike_ATM": 324,
+                "Strike_ATM": 324.0,
                 "Opt_Entry": 2.54,
                 "Opt_Exit": 2.92,
                 "Qty": 7250,
@@ -115552,6 +115552,30 @@
                 "Total_Cost_Rs": 85.33,
                 "Net_PnL_Rs": 2669.67,
                 "Net_ROI_%": 14.5
+              },
+              {
+                "Trade_ID": "S1_S2_S1_2026-12-17_PNB_0940",
+                "Strategy": "S1_S2",
+                "Date": "2026-12-17",
+                "Symbol": "PNB",
+                "Tier": "Tier 3 (0.70%)",
+                "Setup": "S1:FLIP EMA9",
+                "Side": "CE",
+                "Entry_Time": "09:40",
+                "Exit_Time": "09:40",
+                "Spot_Entry": 144.59,
+                "Spot_Exit": 144.13,
+                "Spot_PnL_%": -0.32,
+                "Exit_Reason": "STOP LOSS",
+                "Strike_ATM": 145.0,
+                "Opt_Entry": 1.89,
+                "Opt_Exit": 1.67,
+                "Qty": 8000,
+                "Capital_Used": 15120.0,
+                "Gross_PnL_Rs": -1760.0,
+                "Total_Cost_Rs": 72.82,
+                "Net_PnL_Rs": -1832.82,
+                "Net_ROI_%": -12.12
               }
             ]
           }
@@ -115571,7 +115595,7 @@
             "Spot_Exit": 8326.29,
             "Spot_PnL_%": -0.224,
             "Exit_Reason": "STOP LOSS",
-            "Strike_ATM": 8358,
+            "Strike_ATM": 8358.0,
             "Opt_Entry": 67.0,
             "Opt_Exit": 58.15,
             "Qty": 200,
@@ -115595,7 +115619,7 @@
             "Spot_Exit": 2351.42,
             "Spot_PnL_%": 0.05,
             "Exit_Reason": "ATR TRAIL EXIT",
-            "Strike_ATM": 2352,
+            "Strike_ATM": 2352.0,
             "Opt_Entry": 19.05,
             "Opt_Exit": 19.58,
             "Qty": 875,
@@ -115619,7 +115643,7 @@
             "Spot_Exit": 2351.42,
             "Spot_PnL_%": 0.05,
             "Exit_Reason": "ATR TRAIL EXIT",
-            "Strike_ATM": 2352,
+            "Strike_ATM": 2352.0,
             "Opt_Entry": 19.05,
             "Opt_Exit": 19.58,
             "Qty": 875,
@@ -115643,7 +115667,7 @@
             "Spot_Exit": 918.39,
             "Spot_PnL_%": -0.267,
             "Exit_Reason": "STOP LOSS",
-            "Strike_ATM": 920,
+            "Strike_ATM": 920.0,
             "Opt_Entry": 11.52,
             "Opt_Exit": 10.26,
             "Qty": 1000,
@@ -115667,7 +115691,7 @@
             "Spot_Exit": 1343.17,
             "Spot_PnL_%": 0.05,
             "Exit_Reason": "ATR TRAIL EXIT",
-            "Strike_ATM": 1344,
+            "Strike_ATM": 1344.0,
             "Opt_Entry": 16.19,
             "Opt_Exit": 16.45,
             "Qty": 675,
@@ -115691,7 +115715,7 @@
             "Spot_Exit": 2402.35,
             "Spot_PnL_%": -0.169,
             "Exit_Reason": "STOP LOSS",
-            "Strike_ATM": 2400,
+            "Strike_ATM": 2400.0,
             "Opt_Entry": 16.3,
             "Opt_Exit": 14.37,
             "Qty": 1000,
@@ -115715,7 +115739,7 @@
             "Spot_Exit": 411.34,
             "Spot_PnL_%": -0.45,
             "Exit_Reason": "STOP LOSS",
-            "Strike_ATM": 414,
+            "Strike_ATM": 414.0,
             "Opt_Entry": 3.07,
             "Opt_Exit": 2.25,
             "Qty": 4850,
@@ -115739,7 +115763,7 @@
             "Spot_Exit": 1147.01,
             "Spot_PnL_%": -0.173,
             "Exit_Reason": "STOP LOSS",
-            "Strike_ATM": 1152,
+            "Strike_ATM": 1152.0,
             "Opt_Entry": 10.48,
             "Opt_Exit": 9.56,
             "Qty": 1800,
@@ -115748,30 +115772,6 @@
             "Total_Cost_Rs": 79.94,
             "Net_PnL_Rs": -1735.94,
             "Net_ROI_%": -9.2
-          },
-          {
-            "Trade_ID": "S1_S2_S1_2026-12-17_BANKNIFTY_0935",
-            "Strategy": "S1_S2",
-            "Date": "2026-12-17",
-            "Symbol": "BANKNIFTY",
-            "Tier": "Tier 1 (0.45%)",
-            "Setup": "S1:FLIP EMA9",
-            "Side": "PE",
-            "Entry_Time": "09:35",
-            "Exit_Time": "09:35",
-            "Spot_Entry": 62907.6,
-            "Spot_Exit": 63088.67,
-            "Spot_PnL_%": -0.288,
-            "Exit_Reason": "STOP LOSS",
-            "Strike_ATM": 63000,
-            "Opt_Entry": 409.56,
-            "Opt_Exit": 323.32,
-            "Qty": 30,
-            "Capital_Used": 12286.8,
-            "Gross_PnL_Rs": -2587.2,
-            "Total_Cost_Rs": 66.38,
-            "Net_PnL_Rs": -2653.58,
-            "Net_ROI_%": -21.6
           },
           {
             "Trade_ID": "S1_S2_S1_2026-12-17_ETERNAL_0935",
@@ -115787,7 +115787,7 @@
             "Spot_Exit": 404.35,
             "Spot_PnL_%": -0.049,
             "Exit_Reason": "ATR TRAIL EXIT",
-            "Strike_ATM": 404,
+            "Strike_ATM": 404.0,
             "Opt_Entry": 4.69,
             "Opt_Exit": 4.6,
             "Qty": 2425,
@@ -115811,7 +115811,7 @@
             "Spot_Exit": 1311.37,
             "Spot_PnL_%": 0.586,
             "Exit_Reason": "POST-TGT TRAIL EXIT",
-            "Strike_ATM": 1323,
+            "Strike_ATM": 1323.0,
             "Opt_Entry": 15.7,
             "Opt_Exit": 20.06,
             "Qty": 675,
@@ -115835,7 +115835,7 @@
             "Spot_Exit": 888.8,
             "Spot_PnL_%": 0.992,
             "Exit_Reason": "POST-TGT TRAIL EXIT",
-            "Strike_ATM": 900,
+            "Strike_ATM": 900.0,
             "Opt_Entry": 8.86,
             "Opt_Exit": 14.29,
             "Qty": 2000,
@@ -115859,7 +115859,7 @@
             "Spot_Exit": 323.14,
             "Spot_PnL_%": 0.235,
             "Exit_Reason": "ATR TRAIL EXIT",
-            "Strike_ATM": 324,
+            "Strike_ATM": 324.0,
             "Opt_Entry": 2.54,
             "Opt_Exit": 2.92,
             "Qty": 7250,
@@ -115868,6 +115868,30 @@
             "Total_Cost_Rs": 85.33,
             "Net_PnL_Rs": 2669.67,
             "Net_ROI_%": 14.5
+          },
+          {
+            "Trade_ID": "S1_S2_S1_2026-12-17_PNB_0940",
+            "Strategy": "S1_S2",
+            "Date": "2026-12-17",
+            "Symbol": "PNB",
+            "Tier": "Tier 3 (0.70%)",
+            "Setup": "S1:FLIP EMA9",
+            "Side": "CE",
+            "Entry_Time": "09:40",
+            "Exit_Time": "09:40",
+            "Spot_Entry": 144.59,
+            "Spot_Exit": 144.13,
+            "Spot_PnL_%": -0.32,
+            "Exit_Reason": "STOP LOSS",
+            "Strike_ATM": 145.0,
+            "Opt_Entry": 1.89,
+            "Opt_Exit": 1.67,
+            "Qty": 8000,
+            "Capital_Used": 15120.0,
+            "Gross_PnL_Rs": -1760.0,
+            "Total_Cost_Rs": 72.82,
+            "Net_PnL_Rs": -1832.82,
+            "Net_ROI_%": -12.12
           }
         ]
       }
@@ -116665,9 +116689,9 @@
         "wins": 4,
         "losses": 9,
         "win_rate": 30.77,
-        "gross_pnl": 1713.8,
-        "total_charges": 990.52,
-        "net_pnl": 723.28,
+        "gross_pnl": 2541.0,
+        "total_charges": 996.96,
+        "net_pnl": 1544.04,
         "risk_status": {
           "capital_cap": 100000.0,
           "available_capital": 100000.0,
@@ -116701,7 +116725,7 @@
                 "Spot_Exit": 8326.29,
                 "Spot_PnL_%": -0.224,
                 "Exit_Reason": "STOP LOSS",
-                "Strike_ATM": 8358,
+                "Strike_ATM": 8358.0,
                 "Opt_Entry": 67.0,
                 "Opt_Exit": 58.15,
                 "Qty": 200,
@@ -116725,7 +116749,7 @@
                 "Spot_Exit": 12856.88,
                 "Spot_PnL_%": -0.133,
                 "Exit_Reason": "STOP LOSS",
-                "Strike_ATM": 12864,
+                "Strike_ATM": 12864.0,
                 "Opt_Entry": 94.32,
                 "Opt_Exit": 85.26,
                 "Qty": 200,
@@ -116749,7 +116773,7 @@
                 "Spot_Exit": 1345.22,
                 "Spot_PnL_%": -0.088,
                 "Exit_Reason": "STOP LOSS",
-                "Strike_ATM": 1351,
+                "Strike_ATM": 1351.0,
                 "Opt_Entry": 26.12,
                 "Opt_Exit": 25.52,
                 "Qty": 700,
@@ -116773,7 +116797,7 @@
                 "Spot_Exit": 2970.78,
                 "Spot_PnL_%": -0.176,
                 "Exit_Reason": "STOP LOSS",
-                "Strike_ATM": 2985,
+                "Strike_ATM": 2985.0,
                 "Opt_Entry": 36.71,
                 "Opt_Exit": 34.21,
                 "Qty": 375,
@@ -116797,7 +116821,7 @@
                 "Spot_Exit": 2351.42,
                 "Spot_PnL_%": 0.05,
                 "Exit_Reason": "ATR TRAIL EXIT",
-                "Strike_ATM": 2352,
+                "Strike_ATM": 2352.0,
                 "Opt_Entry": 19.05,
                 "Opt_Exit": 19.58,
                 "Qty": 875,
@@ -116832,7 +116856,7 @@
                 "Spot_Exit": 2402.35,
                 "Spot_PnL_%": -0.169,
                 "Exit_Reason": "STOP LOSS",
-                "Strike_ATM": 2400,
+                "Strike_ATM": 2400.0,
                 "Opt_Entry": 16.3,
                 "Opt_Exit": 14.37,
                 "Qty": 1000,
@@ -116856,7 +116880,7 @@
                 "Spot_Exit": 411.34,
                 "Spot_PnL_%": -0.45,
                 "Exit_Reason": "STOP LOSS",
-                "Strike_ATM": 414,
+                "Strike_ATM": 414.0,
                 "Opt_Entry": 3.07,
                 "Opt_Exit": 2.25,
                 "Qty": 4850,
@@ -116880,7 +116904,7 @@
                 "Spot_Exit": 1147.01,
                 "Spot_PnL_%": -0.173,
                 "Exit_Reason": "STOP LOSS",
-                "Strike_ATM": 1152,
+                "Strike_ATM": 1152.0,
                 "Opt_Entry": 10.48,
                 "Opt_Exit": 9.56,
                 "Qty": 1800,
@@ -116897,34 +116921,10 @@
             "trades": 5,
             "wins": 3,
             "losses": 2,
-            "net_pnl": 13366.23,
-            "gross_pnl": 13752.55,
-            "charges": 386.32,
+            "net_pnl": 14186.99,
+            "gross_pnl": 14579.75,
+            "charges": 392.76,
             "items": [
-              {
-                "Trade_ID": "S3_S1_S1_2026-12-17_BANKNIFTY_0935",
-                "Strategy": "S3_S1",
-                "Date": "2026-12-17",
-                "Symbol": "BANKNIFTY",
-                "Tier": "Tier 1 (0.45%)",
-                "Setup": "S1:FLIP EMA9",
-                "Side": "PE",
-                "Entry_Time": "09:35",
-                "Exit_Time": "09:35",
-                "Spot_Entry": 62907.6,
-                "Spot_Exit": 63088.67,
-                "Spot_PnL_%": -0.288,
-                "Exit_Reason": "STOP LOSS",
-                "Strike_ATM": 63000,
-                "Opt_Entry": 409.56,
-                "Opt_Exit": 323.32,
-                "Qty": 30,
-                "Capital_Used": 12286.8,
-                "Gross_PnL_Rs": -2587.2,
-                "Total_Cost_Rs": 66.38,
-                "Net_PnL_Rs": -2653.58,
-                "Net_ROI_%": -21.6
-              },
               {
                 "Trade_ID": "S3_S1_S1_2026-12-17_ETERNAL_0935",
                 "Strategy": "S3_S1",
@@ -116939,7 +116939,7 @@
                 "Spot_Exit": 404.35,
                 "Spot_PnL_%": -0.049,
                 "Exit_Reason": "ATR TRAIL EXIT",
-                "Strike_ATM": 404,
+                "Strike_ATM": 404.0,
                 "Opt_Entry": 4.69,
                 "Opt_Exit": 4.6,
                 "Qty": 2425,
@@ -116963,7 +116963,7 @@
                 "Spot_Exit": 1311.37,
                 "Spot_PnL_%": 0.586,
                 "Exit_Reason": "POST-TGT TRAIL EXIT",
-                "Strike_ATM": 1323,
+                "Strike_ATM": 1323.0,
                 "Opt_Entry": 15.7,
                 "Opt_Exit": 20.06,
                 "Qty": 675,
@@ -116987,7 +116987,7 @@
                 "Spot_Exit": 888.8,
                 "Spot_PnL_%": 0.992,
                 "Exit_Reason": "POST-TGT TRAIL EXIT",
-                "Strike_ATM": 900,
+                "Strike_ATM": 900.0,
                 "Opt_Entry": 8.86,
                 "Opt_Exit": 14.29,
                 "Qty": 2000,
@@ -117011,7 +117011,7 @@
                 "Spot_Exit": 323.14,
                 "Spot_PnL_%": 0.235,
                 "Exit_Reason": "ATR TRAIL EXIT",
-                "Strike_ATM": 324,
+                "Strike_ATM": 324.0,
                 "Opt_Entry": 2.54,
                 "Opt_Exit": 2.92,
                 "Qty": 7250,
@@ -117020,6 +117020,30 @@
                 "Total_Cost_Rs": 85.33,
                 "Net_PnL_Rs": 2669.67,
                 "Net_ROI_%": 14.5
+              },
+              {
+                "Trade_ID": "S3_S1_S1_2026-12-17_PNB_0940",
+                "Strategy": "S3_S1",
+                "Date": "2026-12-17",
+                "Symbol": "PNB",
+                "Tier": "Tier 3 (0.70%)",
+                "Setup": "S1:FLIP EMA9",
+                "Side": "CE",
+                "Entry_Time": "09:40",
+                "Exit_Time": "09:40",
+                "Spot_Entry": 144.59,
+                "Spot_Exit": 144.13,
+                "Spot_PnL_%": -0.32,
+                "Exit_Reason": "STOP LOSS",
+                "Strike_ATM": 145.0,
+                "Opt_Entry": 1.89,
+                "Opt_Exit": 1.67,
+                "Qty": 8000,
+                "Capital_Used": 15120.0,
+                "Gross_PnL_Rs": -1760.0,
+                "Total_Cost_Rs": 72.82,
+                "Net_PnL_Rs": -1832.82,
+                "Net_ROI_%": -12.12
               }
             ]
           }
@@ -117039,7 +117063,7 @@
             "Spot_Exit": 8326.29,
             "Spot_PnL_%": -0.224,
             "Exit_Reason": "STOP LOSS",
-            "Strike_ATM": 8358,
+            "Strike_ATM": 8358.0,
             "Opt_Entry": 67.0,
             "Opt_Exit": 58.15,
             "Qty": 200,
@@ -117063,7 +117087,7 @@
             "Spot_Exit": 12856.88,
             "Spot_PnL_%": -0.133,
             "Exit_Reason": "STOP LOSS",
-            "Strike_ATM": 12864,
+            "Strike_ATM": 12864.0,
             "Opt_Entry": 94.32,
             "Opt_Exit": 85.26,
             "Qty": 200,
@@ -117087,7 +117111,7 @@
             "Spot_Exit": 1345.22,
             "Spot_PnL_%": -0.088,
             "Exit_Reason": "STOP LOSS",
-            "Strike_ATM": 1351,
+            "Strike_ATM": 1351.0,
             "Opt_Entry": 26.12,
             "Opt_Exit": 25.52,
             "Qty": 700,
@@ -117111,7 +117135,7 @@
             "Spot_Exit": 2970.78,
             "Spot_PnL_%": -0.176,
             "Exit_Reason": "STOP LOSS",
-            "Strike_ATM": 2985,
+            "Strike_ATM": 2985.0,
             "Opt_Entry": 36.71,
             "Opt_Exit": 34.21,
             "Qty": 375,
@@ -117135,7 +117159,7 @@
             "Spot_Exit": 2351.42,
             "Spot_PnL_%": 0.05,
             "Exit_Reason": "ATR TRAIL EXIT",
-            "Strike_ATM": 2352,
+            "Strike_ATM": 2352.0,
             "Opt_Entry": 19.05,
             "Opt_Exit": 19.58,
             "Qty": 875,
@@ -117159,7 +117183,7 @@
             "Spot_Exit": 2402.35,
             "Spot_PnL_%": -0.169,
             "Exit_Reason": "STOP LOSS",
-            "Strike_ATM": 2400,
+            "Strike_ATM": 2400.0,
             "Opt_Entry": 16.3,
             "Opt_Exit": 14.37,
             "Qty": 1000,
@@ -117183,7 +117207,7 @@
             "Spot_Exit": 411.34,
             "Spot_PnL_%": -0.45,
             "Exit_Reason": "STOP LOSS",
-            "Strike_ATM": 414,
+            "Strike_ATM": 414.0,
             "Opt_Entry": 3.07,
             "Opt_Exit": 2.25,
             "Qty": 4850,
@@ -117207,7 +117231,7 @@
             "Spot_Exit": 1147.01,
             "Spot_PnL_%": -0.173,
             "Exit_Reason": "STOP LOSS",
-            "Strike_ATM": 1152,
+            "Strike_ATM": 1152.0,
             "Opt_Entry": 10.48,
             "Opt_Exit": 9.56,
             "Qty": 1800,
@@ -117216,30 +117240,6 @@
             "Total_Cost_Rs": 79.94,
             "Net_PnL_Rs": -1735.94,
             "Net_ROI_%": -9.2
-          },
-          {
-            "Trade_ID": "S3_S1_S1_2026-12-17_BANKNIFTY_0935",
-            "Strategy": "S3_S1",
-            "Date": "2026-12-17",
-            "Symbol": "BANKNIFTY",
-            "Tier": "Tier 1 (0.45%)",
-            "Setup": "S1:FLIP EMA9",
-            "Side": "PE",
-            "Entry_Time": "09:35",
-            "Exit_Time": "09:35",
-            "Spot_Entry": 62907.6,
-            "Spot_Exit": 63088.67,
-            "Spot_PnL_%": -0.288,
-            "Exit_Reason": "STOP LOSS",
-            "Strike_ATM": 63000,
-            "Opt_Entry": 409.56,
-            "Opt_Exit": 323.32,
-            "Qty": 30,
-            "Capital_Used": 12286.8,
-            "Gross_PnL_Rs": -2587.2,
-            "Total_Cost_Rs": 66.38,
-            "Net_PnL_Rs": -2653.58,
-            "Net_ROI_%": -21.6
           },
           {
             "Trade_ID": "S3_S1_S1_2026-12-17_ETERNAL_0935",
@@ -117255,7 +117255,7 @@
             "Spot_Exit": 404.35,
             "Spot_PnL_%": -0.049,
             "Exit_Reason": "ATR TRAIL EXIT",
-            "Strike_ATM": 404,
+            "Strike_ATM": 404.0,
             "Opt_Entry": 4.69,
             "Opt_Exit": 4.6,
             "Qty": 2425,
@@ -117279,7 +117279,7 @@
             "Spot_Exit": 1311.37,
             "Spot_PnL_%": 0.586,
             "Exit_Reason": "POST-TGT TRAIL EXIT",
-            "Strike_ATM": 1323,
+            "Strike_ATM": 1323.0,
             "Opt_Entry": 15.7,
             "Opt_Exit": 20.06,
             "Qty": 675,
@@ -117303,7 +117303,7 @@
             "Spot_Exit": 888.8,
             "Spot_PnL_%": 0.992,
             "Exit_Reason": "POST-TGT TRAIL EXIT",
-            "Strike_ATM": 900,
+            "Strike_ATM": 900.0,
             "Opt_Entry": 8.86,
             "Opt_Exit": 14.29,
             "Qty": 2000,
@@ -117327,7 +117327,7 @@
             "Spot_Exit": 323.14,
             "Spot_PnL_%": 0.235,
             "Exit_Reason": "ATR TRAIL EXIT",
-            "Strike_ATM": 324,
+            "Strike_ATM": 324.0,
             "Opt_Entry": 2.54,
             "Opt_Exit": 2.92,
             "Qty": 7250,
@@ -117336,6 +117336,30 @@
             "Total_Cost_Rs": 85.33,
             "Net_PnL_Rs": 2669.67,
             "Net_ROI_%": 14.5
+          },
+          {
+            "Trade_ID": "S3_S1_S1_2026-12-17_PNB_0940",
+            "Strategy": "S3_S1",
+            "Date": "2026-12-17",
+            "Symbol": "PNB",
+            "Tier": "Tier 3 (0.70%)",
+            "Setup": "S1:FLIP EMA9",
+            "Side": "CE",
+            "Entry_Time": "09:40",
+            "Exit_Time": "09:40",
+            "Spot_Entry": 144.59,
+            "Spot_Exit": 144.13,
+            "Spot_PnL_%": -0.32,
+            "Exit_Reason": "STOP LOSS",
+            "Strike_ATM": 145.0,
+            "Opt_Entry": 1.89,
+            "Opt_Exit": 1.67,
+            "Qty": 8000,
+            "Capital_Used": 15120.0,
+            "Gross_PnL_Rs": -1760.0,
+            "Total_Cost_Rs": 72.82,
+            "Net_PnL_Rs": -1832.82,
+            "Net_ROI_%": -12.12
           }
         ]
       }
@@ -117352,9 +117376,9 @@
         "wins": 4,
         "losses": 9,
         "win_rate": 30.77,
-        "gross_pnl": 1713.8,
-        "total_charges": 990.52,
-        "net_pnl": 723.28,
+        "gross_pnl": 2541.0,
+        "total_charges": 996.96,
+        "net_pnl": 1544.04,
         "risk_status": {
           "capital_cap": 100000.0,
           "available_capital": 100000.0,
@@ -117388,7 +117412,7 @@
                 "Spot_Exit": 8326.29,
                 "Spot_PnL_%": -0.224,
                 "Exit_Reason": "STOP LOSS",
-                "Strike_ATM": 8358,
+                "Strike_ATM": 8358.0,
                 "Opt_Entry": 67.0,
                 "Opt_Exit": 58.15,
                 "Qty": 200,
@@ -117412,7 +117436,7 @@
                 "Spot_Exit": 12856.88,
                 "Spot_PnL_%": -0.133,
                 "Exit_Reason": "STOP LOSS",
-                "Strike_ATM": 12864,
+                "Strike_ATM": 12864.0,
                 "Opt_Entry": 94.32,
                 "Opt_Exit": 85.26,
                 "Qty": 200,
@@ -117436,7 +117460,7 @@
                 "Spot_Exit": 1345.22,
                 "Spot_PnL_%": -0.088,
                 "Exit_Reason": "STOP LOSS",
-                "Strike_ATM": 1351,
+                "Strike_ATM": 1351.0,
                 "Opt_Entry": 26.12,
                 "Opt_Exit": 25.52,
                 "Qty": 700,
@@ -117460,7 +117484,7 @@
                 "Spot_Exit": 2970.78,
                 "Spot_PnL_%": -0.176,
                 "Exit_Reason": "STOP LOSS",
-                "Strike_ATM": 2985,
+                "Strike_ATM": 2985.0,
                 "Opt_Entry": 36.71,
                 "Opt_Exit": 34.21,
                 "Qty": 375,
@@ -117484,7 +117508,7 @@
                 "Spot_Exit": 2351.42,
                 "Spot_PnL_%": 0.05,
                 "Exit_Reason": "ATR TRAIL EXIT",
-                "Strike_ATM": 2352,
+                "Strike_ATM": 2352.0,
                 "Opt_Entry": 19.05,
                 "Opt_Exit": 19.58,
                 "Qty": 875,
@@ -117519,7 +117543,7 @@
                 "Spot_Exit": 2402.35,
                 "Spot_PnL_%": -0.169,
                 "Exit_Reason": "STOP LOSS",
-                "Strike_ATM": 2400,
+                "Strike_ATM": 2400.0,
                 "Opt_Entry": 16.3,
                 "Opt_Exit": 14.37,
                 "Qty": 1000,
@@ -117543,7 +117567,7 @@
                 "Spot_Exit": 411.34,
                 "Spot_PnL_%": -0.45,
                 "Exit_Reason": "STOP LOSS",
-                "Strike_ATM": 414,
+                "Strike_ATM": 414.0,
                 "Opt_Entry": 3.07,
                 "Opt_Exit": 2.25,
                 "Qty": 4850,
@@ -117567,7 +117591,7 @@
                 "Spot_Exit": 1147.01,
                 "Spot_PnL_%": -0.173,
                 "Exit_Reason": "STOP LOSS",
-                "Strike_ATM": 1152,
+                "Strike_ATM": 1152.0,
                 "Opt_Entry": 10.48,
                 "Opt_Exit": 9.56,
                 "Qty": 1800,
@@ -117584,34 +117608,10 @@
             "trades": 5,
             "wins": 3,
             "losses": 2,
-            "net_pnl": 13366.23,
-            "gross_pnl": 13752.55,
-            "charges": 386.32,
+            "net_pnl": 14186.99,
+            "gross_pnl": 14579.75,
+            "charges": 392.76,
             "items": [
-              {
-                "Trade_ID": "S1_S2_S3_S1_2026-12-17_BANKNIFTY_0935",
-                "Strategy": "S1_S2_S3",
-                "Date": "2026-12-17",
-                "Symbol": "BANKNIFTY",
-                "Tier": "Tier 1 (0.45%)",
-                "Setup": "S1:FLIP EMA9",
-                "Side": "PE",
-                "Entry_Time": "09:35",
-                "Exit_Time": "09:35",
-                "Spot_Entry": 62907.6,
-                "Spot_Exit": 63088.67,
-                "Spot_PnL_%": -0.288,
-                "Exit_Reason": "STOP LOSS",
-                "Strike_ATM": 63000,
-                "Opt_Entry": 409.56,
-                "Opt_Exit": 323.32,
-                "Qty": 30,
-                "Capital_Used": 12286.8,
-                "Gross_PnL_Rs": -2587.2,
-                "Total_Cost_Rs": 66.38,
-                "Net_PnL_Rs": -2653.58,
-                "Net_ROI_%": -21.6
-              },
               {
                 "Trade_ID": "S1_S2_S3_S1_2026-12-17_ETERNAL_0935",
                 "Strategy": "S1_S2_S3",
@@ -117626,7 +117626,7 @@
                 "Spot_Exit": 404.35,
                 "Spot_PnL_%": -0.049,
                 "Exit_Reason": "ATR TRAIL EXIT",
-                "Strike_ATM": 404,
+                "Strike_ATM": 404.0,
                 "Opt_Entry": 4.69,
                 "Opt_Exit": 4.6,
                 "Qty": 2425,
@@ -117650,7 +117650,7 @@
                 "Spot_Exit": 1311.37,
                 "Spot_PnL_%": 0.586,
                 "Exit_Reason": "POST-TGT TRAIL EXIT",
-                "Strike_ATM": 1323,
+                "Strike_ATM": 1323.0,
                 "Opt_Entry": 15.7,
                 "Opt_Exit": 20.06,
                 "Qty": 675,
@@ -117674,7 +117674,7 @@
                 "Spot_Exit": 888.8,
                 "Spot_PnL_%": 0.992,
                 "Exit_Reason": "POST-TGT TRAIL EXIT",
-                "Strike_ATM": 900,
+                "Strike_ATM": 900.0,
                 "Opt_Entry": 8.86,
                 "Opt_Exit": 14.29,
                 "Qty": 2000,
@@ -117698,7 +117698,7 @@
                 "Spot_Exit": 323.14,
                 "Spot_PnL_%": 0.235,
                 "Exit_Reason": "ATR TRAIL EXIT",
-                "Strike_ATM": 324,
+                "Strike_ATM": 324.0,
                 "Opt_Entry": 2.54,
                 "Opt_Exit": 2.92,
                 "Qty": 7250,
@@ -117707,6 +117707,30 @@
                 "Total_Cost_Rs": 85.33,
                 "Net_PnL_Rs": 2669.67,
                 "Net_ROI_%": 14.5
+              },
+              {
+                "Trade_ID": "S1_S2_S3_S1_2026-12-17_PNB_0940",
+                "Strategy": "S1_S2_S3",
+                "Date": "2026-12-17",
+                "Symbol": "PNB",
+                "Tier": "Tier 3 (0.70%)",
+                "Setup": "S1:FLIP EMA9",
+                "Side": "CE",
+                "Entry_Time": "09:40",
+                "Exit_Time": "09:40",
+                "Spot_Entry": 144.59,
+                "Spot_Exit": 144.13,
+                "Spot_PnL_%": -0.32,
+                "Exit_Reason": "STOP LOSS",
+                "Strike_ATM": 145.0,
+                "Opt_Entry": 1.89,
+                "Opt_Exit": 1.67,
+                "Qty": 8000,
+                "Capital_Used": 15120.0,
+                "Gross_PnL_Rs": -1760.0,
+                "Total_Cost_Rs": 72.82,
+                "Net_PnL_Rs": -1832.82,
+                "Net_ROI_%": -12.12
               }
             ]
           }
@@ -117726,7 +117750,7 @@
             "Spot_Exit": 8326.29,
             "Spot_PnL_%": -0.224,
             "Exit_Reason": "STOP LOSS",
-            "Strike_ATM": 8358,
+            "Strike_ATM": 8358.0,
             "Opt_Entry": 67.0,
             "Opt_Exit": 58.15,
             "Qty": 200,
@@ -117750,7 +117774,7 @@
             "Spot_Exit": 12856.88,
             "Spot_PnL_%": -0.133,
             "Exit_Reason": "STOP LOSS",
-            "Strike_ATM": 12864,
+            "Strike_ATM": 12864.0,
             "Opt_Entry": 94.32,
             "Opt_Exit": 85.26,
             "Qty": 200,
@@ -117774,7 +117798,7 @@
             "Spot_Exit": 1345.22,
             "Spot_PnL_%": -0.088,
             "Exit_Reason": "STOP LOSS",
-            "Strike_ATM": 1351,
+            "Strike_ATM": 1351.0,
             "Opt_Entry": 26.12,
             "Opt_Exit": 25.52,
             "Qty": 700,
@@ -117798,7 +117822,7 @@
             "Spot_Exit": 2970.78,
             "Spot_PnL_%": -0.176,
             "Exit_Reason": "STOP LOSS",
-            "Strike_ATM": 2985,
+            "Strike_ATM": 2985.0,
             "Opt_Entry": 36.71,
             "Opt_Exit": 34.21,
             "Qty": 375,
@@ -117822,7 +117846,7 @@
             "Spot_Exit": 2351.42,
             "Spot_PnL_%": 0.05,
             "Exit_Reason": "ATR TRAIL EXIT",
-            "Strike_ATM": 2352,
+            "Strike_ATM": 2352.0,
             "Opt_Entry": 19.05,
             "Opt_Exit": 19.58,
             "Qty": 875,
@@ -117846,7 +117870,7 @@
             "Spot_Exit": 2402.35,
             "Spot_PnL_%": -0.169,
             "Exit_Reason": "STOP LOSS",
-            "Strike_ATM": 2400,
+            "Strike_ATM": 2400.0,
             "Opt_Entry": 16.3,
             "Opt_Exit": 14.37,
             "Qty": 1000,
@@ -117870,7 +117894,7 @@
             "Spot_Exit": 411.34,
             "Spot_PnL_%": -0.45,
             "Exit_Reason": "STOP LOSS",
-            "Strike_ATM": 414,
+            "Strike_ATM": 414.0,
             "Opt_Entry": 3.07,
             "Opt_Exit": 2.25,
             "Qty": 4850,
@@ -117894,7 +117918,7 @@
             "Spot_Exit": 1147.01,
             "Spot_PnL_%": -0.173,
             "Exit_Reason": "STOP LOSS",
-            "Strike_ATM": 1152,
+            "Strike_ATM": 1152.0,
             "Opt_Entry": 10.48,
             "Opt_Exit": 9.56,
             "Qty": 1800,
@@ -117903,30 +117927,6 @@
             "Total_Cost_Rs": 79.94,
             "Net_PnL_Rs": -1735.94,
             "Net_ROI_%": -9.2
-          },
-          {
-            "Trade_ID": "S1_S2_S3_S1_2026-12-17_BANKNIFTY_0935",
-            "Strategy": "S1_S2_S3",
-            "Date": "2026-12-17",
-            "Symbol": "BANKNIFTY",
-            "Tier": "Tier 1 (0.45%)",
-            "Setup": "S1:FLIP EMA9",
-            "Side": "PE",
-            "Entry_Time": "09:35",
-            "Exit_Time": "09:35",
-            "Spot_Entry": 62907.6,
-            "Spot_Exit": 63088.67,
-            "Spot_PnL_%": -0.288,
-            "Exit_Reason": "STOP LOSS",
-            "Strike_ATM": 63000,
-            "Opt_Entry": 409.56,
-            "Opt_Exit": 323.32,
-            "Qty": 30,
-            "Capital_Used": 12286.8,
-            "Gross_PnL_Rs": -2587.2,
-            "Total_Cost_Rs": 66.38,
-            "Net_PnL_Rs": -2653.58,
-            "Net_ROI_%": -21.6
           },
           {
             "Trade_ID": "S1_S2_S3_S1_2026-12-17_ETERNAL_0935",
@@ -117942,7 +117942,7 @@
             "Spot_Exit": 404.35,
             "Spot_PnL_%": -0.049,
             "Exit_Reason": "ATR TRAIL EXIT",
-            "Strike_ATM": 404,
+            "Strike_ATM": 404.0,
             "Opt_Entry": 4.69,
             "Opt_Exit": 4.6,
             "Qty": 2425,
@@ -117966,7 +117966,7 @@
             "Spot_Exit": 1311.37,
             "Spot_PnL_%": 0.586,
             "Exit_Reason": "POST-TGT TRAIL EXIT",
-            "Strike_ATM": 1323,
+            "Strike_ATM": 1323.0,
             "Opt_Entry": 15.7,
             "Opt_Exit": 20.06,
             "Qty": 675,
@@ -117990,7 +117990,7 @@
             "Spot_Exit": 888.8,
             "Spot_PnL_%": 0.992,
             "Exit_Reason": "POST-TGT TRAIL EXIT",
-            "Strike_ATM": 900,
+            "Strike_ATM": 900.0,
             "Opt_Entry": 8.86,
             "Opt_Exit": 14.29,
             "Qty": 2000,
@@ -118014,7 +118014,7 @@
             "Spot_Exit": 323.14,
             "Spot_PnL_%": 0.235,
             "Exit_Reason": "ATR TRAIL EXIT",
-            "Strike_ATM": 324,
+            "Strike_ATM": 324.0,
             "Opt_Entry": 2.54,
             "Opt_Exit": 2.92,
             "Qty": 7250,
@@ -118023,6 +118023,30 @@
             "Total_Cost_Rs": 85.33,
             "Net_PnL_Rs": 2669.67,
             "Net_ROI_%": 14.5
+          },
+          {
+            "Trade_ID": "S1_S2_S3_S1_2026-12-17_PNB_0940",
+            "Strategy": "S1_S2_S3",
+            "Date": "2026-12-17",
+            "Symbol": "PNB",
+            "Tier": "Tier 3 (0.70%)",
+            "Setup": "S1:FLIP EMA9",
+            "Side": "CE",
+            "Entry_Time": "09:40",
+            "Exit_Time": "09:40",
+            "Spot_Entry": 144.59,
+            "Spot_Exit": 144.13,
+            "Spot_PnL_%": -0.32,
+            "Exit_Reason": "STOP LOSS",
+            "Strike_ATM": 145.0,
+            "Opt_Entry": 1.89,
+            "Opt_Exit": 1.67,
+            "Qty": 8000,
+            "Capital_Used": 15120.0,
+            "Gross_PnL_Rs": -1760.0,
+            "Total_Cost_Rs": 72.82,
+            "Net_PnL_Rs": -1832.82,
+            "Net_ROI_%": -12.12
           }
         ]
       }
