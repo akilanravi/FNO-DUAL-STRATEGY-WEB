@@ -56,28 +56,32 @@ STATE_JSON_FILE    = DATA_DIR / "engine_state.json"
 WEB_DATA_JSON      = DOCS_DIR / "data.json"
 
 # Per-Strategy / Per-Combo Capital & Daily Risk Rules
-STRATEGY_CAPITAL_CAP       = 100000.0  # Rs 1,00,000 initial capital per strategy/combo (compounds day-to-day)
-CAPITAL_PER_TRADE          = 20000.0   # Rs 20,000 target per option slot
-MAX_DAILY_TRADES_PER_STRAT = 5         # Max trades per strategy/combo per day
+STRATEGY_CAPITAL_CAP       = 100000.0  # Rs 1,00,000 max starting/allocated capital per strategy/combo per day
+CAPITAL_PER_TRADE          = 20000.0   # Rs 20,000 target per option slot (within Rs 1,00,000 pool)
+MAX_DAILY_TRADES_PER_STRAT = 5         # 4 to 5 max trades per strategy/combo per day
 MAX_CONSECUTIVE_LOSSES     = 2         # Close day after 2 continuous losses
 MAX_TRADES_PER_SYM_DAY     = 3         # Matches Pine maxDailyTrd = 3
 LAST_ENTRY_HOUR            = 14
 LAST_ENTRY_MIN             = 15
 EOD_HOUR, EOD_MIN          = 15, 15
 
-
+# ENTRY START GATES — must equal the Pine scripts (minutes after the 09:15 NSE open, compared with
+# the 5-min BAR OPEN time, which is also what Pine prints on the chart):
+#   Pine "S1+S2 time" indicator : mins_open >= 5   -> first allowed bar = 09:20 (S1 and S2)
+#   Pine "S3 with time" strategy: mins_open >= 16  -> first allowed bar = 09:35
+# The old values here (S1=16, S2=25) silently pushed every S1 entry to >= 09:35 and every S2 entry to
+# >= 09:40, so a Pine signal on the 09:30 bar could never show up on the web page at 09:30.
+# Override per workflow with env vars S1_START_MINS / S2_START_MINS / S3_START_MINS if needed.
 def _env_int(name: str, default: int) -> int:
     try:
         return int(os.environ.get(name, str(default)).strip() or default)
     except ValueError:
         return default
 
-
 MIN_START_MINS_ALL = 5
 S1_START_MINS      = _env_int("S1_START_MINS", 5)
 S2_START_MINS      = _env_int("S2_START_MINS", 5)
 S3_START_MINS      = _env_int("S3_START_MINS", 16)
-
 
 def first_entry_bar_label(start_mins: int) -> str:
     """HH:MM of the first 5-min bar (by bar-open time) allowed by a start gate."""
@@ -85,10 +89,12 @@ def first_entry_bar_label(start_mins: int) -> str:
     m = ((m + 4) // 5) * 5
     return f"{m // 60:02d}:{m % 60:02d}"
 
-
-EARLY_OPEN_ENTRY     = os.environ.get("LIVE_EARLY_OPEN_ENTRY", "true").strip().lower() in ("1", "true", "yes", "on")
-LIVE_SCAN_OFFSET_SEC = _env_int("LIVE_SCAN_OFFSET_SEC", 3)
-LIVE_LOOP_MAX_MIN    = _env_int("LIVE_LOOP_MAX_MIN", 0)
+# LIVE: show open-price entries (EMA9 retest / FLIP EMA9) the moment the new 5-min bar OPENS,
+# instead of one full bar later when it has closed. Only the bar's OPEN is used (no partial
+# high/low/close), so nothing can repaint. SMC OB/FVG entries are close-based and still wait for the close.
+EARLY_OPEN_ENTRY   = os.environ.get("LIVE_EARLY_OPEN_ENTRY", "true").strip().lower() in ("1", "true", "yes", "on")
+LIVE_SCAN_OFFSET_SEC = _env_int("LIVE_SCAN_OFFSET_SEC", 3)   # seconds after each 5-min boundary to start a scan
+LIVE_LOOP_MAX_MIN    = _env_int("LIVE_LOOP_MAX_MIN", 0)      # 0 = run until 15:20; else stop the loop after N minutes
 
 # Exact Pine Script v5 Shared Parameters
 ST_PERIOD          = 10
@@ -163,7 +169,7 @@ USE_VWAP_SL_CAP    = os.environ.get("USE_VWAP_SL_CAP", "true").strip().lower() i
 USE_ST_SL_CAP      = os.environ.get("USE_ST_SL_CAP", "true").strip().lower() in ("1", "true", "yes", "on")
 
 # ==========================================
-# 1B. NEGATIVE ENTRY-TIME BLOCKLIST
+# 1B. NEGATIVE ENTRY-TIME BLOCKLIST (FROM EXACT ENTRY TIME MATRIX)
 # ==========================================
 BLOCKED_ENTRY_TIMES = {
     1: {
@@ -429,6 +435,7 @@ def fetch_dhan_intraday_5m(inst_info: dict, days_back: int = 5, drop_unclosed_ba
             last_bar_end = df["datetime"].iloc[-1] + timedelta(minutes=5)
             if now_ist < last_bar_end:
                 if EARLY_OPEN_ENTRY:
+                    # Keep the forming bar but expose ONLY its open price (flat bar, zero volume).
                     li = df.index[-1]
                     o  = float(df.at[li, "open"])
                     df.loc[li, ["high", "low", "close"]] = o
@@ -566,8 +573,7 @@ def calc_atm_option_leg(
     opt_ent   = round(bs_option_price(spot_entry, strike, dte_entry, iv, side), 2)
     opt_ext   = round(bs_option_price(spot_exit,  strike, dte_exit,  iv, side), 2)
 
-    # Full carried-over available capital is eligible for slot sizing
-    usable_cap   = max(0.0, float(available_strat_cap))
+    usable_cap   = max(0.0, min(float(available_strat_cap), STRATEGY_CAPITAL_CAP))
     slot_budget  = min(CAPITAL_PER_TRADE, usable_cap)
     cost_per_lot = max(opt_ent * lot, 0.01)
 
@@ -901,6 +907,7 @@ def extract_symbol_raw_events(sym: str, df_prep: pd.DataFrame, lot_size: int, st
         hhmm_str = dt.strftime("%H:%M")
         entry_time_allowed = not (USE_ENTRY_TIME_BLOCKLIST and (hhmm_str in BLOCKED_ENTRY_TIMES.get(strat_id, set())))
 
+        # ---- S3 pending entry: SMC setup was judged on candle i-1 (completed) -> enter now, at THIS candle's OPEN ----
         if pending_smc is not None:
             ps, pending_smc = pending_smc, None
             if ps["bar"] == i - 1 and ps["day"] == d and trade_state == 0 and not is_eod_bar:
@@ -914,10 +921,8 @@ def extract_symbol_raw_events(sym: str, df_prep: pd.DataFrame, lot_size: int, st
                 entry_side, entry_setup, entry_px, sl_px = ps["side"], ps["setup"], ep, sp
                 tp_reached, is_trailing, peak_px = False, False, ep
                 entry_dt, entry_iv, entry_bar_idx, entry_at_open = dt, float(ivs[i - 1]), i, True
-                last_day_signal = {
-                    "side": ps["side"], "setup": entry_setup, "entry_px": round(entry_px, 2),
-                    "sl_px": round(sl_px, 2), "tp_px": round(tp_px, 2), "entry_time": dt.strftime("%H:%M")
-                }
+                last_day_signal = {"side": ps["side"], "setup": entry_setup, "entry_px": round(entry_px, 2),
+                                   "sl_px": round(sl_px, 2), "tp_px": round(tp_px, 2), "entry_time": dt.strftime("%H:%M")}
 
         if trade_state == 0 and in_entry_time and entry_time_allowed and sym_daily_trades < MAX_TRADES_PER_SYM_DAY and not is_eod_bar:
             if not np.isnan(atrs[i - 1]) and not np.isnan(cpr_t[i]) and not np.isnan(st_v[i - 1]) and not np.isnan(adxs[i - 1]):
@@ -1034,6 +1039,7 @@ def extract_symbol_raw_events(sym: str, df_prep: pd.DataFrame, lot_size: int, st
                         trig_pe = True
                         setup_tag = f"SMC OB {sc_pe}/4" if s3_ob_pe else f"SMC FVG {sc_pe}/4"
 
+                # Forming (just-opened) bar: only open-price setups may fire; close-based SMC entries wait for the close
                 if forming_last and i == n - 1 and (trig_ce or trig_pe) and (setup_tag.startswith("SMC OB") or setup_tag.startswith("SMC FVG")):
                     trig_ce = False
                     trig_pe = False
@@ -1098,6 +1104,7 @@ def extract_symbol_raw_events(sym: str, df_prep: pd.DataFrame, lot_size: int, st
                         "entry_time": entry_dt.strftime("%H:%M"),
                     }
                     if is_smc_close and S3_NEXT_CANDLE_ENTRY:
+                        # SMC signal judged on the COMPLETED candle -> the position starts at the NEXT candle's open
                         pending_smc = {"side": "CE", "setup": setup_tag, "sp": float(sp), "bar": i, "day": d}
                         trade_state = 0
                         entry_px, sl_px, tp_px = np.nan, np.nan, np.nan
@@ -1163,6 +1170,7 @@ def extract_symbol_raw_events(sym: str, df_prep: pd.DataFrame, lot_size: int, st
                         "entry_time": entry_dt.strftime("%H:%M"),
                     }
                     if is_smc_close and S3_NEXT_CANDLE_ENTRY:
+                        # SMC signal judged on the COMPLETED candle -> the position starts at the NEXT candle's open
                         pending_smc = {"side": "PE", "setup": setup_tag, "sp": float(sp), "bar": i, "day": d}
                         trade_state = 0
                         entry_px, sl_px, tp_px = np.nan, np.nan, np.nan
@@ -1328,13 +1336,16 @@ def extract_symbol_raw_events(sym: str, df_prep: pd.DataFrame, lot_size: int, st
 
 
 # ==========================================
-# 6B. PINE-EXACT S1 / S2 ENGINE
+# 6B. PINE-EXACT S1 / S2 ENGINE  (mirror of "strategy-1&2 time" Pine indicator)
+#     Setup is judged on the COMPLETED candle T; the entry appears on candle T+1 at its OPEN.
+#     SL / target / trailing = the same GitHub rules that are now in the Pine file.
+#     S12_SIGNAL_MODEL=pine (default) | legacy  -> "legacy" keeps the old strict 3-candle engine.
 # ==========================================
 S12_SIGNAL_MODEL = os.environ.get("S12_SIGNAL_MODEL", "pine").strip().lower()
 S3_NEXT_CANDLE_ENTRY = os.environ.get("S3_NEXT_CANDLE_ENTRY", "true").strip().lower() in ("1", "true", "yes", "on")
 
-
 def _pcfg(name: str, default):
+    """Pine input override: env PINE_<NAME>. Defaults = the defaults of the Pine indicator file."""
     v = os.environ.get("PINE_" + name)
     if v is None or str(v).strip() == "":
         return default
@@ -1343,11 +1354,10 @@ def _pcfg(name: str, default):
         return v.lower() in ("1", "true", "yes", "on")
     return type(default)(v)
 
-
 PINE_LAST_ENTRY_HHMM = _pcfg("LAST_ENTRY_HHMM", 1415)
 PINE_EOD_HHMM        = _pcfg("EOD_HHMM", 1515)
 PINE_MAX_SIG_DAY     = _pcfg("MAX_SIG_DAY", 5)
-PINE_USE_BLOCKLIST   = _pcfg("USE_BLOCKLIST", False)
+PINE_USE_BLOCKLIST   = _pcfg("USE_BLOCKLIST", False)   # OFF: the old time list was mined on the old engine and HURTS this setup (tested). Must equal the Pine indicator toggle
 PINE_BLOCKED = {
     1: {t.strip() for t in "09:45,09:50,10:00,10:15,10:25,10:30,10:35,10:40,10:50,10:55,11:00,11:10,11:15,11:30,11:35,11:55,12:20,12:30,14:10".split(",")},
     2: {t.strip() for t in "09:45,10:05,10:15,10:30,10:40,10:55,11:00,11:10,11:25,11:35,11:55,12:00,12:10,12:20,12:25,12:30,12:40,12:50,12:55,13:10,13:35,13:45,14:05,14:10".split(",")},
@@ -1377,15 +1387,14 @@ PINE_USE_CPR      = _pcfg("USE_CPR", True)
 PINE_RSI_BULL     = _pcfg("RSI_BULL", 55.0)
 PINE_RSI_BEAR     = _pcfg("RSI_BEAR", 45.0)
 PINE_USE_NIFTY_S2 = _pcfg("USE_NIFTY_S2", True)
+PINE_TICK         = 0.05
 
 
 def extract_pine_s12_events(sym: str, df_prep: pd.DataFrame, lot_size: int, strat_id: int) -> tuple:
     tier_name, tgt_pct = get_symbol_tier_info(sym)
     n = len(df_prep)
-    idle = {
-        "symbol": sym, "tier": tier_name, "ltp": 0.0, "status": "IDLE", "side": "-", "setup": "-",
-        "entry_px": None, "sl_px": None, "tp_px": None, "signal_time": "-", "entry_time": "-", "live_pnl_pct": 0.0
-    }
+    idle = {"symbol": sym, "tier": tier_name, "ltp": 0.0, "status": "IDLE", "side": "-", "setup": "-",
+            "entry_px": None, "sl_px": None, "tp_px": None, "signal_time": "-", "entry_time": "-", "live_pnl_pct": 0.0}
     if n < 30:
         return [], idle
 
@@ -1403,11 +1412,11 @@ def extract_pine_s12_events(sym: str, df_prep: pd.DataFrame, lot_size: int, stra
     ivs = df_prep["iv"].to_numpy()
     dts, dates = df_prep["datetime"].tolist(), df_prep["date"].tolist()
 
-    is_s1     = (strat_id == 1)
-    sl_mult   = S1_SL_MULT if is_s1 else S2_SL_MULT
-    max_sl_pc = S1_MAX_SL_PCT if is_s1 else S2_MAX_SL_PCT
-    be_offset = S1_BE_LOCK_PCT if is_s1 else S2_BE_LOCK_PCT
-    blocked   = PINE_BLOCKED[strat_id]
+    is_s1       = (strat_id == 1)
+    sl_mult     = S1_SL_MULT if is_s1 else S2_SL_MULT
+    max_sl_pc   = S1_MAX_SL_PCT if is_s1 else S2_MAX_SL_PCT
+    be_offset   = S1_BE_LOCK_PCT if is_s1 else S2_BE_LOCK_PCT
+    blocked     = PINE_BLOCKED[strat_id]
 
     flip_bar_up, flip_bar_dn = -999, -999
     flip_up_used = flip_dn_used = False
@@ -1421,6 +1430,9 @@ def extract_pine_s12_events(sym: str, df_prep: pd.DataFrame, lot_size: int, stra
     pend_flip_ce = pend_flip_pe = False
     raw_trades, last_day_signal = [], None
 
+    def _lt(a, b):            # Pine-style comparison: any NaN -> False
+        return (not np.isnan(a)) and (not np.isnan(b)) and a < b
+
     for i in range(25, n):
         dt, d = dts[i], dates[i]
         if cur_day != d:
@@ -1433,11 +1445,13 @@ def extract_pine_s12_events(sym: str, df_prep: pd.DataFrame, lot_size: int, stra
         is_eod    = hhmm >= PINE_EOD_HHMM
         hm_str    = dt.strftime("%H:%M")
 
+        # ---- SuperTrend flip bookkeeping (Pine section 4) ----
         if st_d[i] < 0 and st_d[i - 1] >= 0:
             flip_bar_up, flip_up_used = i, False
         if st_d[i] > 0 and st_d[i - 1] <= 0:
             flip_bar_dn, flip_dn_used = i, False
 
+        # ---- SETUP on the completed candle i (Pine section 5) ----
         a = atrs[i]
         sig_ce = sig_pe = False
         flp_ce = flp_pe = False
@@ -1481,7 +1495,7 @@ def extract_pine_s12_events(sym: str, df_prep: pd.DataFrame, lot_size: int, stra
                       and not (PINE_USE_BLOCKLIST and hm_str in blocked)
 
             shd_ce = shd_pe = True
-            if not is_s1:
+            if not is_s1:      # Strategy 2 shield: 20 EMA slope + RSI (+ NIFTY alignment)
                 shd_ce = closes[i] > ema20s[i] and ema20s[i] > ema20s[i - 1] and (not np.isnan(rsis[i])) and rsis[i] >= PINE_RSI_BULL and ((not PINE_USE_NIFTY_S2) or bool(n_bull[i]))
                 shd_pe = closes[i] < ema20s[i] and ema20s[i] < ema20s[i - 1] and (not np.isnan(rsis[i])) and rsis[i] <= PINE_RSI_BEAR and ((not PINE_USE_NIFTY_S2) or bool(n_bear[i]))
 
@@ -1490,13 +1504,14 @@ def extract_pine_s12_events(sym: str, df_prep: pd.DataFrame, lot_size: int, stra
             sig_ce = time_ok and htf_bull and shd_ce and base_ce
             sig_pe = time_ok and htf_bear and shd_pe and base_pe
 
+        # ---- ENTRY at THIS candle's OPEN, from the setup completed on the previous candle (Pine section 6) ----
         trig_ce = pend_ce and trade_state == 0 and day_cnt < PINE_MAX_SIG_DAY and not is_eod
         trig_pe = pend_pe and trade_state == 0 and day_cnt < PINE_MAX_SIG_DAY and not is_eod and not trig_ce
         atr_p, vw_p, st_p = atrs[i - 1], vwaps[i - 1], st_v[i - 1]
 
         if trig_ce and not np.isnan(atr_p):
-            ep = float(opens[i])
-            sp = float(min(lows[i - 1], lows[i - 2])) - atr_p * sl_mult
+            ep   = float(opens[i])
+            sp   = float(min(lows[i - 1], lows[i - 2])) - atr_p * sl_mult
             if USE_SL_TIGHTENER and sp < ep:
                 tight = ep - (ep - sp) * SL_TIGHTEN_FACTOR
                 if USE_VWAP_SL_CAP and (not np.isnan(vw_p)) and vw_p < ep and vw_p > tight:
@@ -1518,14 +1533,12 @@ def extract_pine_s12_events(sym: str, df_prep: pd.DataFrame, lot_size: int, stra
             if pend_flip_ce:
                 flip_up_used = True
             day_cnt += 1
-            last_day_signal = {
-                "side": "CE", "setup": entry_setup, "entry_px": round(entry_px, 2),
-                "sl_px": round(sl_px, 2), "tp_px": round(tp_px, 2), "entry_time": hm_str
-            }
+            last_day_signal = {"side": "CE", "setup": entry_setup, "entry_px": round(entry_px, 2),
+                               "sl_px": round(sl_px, 2), "tp_px": round(tp_px, 2), "entry_time": hm_str}
 
         elif trig_pe and not np.isnan(atr_p):
-            ep = float(opens[i])
-            sp = float(max(highs[i - 1], highs[i - 2])) + atr_p * sl_mult
+            ep   = float(opens[i])
+            sp   = float(max(highs[i - 1], highs[i - 2])) + atr_p * sl_mult
             if USE_SL_TIGHTENER and sp > ep:
                 tight = ep + (sp - ep) * SL_TIGHTEN_FACTOR
                 if USE_VWAP_SL_CAP and (not np.isnan(vw_p)) and vw_p > ep and vw_p < tight:
@@ -1547,11 +1560,10 @@ def extract_pine_s12_events(sym: str, df_prep: pd.DataFrame, lot_size: int, stra
             if pend_flip_pe:
                 flip_dn_used = True
             day_cnt += 1
-            last_day_signal = {
-                "side": "PE", "setup": entry_setup, "entry_px": round(entry_px, 2),
-                "sl_px": round(sl_px, 2), "tp_px": round(tp_px, 2), "entry_time": hm_str
-            }
+            last_day_signal = {"side": "PE", "setup": entry_setup, "entry_px": round(entry_px, 2),
+                               "sl_px": round(sl_px, 2), "tp_px": round(tp_px, 2), "entry_time": hm_str}
 
+        # ---- EXIT / TRAILING (same order as the engine & the Pine file; this candle's own range counts) ----
         if trade_state != 0:
             long_ = trade_state == 1
             if long_:
@@ -1583,33 +1595,27 @@ def extract_pine_s12_events(sym: str, df_prep: pd.DataFrame, lot_size: int, stra
                     "Entry_Time": entry_dt.strftime("%H:%M"), "Exit_Time": dt.strftime("%H:%M"),
                     "Hold_Mins": max((dt - entry_dt).total_seconds() / 60.0, 5.0), "IV": entry_iv,
                     "Spot_Entry": round(entry_px, 2), "Spot_Exit": round(exit_px, 2),
-                    "Spot_PnL_%": round(pnl, 3), "Exit_Reason": exit_reason
-                })
+                    "Spot_PnL_%": round(pnl, 3), "Exit_Reason": exit_reason})
                 trade_state = 0
             elif tp_reached:
                 if long_:
-                    peak_px = max(peak_px, float(highs[i]))
-                    pt = peak_px - float(atrs[i]) * POST_TGT_MUL
-                    if pt > sl_px:
-                        sl_px = pt
+                    peak_px = max(peak_px, float(highs[i])); pt = peak_px - float(atrs[i]) * POST_TGT_MUL
+                    if pt > sl_px: sl_px = pt
                 else:
-                    peak_px = min(peak_px, float(lows[i]))
-                    pt = peak_px + float(atrs[i]) * POST_TGT_MUL
-                    if pt < sl_px:
-                        sl_px = pt
+                    peak_px = min(peak_px, float(lows[i]));  pt = peak_px + float(atrs[i]) * POST_TGT_MUL
+                    if pt < sl_px: sl_px = pt
             elif PRE_TGT_TRAIL:
                 gain = ((highs[i] - entry_px) if long_ else (entry_px - lows[i])) / entry_px * 100.0
                 if gain >= TRAIL_ACT_PCT:
                     is_trailing = True
                     if long_:
                         nt = max(float(closes[i]) - float(atrs[i]) * ATR_TRAIL_MUL, entry_px * (1.0 + be_offset / 100.0))
-                        if nt > sl_px:
-                            sl_px = nt
+                        if nt > sl_px: sl_px = nt
                     else:
                         nt = min(float(closes[i]) + float(atrs[i]) * ATR_TRAIL_MUL, entry_px * (1.0 - be_offset / 100.0))
-                        if nt < sl_px:
-                            sl_px = nt
+                        if nt < sl_px: sl_px = nt
 
+        # ---- the setup completed on THIS candle becomes the pending entry for the NEXT candle ----
         pend_ce, pend_pe = sig_ce, sig_pe
         pend_flip_ce, pend_flip_pe = flp_ce, flp_pe
 
@@ -1619,25 +1625,22 @@ def extract_pine_s12_events(sym: str, df_prep: pd.DataFrame, lot_size: int, stra
     if trade_state != 0 and is_today_bar:
         long_ = trade_state == 1
         live = ((last_ltp - entry_px) if long_ else (entry_px - last_ltp)) / entry_px * 100.0
-        block = {
-            "symbol": sym, "tier": tier_name, "ltp": last_ltp, "status": "ACTIVE_CE" if long_ else "ACTIVE_PE",
-            "side": "CE" if long_ else "PE", "setup": entry_setup, "entry_px": round(entry_px, 2),
-            "sl_px": round(sl_px, 2), "tp_px": round(tp_px, 2), "entry_time": entry_dt.strftime("%H:%M"),
-            "live_pnl_pct": round(live, 2)
-        }
+        block = {"symbol": sym, "tier": tier_name, "ltp": last_ltp, "status": "ACTIVE_CE" if long_ else "ACTIVE_PE",
+                 "side": "CE" if long_ else "PE", "setup": entry_setup, "entry_px": round(entry_px, 2),
+                 "sl_px": round(sl_px, 2), "tp_px": round(tp_px, 2), "entry_time": entry_dt.strftime("%H:%M"),
+                 "live_pnl_pct": round(live, 2)}
     elif last_day_signal is not None and is_today_bar:
-        block = {
-            "symbol": sym, "tier": tier_name, "ltp": last_ltp, "status": "CLOSED_TODAY",
-            "side": last_day_signal["side"], "setup": last_day_signal["setup"], "entry_px": last_day_signal["entry_px"],
-            "sl_px": last_day_signal["sl_px"], "tp_px": last_day_signal["tp_px"], "entry_time": last_day_signal["entry_time"],
-            "live_pnl_pct": 0.0
-        }
+        block = {"symbol": sym, "tier": tier_name, "ltp": last_ltp, "status": "CLOSED_TODAY",
+                 "side": last_day_signal["side"], "setup": last_day_signal["setup"], "entry_px": last_day_signal["entry_px"],
+                 "sl_px": last_day_signal["sl_px"], "tp_px": last_day_signal["tp_px"], "entry_time": last_day_signal["entry_time"],
+                 "live_pnl_pct": 0.0}
     else:
         block = dict(idle, ltp=last_ltp)
     return raw_trades, block
 
 
 def extract_events_for_strategy(sym: str, df_prep: pd.DataFrame, lot_size: int, strat_id: int) -> tuple:
+    """S1/S2 -> Pine-exact engine (default); S3 and legacy mode -> the original engine."""
     if strat_id in (1, 2) and S12_SIGNAL_MODEL == "pine":
         return extract_pine_s12_events(sym, df_prep, lot_size, strat_id)
     return extract_symbol_raw_events(sym, df_prep, lot_size, strat_id)
@@ -1646,7 +1649,6 @@ def extract_events_for_strategy(sym: str, df_prep: pd.DataFrame, lot_size: int, 
 def apply_strategy_daily_risk(raw_trades: list, blocks_map: dict, label_id: str, today_str: str) -> tuple:
     empty_meta = {
         "capital_cap": STRATEGY_CAPITAL_CAP,
-        "day_start_capital": STRATEGY_CAPITAL_CAP,
         "available_capital": STRATEGY_CAPITAL_CAP,
         "trades_today": 0,
         "max_trades": MAX_DAILY_TRADES_PER_STRAT,
@@ -1656,130 +1658,109 @@ def apply_strategy_daily_risk(raw_trades: list, blocks_map: dict, label_id: str,
     }
     if not raw_trades:
         cleaned_blocks = {
-            sym: {
-                **blk,
-                "status": "IDLE",
-                "side": "-",
-                "setup": "-",
-                "entry_px": None,
-                "sl_px": None,
-                "tp_px": None,
-                "entry_time": "-",
-                "live_pnl_pct": 0.0,
-            }
+            sym: {**blk, "status": "IDLE", "side": "-", "setup": "-", "entry_px": None, "sl_px": None, "tp_px": None, "entry_time": "-", "live_pnl_pct": 0.0}
             for sym, blk in blocks_map.items()
         } if blocks_map else {}
         return [], cleaned_blocks, empty_meta
 
     sorted_events = sorted(raw_trades, key=lambda r: (r["Date"], r["Entry_Time"], r["Exit_Time"], r["Symbol"]))
-    events_by_date = {}
-    for ev in sorted_events:
-        events_by_date.setdefault(ev["Date"], []).append(ev)
-
-    all_dates = sorted(events_by_date.keys())
-    all_dates_with_today = sorted(set(all_dates + [today_str])) if today_str not in all_dates else all_dates
-
     approved_trades = []
     day_pools = {}
     today_approved_by_sym = {}
-    running_capital = STRATEGY_CAPITAL_CAP
 
-    for d_str in all_dates_with_today:
-        day_start_cap = max(0.0, round(float(running_capital), 2))
-        pool = {
-            "start_cap": day_start_cap,
-            "avail_cap": day_start_cap,
-            "day_net_pnl": 0.0,
-            "trades_cnt": 0,
-            "consec_losses": 0,
-            "closed": False,
-            "closed_at_time": "99:99",
-            "reason": "",
-            "open_positions": [],
-        }
-        day_pools[d_str] = pool
-
-        for ev in events_by_date.get(d_str, []):
-            ent_t = ev["Entry_Time"]
-
-            still_open = []
-            for ex_t, rel_cap, rel_pnl in pool["open_positions"]:
-                if ex_t <= ent_t:
-                    pool["avail_cap"] = max(0.0, pool["avail_cap"] + rel_cap + rel_pnl)
-                    if rel_pnl < 0:
-                        pool["consec_losses"] += 1
-                        if pool["consec_losses"] >= MAX_CONSECUTIVE_LOSSES and not pool["closed"]:
-                            pool["closed"] = True
-                            pool["closed_at_time"] = ex_t
-                            pool["reason"] = f"Day closed at {ex_t} after {pool['consec_losses']} consecutive losses"
-                    elif rel_pnl > 0:
-                        pool["consec_losses"] = 0
-                else:
-                    still_open.append((ex_t, rel_cap, rel_pnl))
-            pool["open_positions"] = still_open
-
-            if pool["closed"] and ent_t >= pool["closed_at_time"]:
-                continue
-            if pool["trades_cnt"] >= MAX_DAILY_TRADES_PER_STRAT:
-                pool["closed"] = True
-                pool["reason"] = f"Max {MAX_DAILY_TRADES_PER_STRAT} trades/day reached"
-                continue
-
-            opt_leg = calc_atm_option_leg(
-                spot_entry=ev["Spot_Entry"],
-                spot_exit=ev["Spot_Exit"],
-                hold_mins=ev["Hold_Mins"],
-                iv=ev["IV"],
-                side=ev["Side"],
-                lot_size=ev["Lot_Size"],
-                available_strat_cap=pool["avail_cap"],
-            )
-            if not opt_leg.get("affordable"):
-                continue
-
-            cap_used = opt_leg["buy_val"]
-            net_pnl = opt_leg["net_pnl"]
-
-            pool["avail_cap"] = max(0.0, pool["avail_cap"] - cap_used)
-            pool["day_net_pnl"] = round(pool["day_net_pnl"] + net_pnl, 2)
-            pool["trades_cnt"] += 1
-            pool["open_positions"].append((ev["Exit_Time"], cap_used, net_pnl))
-
-            if pool["trades_cnt"] >= MAX_DAILY_TRADES_PER_STRAT and not pool["closed"]:
-                pool["closed"] = True
-                pool["closed_at_time"] = ent_t
-                pool["reason"] = f"Completed max {MAX_DAILY_TRADES_PER_STRAT} trades/day"
-
-            trade_rec = {
-                "Trade_ID": f"{label_id}_{ev['Trade_ID']}",
-                "Strategy": label_id,
-                "Date": ev["Date"],
-                "Symbol": ev["Symbol"],
-                "Tier": ev["Tier"],
-                "Setup": ev["Setup"],
-                "Side": ev["Side"],
-                "Entry_Time": ev["Entry_Time"],
-                "Exit_Time": ev["Exit_Time"],
-                "Spot_Entry": ev["Spot_Entry"],
-                "Spot_Exit": ev["Spot_Exit"],
-                "Spot_PnL_%": ev["Spot_PnL_%"],
-                "Exit_Reason": ev["Exit_Reason"],
-                "Strike_ATM": opt_leg["strike"],
-                "Opt_Entry": opt_leg["opt_entry"],
-                "Opt_Exit": opt_leg["opt_exit"],
-                "Qty": opt_leg["qty"],
-                "Capital_Used": cap_used,
-                "Gross_PnL_Rs": opt_leg["gross_pnl"],
-                "Total_Cost_Rs": opt_leg["total_cost"],
-                "Net_PnL_Rs": net_pnl,
-                "Net_ROI_%": opt_leg["net_pct"],
+    for ev in sorted_events:
+        d_str = ev["Date"]
+        if d_str not in day_pools:
+            day_pools[d_str] = {
+                "avail_cap": STRATEGY_CAPITAL_CAP,
+                "trades_cnt": 0,
+                "consec_losses": 0,
+                "closed": False,
+                "closed_at_time": "99:99",
+                "reason": "",
+                "open_positions": [],
             }
-            approved_trades.append(trade_rec)
-            if d_str == today_str:
-                today_approved_by_sym[ev["Symbol"]] = trade_rec
+        pool = day_pools[d_str]
+        ent_t = ev["Entry_Time"]
 
+        still_open = []
+        for ex_t, rel_cap, rel_pnl in pool["open_positions"]:
+            if ex_t <= ent_t:
+                pool["avail_cap"] = min(STRATEGY_CAPITAL_CAP, max(0.0, pool["avail_cap"] + rel_cap + rel_pnl))
+                if rel_pnl < 0:
+                    pool["consec_losses"] += 1
+                    if pool["consec_losses"] >= MAX_CONSECUTIVE_LOSSES and not pool["closed"]:
+                        pool["closed"] = True
+                        pool["closed_at_time"] = ex_t
+                        pool["reason"] = f"Day closed at {ex_t} after {pool['consec_losses']} consecutive losses"
+                elif rel_pnl > 0:
+                    pool["consec_losses"] = 0
+            else:
+                still_open.append((ex_t, rel_cap, rel_pnl))
+        pool["open_positions"] = still_open
+
+        if pool["closed"] and ent_t >= pool["closed_at_time"]:
+            continue
+        if pool["trades_cnt"] >= MAX_DAILY_TRADES_PER_STRAT:
+            pool["closed"] = True
+            pool["reason"] = f"Max {MAX_DAILY_TRADES_PER_STRAT} trades/day reached"
+            continue
+
+        opt_leg = calc_atm_option_leg(
+            spot_entry=ev["Spot_Entry"],
+            spot_exit=ev["Spot_Exit"],
+            hold_mins=ev["Hold_Mins"],
+            iv=ev["IV"],
+            side=ev["Side"],
+            lot_size=ev["Lot_Size"],
+            available_strat_cap=pool["avail_cap"],
+        )
+        if not opt_leg.get("affordable"):
+            continue
+
+        cap_used = opt_leg["buy_val"]
+        net_pnl  = opt_leg["net_pnl"]
+
+        pool["avail_cap"] = max(0.0, pool["avail_cap"] - cap_used)
+        pool["trades_cnt"] += 1
+        pool["open_positions"].append((ev["Exit_Time"], cap_used, net_pnl))
+
+        if pool["trades_cnt"] >= MAX_DAILY_TRADES_PER_STRAT and not pool["closed"]:
+            pool["closed"] = True
+            pool["closed_at_time"] = ent_t
+            pool["reason"] = f"Completed max {MAX_DAILY_TRADES_PER_STRAT} trades/day"
+
+        trade_rec = {
+            "Trade_ID": f"{label_id}_{ev['Trade_ID']}",
+            "Strategy": label_id,
+            "Date": ev["Date"],
+            "Symbol": ev["Symbol"],
+            "Tier": ev["Tier"],
+            "Setup": ev["Setup"],
+            "Side": ev["Side"],
+            "Entry_Time": ev["Entry_Time"],
+            "Exit_Time": ev["Exit_Time"],
+            "Spot_Entry": ev["Spot_Entry"],
+            "Spot_Exit": ev["Spot_Exit"],
+            "Spot_PnL_%": ev["Spot_PnL_%"],
+            "Exit_Reason": ev["Exit_Reason"],
+            "Strike_ATM": opt_leg["strike"],
+            "Opt_Entry": opt_leg["opt_entry"],
+            "Opt_Exit": opt_leg["opt_exit"],
+            "Qty": opt_leg["qty"],
+            "Capital_Used": cap_used,
+            "Gross_PnL_Rs": opt_leg["gross_pnl"],
+            "Total_Cost_Rs": opt_leg["total_cost"],
+            "Net_PnL_Rs": net_pnl,
+            "Net_ROI_%": opt_leg["net_pct"],
+        }
+        approved_trades.append(trade_rec)
+        if d_str == today_str:
+            today_approved_by_sym[ev["Symbol"]] = trade_rec
+
+    for d_str, pool in day_pools.items():
         for ex_t, rel_cap, rel_pnl in sorted(pool["open_positions"], key=lambda x: x[0]):
-            pool["avail_cap"] = max(0.0, pool["avail_cap"] + rel_cap + rel_pnl)
+            pool["avail_cap"] = min(STRATEGY_CAPITAL_CAP, max(0.0, pool["avail_cap"] + rel_cap + rel_pnl))
             if rel_pnl < 0:
                 pool["consec_losses"] += 1
                 if pool["consec_losses"] >= MAX_CONSECUTIVE_LOSSES and not pool["closed"]:
@@ -1790,15 +1771,11 @@ def apply_strategy_daily_risk(raw_trades: list, blocks_map: dict, label_id: str,
                 pool["consec_losses"] = 0
         pool["open_positions"] = []
 
-        # Carry forward previous day's starting capital + net P&L into the next day
-        running_capital = max(0.0, round(day_start_cap + pool["day_net_pnl"], 2))
-
     today_meta = empty_meta.copy()
     if today_str in day_pools:
         p = day_pools[today_str]
         today_meta = {
-            "capital_cap": p["start_cap"],
-            "day_start_capital": p["start_cap"],
+            "capital_cap": STRATEGY_CAPITAL_CAP,
             "available_capital": round(p["avail_cap"], 2),
             "trades_today": p["trades_cnt"],
             "max_trades": MAX_DAILY_TRADES_PER_STRAT,
@@ -1819,11 +1796,7 @@ def apply_strategy_daily_risk(raw_trades: list, blocks_map: dict, label_id: str,
                 b_copy["entry_px"] = tr["Spot_Entry"]
                 b_copy["entry_time"] = tr["Entry_Time"]
                 b_copy["live_pnl_pct"] = 0.0
-            elif (
-                b_copy.get("status") in ("ACTIVE_CE", "ACTIVE_PE")
-                and not today_meta["day_closed"]
-                and today_meta["trades_today"] < MAX_DAILY_TRADES_PER_STRAT
-            ):
+            elif b_copy.get("status") in ("ACTIVE_CE", "ACTIVE_PE") and not today_meta["day_closed"] and today_meta["trades_today"] < MAX_DAILY_TRADES_PER_STRAT:
                 pass
             else:
                 b_copy["status"] = "IDLE"
