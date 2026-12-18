@@ -84,6 +84,9 @@
       border-color: #22c55e;
       color: #fff;
     }
+    .sig-chk { font-size:0.8rem; color:var(--muted); display:flex; align-items:center; gap:4px; }
+    .chip { display:inline-block; padding:1px 7px; border-radius:10px; font-size:0.72rem; margin:1px 2px 1px 0; white-space:nowrap; }
+    .chip.ok { background:rgba(22,163,74,0.14); color:#15803d; } .chip.bad { background:rgba(220,38,38,0.12); color:#b91c1c; } .chip.mid { background:rgba(100,116,139,0.16); color:#475569; }
     .tab-btn.mix-tab { border-color:#0d9488; color:#0d9488; }
     .tab-btn.mix-tab.active { background:#0d9488; border-color:#0d9488; color:#fff; }
     #mixCompare table { width:100%; border-collapse:collapse; font-size:0.82rem; }
@@ -328,6 +331,30 @@
       <div class="kpi-card"><div class="kpi-label">Total Trades</div><div class="kpi-val" id="kpiTrades">-</div></div>
       <div class="kpi-card"><div class="kpi-label">Win Rate</div><div class="kpi-val" id="kpiWinRate">-</div></div>
       <div class="kpi-card"><div class="kpi-label">Today Status</div><div class="kpi-val" id="kpiToday" style="font-size:1rem;">-</div></div>
+    </div>
+
+    <div class="section-card" id="allSigSection" style="display:none;">
+      <div class="section-header">
+        <h2 id="allSigTitle">All signals (no limit)</h2>
+        <div class="toolbar-inline">
+          <input id="allSigSearch" type="text" placeholder="Filter symbol..." oninput="renderAllSignals()" />
+          <select id="allSigDay" onchange="renderAllSignals()"></select>
+          <label class="sig-chk"><input type="checkbox" id="allSigOnlyPass" onchange="renderAllSignals()" /> Passed filters</label>
+          <label class="sig-chk"><input type="checkbox" id="allSigOnlyCpr" onchange="renderAllSignals()" /> CPR aligned</label>
+          <label class="sig-chk"><input type="checkbox" id="allSigOnlyPaper" onchange="renderAllSignals()" /> Taken in paper</label>
+        </div>
+      </div>
+      <div id="allSigSummary" style="font-size:0.8rem;color:var(--muted);margin-bottom:8px;"></div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Date</th><th>Signal bar</th><th>Entry bar</th><th>Symbol</th><th>Side</th><th>Setup</th><th class="num">Entry</th><th class="num">Stop Loss</th><th class="num">Target</th>
+                <th>Result</th><th class="num">P&amp;L %</th><th>Filters</th><th>CPR</th><th>Paper trade</th></tr>
+          </thead>
+          <tbody id="allSigTbody"></tbody>
+        </table>
+      </div>
+      <div style="font-size:0.72rem;color:var(--muted);margin-top:6px;">Every signal the strategy rules produce, newest first - no daily limit, no volume / 09:30 / previous-day-volume filter, no entry-time blocklist. "Filters" shows whether the signal passes the quality filters used for the paper trades; "CPR" is green when the signal bar closed beyond BOTH the daily and weekly CPR (the S + CPR rule); "Paper trade" shows whether it was taken or why it was skipped. Times are IST; the entry is at the open of the entry bar. Last ~5 sessions.</div>
     </div>
 
     <div class="section-card" id="liveSection">
@@ -864,6 +891,7 @@ function renderAll() {
 
   document.getElementById("csvDownloadLink").href = node.csv_url || "#";
   document.getElementById("liveSection").style.display = (activeKey.startsWith("combo:") || activeKey === "cpr_alone") ? "none" : "block";
+  renderAllSignals();
   renderMixCompare();
 
   renderLiveTable();
@@ -948,6 +976,39 @@ function renderAll1yTable() {
       <td class="num ${cls}"><strong>${fmtInr(pnl)}</strong></td>
       <td class="num ${cls}">${Number(t["Net_ROI_%"] || 0).toFixed(1)}%</td>
     </tr>`;
+  }).join("");
+}
+
+function renderAllSignals() {
+  const node = getCurrentNode(); const sec = document.getElementById("allSigSection");
+  const sigs = node && node.signals_recent;
+  const on = (activeKey === "strategy1" || activeKey === "strategy2") && Array.isArray(sigs);
+  sec.style.display = on ? "block" : "none";
+  document.getElementById("liveSection").style.display = (on || activeKey.startsWith("combo:") || activeKey === "cpr_alone") ? "none" : "block";
+  if (!on) return;
+  const sel = document.getElementById("allSigDay"); const days = [...new Set(sigs.map(x => x.date))].sort().reverse();
+  if (sel.dataset.key !== activeKey || sel.options.length !== days.length + 1) {
+    const keep = sel.value; sel.innerHTML = `<option value="">All ${days.length} sessions</option>` + days.map(d => `<option value="${d}">${d}</option>`).join("");
+    sel.dataset.key = activeKey; sel.value = days.includes(keep) ? keep : (days[0] || "");
+  }
+  const q = (document.getElementById("allSigSearch").value || "").trim().toUpperCase(), day = sel.value;
+  const oP = document.getElementById("allSigOnlyPass").checked, oC = document.getElementById("allSigOnlyCpr").checked, oT = document.getElementById("allSigOnlyPaper").checked;
+  const rows = sigs.filter(x => (!q || x.symbol.includes(q)) && (!day || x.date === day) && (!oP || !(x.qf_fail || []).length) && (!oC || x.cpr_ok === true) && (!oT || x.paper));
+  const dayRows = sigs.filter(x => !day || x.date === day);
+  const n = a => a.length, pass = dayRows.filter(x => !(x.qf_fail || []).length), cpr = dayRows.filter(x => x.cpr_ok === true), paper = dayRows.filter(x => x.paper);
+  document.getElementById("allSigSummary").innerHTML = `<strong>${n(dayRows)}</strong> signals${day ? " on " + day : ""} &middot; passed quality filters <strong>${n(pass)}</strong> &middot; CPR aligned <strong>${n(cpr)}</strong> &middot; taken in paper <strong>${n(paper)}</strong> &middot; CE ${n(dayRows.filter(x => x.side === "CE"))} / PE ${n(dayRows.filter(x => x.side === "PE"))} &middot; showing ${n(rows)}`;
+  const tb = document.getElementById("allSigTbody");
+  if (!rows.length) { tb.innerHTML = `<tr><td colspan="14" style="text-align:center;color:var(--muted);padding:18px;">No signals match.</td></tr>`; return; }
+  const num = v => v == null ? "-" : v;
+  tb.innerHTML = rows.map(x => {
+    const open = x.status === "OPEN", pnl = x.pnl_pct, pc = (pnl || 0) >= 0 ? "pos" : "neg";
+    const res = open ? `<span class="pill ${x.side === "CE" ? "pill-ce" : "pill-pe"}">OPEN</span>` : `${x.exit_reason || "-"} <span style="color:var(--muted)">@ ${x.exit_time || "-"}</span>`;
+    const flt = (x.qf_fail || []).length ? x.qf_fail.map(f => `<span class="chip bad">${f}</span>`).join("") : `<span class="chip ok">passed</span>`;
+    const cprc = x.cpr_ok === true ? `<span class="chip ok">aligned</span>` : (x.cpr_ok === false ? `<span class="chip bad">not aligned</span>` : `<span class="chip mid">n/a</span>`);
+    const pap = x.paper ? `<span class="chip ok">taken</span>` : `<span class="chip mid">skipped: ${(x.skipped_by || []).join(", ")}</span>`;
+    return `<tr><td>${x.date}</td><td>${x.signal_time}</td><td><strong>${x.entry_time}</strong></td><td><strong>${x.symbol}</strong> <span style="color:var(--muted);font-size:0.72rem">${(x.tier || "").split(" (")[0]}</span></td>
+      <td><span class="pill ${x.side === "CE" ? "pill-ce" : "pill-pe"}">${x.side}</span></td><td>${x.setup}</td><td class="num">${num(x.entry_px)}</td><td class="num">${num(x.sl_px)}</td><td class="num">${num(x.tp_px)}</td>
+      <td>${res}</td><td class="num ${pc}">${pnl == null ? "-" : pnl + "%"}</td><td>${flt}</td><td>${cprc}</td><td>${pap}</td></tr>`;
   }).join("");
 }
 

@@ -682,6 +682,16 @@ def prepare_symbol_df(df: pd.DataFrame) -> pd.DataFrame:
     daily["cpr_bot"] = daily[["tc", "bc"]].min(axis=1)
     df = df.merge(daily[["date", "cpr_top", "cpr_bot"]], on="date", how="left")
 
+    # weekly CPR (previous completed ISO week; the first, partial week of the data is not used)
+    _iso = pd.to_datetime(df["date"]).dt.isocalendar(); _wk = (_iso["year"].astype(int) * 100 + _iso["week"].astype(int))
+    _w = df.assign(_wk=_wk).groupby("_wk").agg(h=("high", "max"), l=("low", "min"), c=("close", "last")).sort_index()
+    _piv = (_w["h"] + _w["l"] + _w["c"]) / 3.0; _bc = (_w["h"] + _w["l"]) / 2.0; _tc = 2 * _piv - _bc
+    _top, _bot = pd.concat([_tc, _bc], axis=1).max(axis=1), pd.concat([_tc, _bc], axis=1).min(axis=1)
+    _keys = list(_w.index); _wt, _wb = {}, {}
+    for _i in range(2, len(_keys)):
+        _wt[_keys[_i]], _wb[_keys[_i]] = float(_top.iloc[_i - 1]), float(_bot.iloc[_i - 1])
+    df["wk_top"], df["wk_bot"] = _wk.map(_wt), _wk.map(_wb)
+
     prev_close = df["close"].shift(1)
     tr1 = pd.concat([df["high"] - df["low"], (df["high"] - prev_close).abs(), (df["low"] - prev_close).abs()], axis=1).max(axis=1)
     df["atr1"]  = tr1
@@ -1427,7 +1437,7 @@ PINE_RSI_BEAR     = _pcfg("RSI_BEAR", 45.0)
 PINE_USE_NIFTY_S2 = _pcfg("USE_NIFTY_S2", True)
 
 
-def extract_pine_s12_events(sym: str, df_prep: pd.DataFrame, lot_size: int, strat_id: int) -> tuple:
+def extract_pine_s12_events(sym: str, df_prep: pd.DataFrame, lot_size: int, strat_id: int, restricted: bool = True, collect: bool = False) -> tuple:
     tier_name, tgt_pct = get_symbol_tier_info(sym)
     n = len(df_prep)
     idle = {
@@ -1453,6 +1463,16 @@ def extract_pine_s12_events(sym: str, df_prep: pd.DataFrame, lot_size: int, stra
     dts, dates = df_prep["datetime"].tolist(), df_prep["date"].tolist()
 
     is_s1     = (strat_id == 1)
+    max_sig_day = PINE_MAX_SIG_DAY if restricted else 999          # restricted=False: every signal the strategy rules produce, no cap, no filters
+    wkt, wkb  = df_prep["wk_top"].to_numpy(float), df_prep["wk_bot"].to_numpy(float)
+    sig_log, cur_sig, pend_qf, entry_qf = [], None, [], []
+
+    def _new_sig(side):
+        ref = float(closes[i - 1]); ct, cb, wt_, wb_ = cpr_t[i], cpr_b[i], wkt[i], wkb[i]
+        ok = None if any(np.isnan(x) for x in (ct, cb, wt_, wb_)) else bool((ref > ct and ref > wt_) if side == "CE" else (ref < cb and ref < wb_))
+        return {"date": str(dates[i]), "symbol": sym, "tier": tier_name, "side": side, "setup": entry_setup, "signal_time": dts[i - 1].strftime("%H:%M"), "entry_time": hm_str,
+                "entry_px": round(entry_px, 2), "sl_px": round(sl_px, 2), "tp_px": round(tp_px, 2), "qf_fail": list(entry_qf), "cpr_ok": ok, "status": "OPEN"}
+
     sl_mult   = S1_SL_MULT if is_s1 else S2_SL_MULT
     max_sl_pc = S1_MAX_SL_PCT if is_s1 else S2_MAX_SL_PCT
     be_offset = S1_BE_LOCK_PCT if is_s1 else S2_BE_LOCK_PCT
@@ -1490,6 +1510,7 @@ def extract_pine_s12_events(sym: str, df_prep: pd.DataFrame, lot_size: int, stra
         a = atrs[i]
         sig_ce = sig_pe = False
         flp_ce = flp_pe = False
+        qf_fail = []
         if not (np.isnan(a) or np.isnan(ema9s[i]) or np.isnan(vwaps[i]) or np.isnan(st_d[i])):
             rng   = max(highs[i] - lows[i], 0.01)
             body  = abs(closes[i] - opens[i])
@@ -1526,18 +1547,22 @@ def extract_pine_s12_events(sym: str, df_prep: pd.DataFrame, lot_size: int, stra
             htf_bull = (not PINE_USE_HTF) or np.isnan(htf_c[i]) or (htf_d[i] < 0 and htf_c[i] > htf_e[i])
             htf_bear = (not PINE_USE_HTF) or np.isnan(htf_c[i]) or (htf_d[i] > 0 and htf_c[i] < htf_e[i])
 
-            time_ok = (hhmm <= PINE_LAST_ENTRY_HHMM) and (not is_eod) and (mins_open >= 5)                       and not (PINE_USE_BLOCKLIST and hm_str in blocked)
+            time_ok = (hhmm <= PINE_LAST_ENTRY_HHMM) and (not is_eod) and (mins_open >= 5)                       and not (restricted and PINE_USE_BLOCKLIST and hm_str in blocked)
 
+            if PINE_USE_BLOCKLIST and hm_str in blocked:
+                qf_fail.append(f"entry-time blocklist ({hm_str})")
             if QF_ON:
                 qv = qf_vr[i]
                 if QF_VOL_MIN > 0 and vols[i] > 0 and not np.isnan(qv) and qv < QF_VOL_MIN:
-                    time_ok = False
+                    qf_fail.append(f"volume {qv:.2f}x < {QF_VOL_MIN}x avg")
                 if not is_s1:
                     if (dt.hour * 60 + dt.minute + 5) < QF_S2_MIN_ENTRY_MINS:        # entry bar = next bar
-                        time_ok = False
+                        qf_fail.append("entry before 09:30")
                     pv = qf_pv[i]
                     if QF_S2_PREV_VOL_MAX > 0 and not np.isnan(pv) and pv > QF_S2_PREV_VOL_MAX:
-                        time_ok = False
+                        qf_fail.append(f"prev-day volume {pv:.2f}x > {QF_S2_PREV_VOL_MAX}x")
+                if restricted and any(not f.startswith("entry-time blocklist") for f in qf_fail):
+                    time_ok = False
 
             shd_ce = shd_pe = True
             if not is_s1:
@@ -1549,8 +1574,8 @@ def extract_pine_s12_events(sym: str, df_prep: pd.DataFrame, lot_size: int, stra
             sig_ce = time_ok and htf_bull and shd_ce and base_ce
             sig_pe = time_ok and htf_bear and shd_pe and base_pe
 
-        trig_ce = pend_ce and trade_state == 0 and day_cnt < PINE_MAX_SIG_DAY and not is_eod
-        trig_pe = pend_pe and trade_state == 0 and day_cnt < PINE_MAX_SIG_DAY and not is_eod and not trig_ce
+        trig_ce = pend_ce and trade_state == 0 and day_cnt < max_sig_day and not is_eod
+        trig_pe = pend_pe and trade_state == 0 and day_cnt < max_sig_day and not is_eod and not trig_ce
         atr_p, vw_p, st_p = atrs[i - 1], vwaps[i - 1], st_v[i - 1]
 
         if trig_ce and not np.isnan(atr_p):
@@ -1578,6 +1603,9 @@ def extract_pine_s12_events(sym: str, df_prep: pd.DataFrame, lot_size: int, stra
             if pend_flip_ce:
                 flip_up_used = True
             day_cnt += 1
+            entry_qf = list(pend_qf)
+            if collect:
+                cur_sig = _new_sig("CE"); sig_log.append(cur_sig)
             last_day_signal = {
                 "side": "CE", "setup": entry_setup, "entry_px": round(entry_px, 2),
                 "sl_px": round(sl_px, 2), "tp_px": round(tp_px, 2), "entry_time": hm_str
@@ -1608,6 +1636,9 @@ def extract_pine_s12_events(sym: str, df_prep: pd.DataFrame, lot_size: int, stra
             if pend_flip_pe:
                 flip_dn_used = True
             day_cnt += 1
+            entry_qf = list(pend_qf)
+            if collect:
+                cur_sig = _new_sig("PE"); sig_log.append(cur_sig)
             last_day_signal = {
                 "side": "PE", "setup": entry_setup, "entry_px": round(entry_px, 2),
                 "sl_px": round(sl_px, 2), "tp_px": round(tp_px, 2), "entry_time": hm_str
@@ -1646,6 +1677,8 @@ def extract_pine_s12_events(sym: str, df_prep: pd.DataFrame, lot_size: int, stra
                     "Spot_Entry": round(entry_px, 2), "Spot_Exit": round(exit_px, 2),
                     "Spot_PnL_%": round(pnl, 3), "Exit_Reason": exit_reason})
                 trade_state = 0
+                if cur_sig is not None:
+                    cur_sig.update({"status": "CLOSED", "exit_time": dt.strftime("%H:%M"), "exit_px": round(exit_px, 2), "exit_reason": exit_reason, "pnl_pct": round(pnl, 3)}); cur_sig = None
             elif tp_reached:
                 if long_:
                     peak_px = max(peak_px, float(highs[i]))
@@ -1679,6 +1712,7 @@ def extract_pine_s12_events(sym: str, df_prep: pd.DataFrame, lot_size: int, stra
 
         pend_ce, pend_pe = sig_ce, sig_pe
         pend_flip_ce, pend_flip_pe = flp_ce, flp_pe
+        pend_qf = qf_fail
 
     today_ist_date = datetime.now(IST).date()
     last_ltp = round(float(closes[-1]), 2)
@@ -1701,6 +1735,10 @@ def extract_pine_s12_events(sym: str, df_prep: pd.DataFrame, lot_size: int, stra
         }
     else:
         block = dict(idle, ltp=last_ltp)
+    if collect:
+        if cur_sig is not None and trade_state != 0:
+            cur_sig["pnl_pct"] = round(((last_ltp - entry_px) if trade_state == 1 else (entry_px - last_ltp)) / entry_px * 100.0, 2); cur_sig["ltp"] = last_ltp
+        block["_sigs"] = sig_log
     return raw_trades, block
 
 
@@ -1708,6 +1746,19 @@ def extract_events_for_strategy(sym: str, df_prep: pd.DataFrame, lot_size: int, 
     if strat_id in (1, 2) and S12_SIGNAL_MODEL == "pine":
         return extract_pine_s12_events(sym, df_prep, lot_size, strat_id)
     return extract_symbol_raw_events(sym, df_prep, lot_size, strat_id)
+
+
+def gather_all_signals(blocks_by: dict, trades_all: list) -> list:
+    """Every S1/S2 signal of the last sessions (no quality filters, no daily cap), newest first, flagged with what the paper strategy did with it."""
+    approved = {(str(t.get("Date")), t.get("Symbol"), t.get("Entry_Time")) for t in (trades_all or [])}
+    out = []
+    for sym, blk in (blocks_by or {}).items():
+        for sg in blk.get("_sigs", []) or []:
+            sg = dict(sg); sg["paper"] = (sg["date"], sym, sg["entry_time"]) in approved
+            sg["skipped_by"] = [] if sg["paper"] else (list(sg.get("qf_fail") or []) or ["daily trade limit / loss rule / capital"])
+            out.append(sg)
+    out.sort(key=lambda x: (x["date"], x["entry_time"], x["symbol"]), reverse=True)
+    return out
 
 
 def apply_strategy_daily_risk(raw_trades: list, blocks_map: dict, label_id: str, today_str: str) -> tuple:
@@ -2115,6 +2166,16 @@ def main():
             r1, b1 = extract_events_for_strategy(sym, df_prep, lot_sz, strat_id=1)
             r2, b2 = extract_events_for_strategy(sym, df_prep, lot_sz, strat_id=2)
             r3, b3 = extract_events_for_strategy(sym, df_prep, lot_sz, strat_id=3)
+            if S12_SIGNAL_MODEL == "pine":                           # every S1/S2 signal of the last sessions, no filters / caps (for the "all signals" tables)
+                tail = df_prep.tail(520).reset_index(drop=True); keep_dates = {str(x) for x in tail["date"].unique()[1:]}      # first date in the tail is partial
+                for sid_, bb in ((1, b1), (2, b2)):
+                    try:
+                        _u = extract_pine_s12_events(sym, tail, lot_sz, sid_, restricted=False, collect=True)[1].get("_sigs", [])
+                        _r = extract_pine_s12_events(sym, tail, lot_sz, sid_, restricted=True, collect=True)[1].get("_sigs", [])     # a restricted-only trade can exist when an earlier unfiltered trade still occupied the symbol
+                        _seen = {(x["date"], x["entry_time"]) for x in _u}
+                        bb["_sigs"] = [x for x in _u + [y for y in _r if (y["date"], y["entry_time"]) not in _seen] if x["date"] in keep_dates]
+                    except Exception as e:
+                        print(f"[WARN] all-signals {sym} S{sid_}: {e!r}"); bb["_sigs"] = []
             return sym, r1, b1, r2, b2, r3, b3
 
         workers = 3 if use_chunked_1y else 5
@@ -2136,6 +2197,9 @@ def main():
         s1_trades_all, s1_blocks_map, s1_risk = apply_strategy_daily_risk(raw_by_strat[1], blocks_by_strat[1], "Strategy_1", cycle_today)
         s2_trades_all, s2_blocks_map, s2_risk = apply_strategy_daily_risk(raw_by_strat[2], blocks_by_strat[2], "Strategy_2", cycle_today)
         s3_trades_all, s3_blocks_map, s3_risk = apply_strategy_daily_risk(raw_by_strat[3], blocks_by_strat[3], "Strategy_3", cycle_today)
+
+        s1_signals = gather_all_signals(blocks_by_strat[1], s1_trades_all)
+        s2_signals = gather_all_signals(blocks_by_strat[2], s2_trades_all)
 
         combo_results = {}
         all_combo_trades = []
@@ -2213,6 +2277,8 @@ def main():
 
         s1_blocks_ordered = [s1_blocks_map.get(s, {"symbol": s, "tier": get_symbol_tier_info(s)[0], "ltp": 0.0, "status": "IDLE", "side": "-", "setup": "-", "entry_px": None, "sl_px": None, "tp_px": None, "entry_time": "-", "live_pnl_pct": 0.0}) for s in WATCHLIST]
         s2_blocks_ordered = [s2_blocks_map.get(s, {"symbol": s, "tier": get_symbol_tier_info(s)[0], "ltp": 0.0, "status": "IDLE", "side": "-", "setup": "-", "entry_px": None, "sl_px": None, "tp_px": None, "entry_time": "-", "live_pnl_pct": 0.0}) for s in WATCHLIST]
+        for _b in s1_blocks_ordered + s2_blocks_ordered:
+            _b.pop("_sigs", None)
         s3_blocks_ordered = [s3_blocks_map.get(s, {"symbol": s, "tier": get_symbol_tier_info(s)[0], "ltp": 0.0, "status": "IDLE", "side": "-", "setup": "-", "entry_px": None, "sl_px": None, "tp_px": None, "entry_time": "-", "live_pnl_pct": 0.0}) for s in WATCHLIST]
 
         df_s1_full = merge_and_save_csv(s1_trades_all, CSV_S1_FILE, overwrite_mode=overwrite_csv)
@@ -2239,6 +2305,7 @@ def main():
             "strategy1": {
                 "name": f"Strategy 1 — Classic Trend-Day v2 ({first_entry_bar_label(S1_START_MINS)}+ IST, 9 EMA Retest + FLIP EMA9, 0.5x ATR SL)",
                 "blocks": s1_blocks_ordered,
+                "signals_recent": s1_signals,
                 "paper": build_strategy_summary(df_s1_full, s1_risk),
                 "all_entries_1y": df_s1_full.to_dict(orient="records"),
                 "csv_url": "strategy1_unlimited_trades.csv",
@@ -2246,6 +2313,7 @@ def main():
             "strategy2": {
                 "name": f"Strategy 2 — Anti-SL Shielded v2 ({first_entry_bar_label(S2_START_MINS)}+ IST, RSI + 20EMA + NIFTY + BE Lock, 1.0x ATR SL)",
                 "blocks": s2_blocks_ordered,
+                "signals_recent": s2_signals,
                 "paper": build_strategy_summary(df_s2_full, s2_risk),
                 "all_entries_1y": df_s2_full.to_dict(orient="records"),
                 "csv_url": "strategy2_unlimited_trades.csv",
