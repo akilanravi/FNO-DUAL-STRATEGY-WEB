@@ -193,56 +193,187 @@ def h1_score(h1, dr):
     ce = dr == "CE"; r, a = float(rsi(h1["close"]).iloc[-1]), adx(h1); hl = h1.tail(24)
     hi = [hl["high"].iloc[i:i + 6].max() for i in (0, 6, 12, 18)]; lo = [hl["low"].iloc[i:i + 6].min() for i in (0, 6, 12, 18)]
     struct = bool((hi[-1] > hi[0] and lo[-1] > lo[0] and lo[-1] >= lo[-2]) if ce else (hi[-1] < hi[0] and lo[-1] < lo[0] and hi[-1] <= hi[-2]))   # HH/HL or LH/LL
-    rs_ok = bool(55 <= r <= 70 if ce else 30 <= r <= 45); ad_ok = bool(a.iloc[-1] > 20 and a.iloc[-1] > a.iloc[-2]); v_ok = bool(h1["volume"].iloc[-1] >= h1["volume"].tail(20).mean())
-    return 4 * struct + 2 * rs_ok + 2 * ad_ok + 2 * v_ok, {"structure": struct, "rsi": round(r, 1), "adx": round(float(a.iloc[-1]), 1), "volume": v_ok, "supertrend": int(supertrend(h1).iloc[-1])}
+    rs_ok = bool(55 <= r <= 70 if ce else 30 <= r <= 45)
+    ad_ok = bool(a.iloc[-1] > 20 and a.iloc[-1] > a.iloc[-2])
+    v_ok = bool(h1["volume"].iloc[-1] >= h1["volume"].tail(20).mean())
+    st_dir = int(supertrend(h1).iloc[-1])
+    st_ok = bool(st_dir == (1 if ce else -1))
+    # Keep the 1-hour confirmation score at 10 points; require trend alignment to contribute.
+    score = 3 * struct + 2 * rs_ok + 2 * ad_ok + 1 * v_ok + 2 * st_ok
+    return score, {"structure": struct, "rsi": round(r, 1), "adx": round(float(a.iloc[-1]), 1),
+                   "volume": v_ok, "supertrend": st_dir, "supertrend_aligned": st_ok}
 
 # ---------------- Stage 3: 5-minute 10-point checklist ----------------
-def m5_setup(m5, f, dr):
-    if len(m5) < 40: return None
-    ce = dr == "CE"; s = 1 if ce else -1; m = m5.copy()
+def m5_setup(m5, f, dr, now=None):
+    """
+    Evaluate only completed 5-minute candles from the current trading session.
+    A historical breakout/retest must never remain a live signal on later sessions.
+    Dhan timestamps are candle START times; provider filters out bars that have not closed.
+    """
+    if m5 is None or m5.empty:
+        return None
+    m = m5.copy().sort_values("datetime").drop_duplicates("datetime").reset_index(drop=True)
+    if len(m) < 40:
+        return None
+    session_date = now.date() if now is not None else m["datetime"].iloc[-1].date()
+    ce = dr == "CE"
+    s = 1 if ce else -1
     m["e9"], m["e21"], m["rsi"], m["adx"], m["st"] = ema(m["close"], 9), ema(m["close"], 21), rsi(m["close"]), adx(m), supertrend(m)
-    day = m["datetime"].dt.date; tp = (m["high"] + m["low"] + m["close"]) / 3
-    m["vwap"] = (tp * m["volume"]).groupby(day).cumsum() / m["volume"].groupby(day).cumsum().replace(0, np.nan)           # session VWAP resets daily
-    L = m.iloc[-1]; px = float(L["close"]); n = len(m)
+    day = m["datetime"].dt.date
+    tp = (m["high"] + m["low"] + m["close"]) / 3
+    m["vwap"] = (tp * m["volume"]).groupby(day).cumsum() / m["volume"].groupby(day).cumsum().replace(0, np.nan)
+    # Indicators use the full recent history; pattern detection is restricted to today's completed bars.
+    m = m[m["datetime"].dt.date == session_date].reset_index(drop=True)
+    if len(m) < 3:
+        return {
+            "checklist": [], "passed": 0, "setup": "WAITING FOR TODAY'S 5M BARS",
+            "setup_type": None, "level": None, "level_name": None,
+            "price5m": round(float(m["close"].iloc[-1]), 2) if len(m) else None,
+            "bar_time": m["datetime"].iloc[-1].strftime("%Y-%m-%d %H:%M") if len(m) else None,
+            "ready": False, "fresh": False,
+            "note": "Waiting for completed 5-minute candles in today's session."
+        }
+    L = m.iloc[-1]
+    px = float(L["close"])
+    n = len(m)
+
     trend = (f["last_close"] > f["e21"] > f["e50"] and f["st"] > 0) if ce else (f["last_close"] < f["e21"] < f["e50"] and f["st"] < 0)
-    cond = [px > f["wk"]["tc"] if ce else px < f["wk"]["bc"], trend, px > f["dcpr"]["tc"] if ce else px < f["dcpr"]["bc"],
-            (px > L["e9"] and px > L["e21"]) if ce else (px < L["e9"] and px < L["e21"]), (L["e9"] > L["e21"]) if ce else (L["e9"] < L["e21"]), (px > L["vwap"]) if ce else (px < L["vwap"]),
-            (L["rsi"] > 55) if ce else (L["rsi"] < 45), L["adx"] > 20 and L["adx"] > m["adx"].iloc[-3], (L["st"] > 0) if ce else (L["st"] < 0)]
-    labels = ["Price beyond Weekly TC/BC", "Daily trend aligned (EMA21/50 + Supertrend)", "Price beyond Daily TC/BC", "Price vs EMA 9 and EMA 21", "EMA 9 vs EMA 21", "Price vs session VWAP",
-              "RSI above 55 / below 45", "ADX above 20 and rising", "5m Supertrend (10,3) aligned", "Breakout + retest (or continuation) confirmed"]
-    o, h, l, c = (m[k].to_numpy() for k in ("open", "high", "low", "close")); tol = 0.0015; rank = {"CONFIRMED": 3, "AWAITING CONFIRMATION CANDLE": 2, "AWAITING RETEST": 1}
-    best = {"state": "NO SETUP", "k": None}
-    for name, lv in (("Daily " + ("TC" if ce else "BC"), f["dcpr"]["tc" if ce else "bc"]), ("Weekly " + ("TC" if ce else "BC"), f["wk"]["tc" if ce else "bc"])):
-        b = None
-        for i in range(max(1, n - 150), n):
-            if (c[i - 1] <= lv < c[i]) if ce else (c[i - 1] >= lv > c[i]): b = i
-        if b is None: continue
-        state, r, k = "AWAITING RETEST", None, None
+    cond = [
+        px > f["wk"]["tc"] if ce else px < f["wk"]["bc"],
+        trend,
+        px > f["dcpr"]["tc"] if ce else px < f["dcpr"]["bc"],
+        (px > L["e9"] and px > L["e21"]) if ce else (px < L["e9"] and px < L["e21"]),
+        (L["e9"] > L["e21"]) if ce else (L["e9"] < L["e21"]),
+        (px > L["vwap"]) if ce else (px < L["vwap"]),
+        (L["rsi"] > 55) if ce else (L["rsi"] < 45),
+        bool(L["adx"] > 20 and L["adx"] > m["adx"].iloc[-3]),
+        (L["st"] > 0) if ce else (L["st"] < 0),
+    ]
+    labels = [
+        "Price beyond Weekly TC/BC", "Daily trend aligned (EMA21/50 + Supertrend)",
+        "Price beyond Daily TC/BC", "Price vs EMA 9 and EMA 21", "EMA 9 vs EMA 21",
+        "Price vs session VWAP", "RSI above 55 / below 45", "ADX above 20 and rising",
+        "5m Supertrend (10,3) aligned", "Fresh breakout + retest (or continuation) confirmed"
+    ]
+
+    o, h, l, c = (m[k].to_numpy() for k in ("open", "high", "low", "close"))
+    tol = 0.0015
+    best = {"state": "NO SETUP", "k": None, "r": None}
+    # Search only today's session bars. Pick the most recent valid breakout per level.
+    for name, lv in (
+        ("Daily " + ("TC" if ce else "BC"), f["dcpr"]["tc" if ce else "bc"]),
+        ("Weekly " + ("TC" if ce else "BC"), f["wk"]["tc" if ce else "bc"])
+    ):
+        breakout_indices = [
+            i for i in range(1, n)
+            if ((c[i - 1] <= lv < c[i]) if ce else (c[i - 1] >= lv > c[i]))
+        ]
+        if not breakout_indices:
+            continue
+        b = breakout_indices[-1]
+        state, retest_i, confirm_i = "AWAITING RETEST", None, None
         for i in range(b + 1, n):
-            if r is None:
-                if ((l[i] <= lv * (1 + tol)) and c[i] >= lv) if ce else ((h[i] >= lv * (1 - tol)) and c[i] <= lv): r, state = i, "AWAITING CONFIRMATION CANDLE"
-                elif (c[i] < lv * (1 - tol)) if ce else (c[i] > lv * (1 + tol)): state = "BREAKOUT FAILED"; break
-            elif k is None:
-                if ((c[i] > o[i] and c[i] > h[r]) if ce else (c[i] < o[i] and c[i] < l[r])): k, state = i, "CONFIRMED"           # closes beyond the retest candle's high/low
-                elif (c[i] < lv) if ce else (c[i] > lv): r, state = None, "AWAITING RETEST"
-        if rank.get(state, 0) > rank.get(best["state"], 0): best = {"state": state, "k": k, "r": r, "level": round(float(lv), 2), "level_name": name, "type": "breakout+retest"}
-    if best["state"] != "CONFIRMED":      # "clear continuation": pullback to EMA9 then a confirmation candle beyond the previous candle
-        for k in range(n - 1, n - 4, -1):
+            if retest_i is None:
+                retest = ((l[i] <= lv * (1 + tol)) and c[i] >= lv) if ce else ((h[i] >= lv * (1 - tol)) and c[i] <= lv)
+                failed = (c[i] < lv * (1 - tol)) if ce else (c[i] > lv * (1 + tol))
+                if retest:
+                    retest_i, state = i, "AWAITING CONFIRMATION CANDLE"
+                elif failed:
+                    state = "BREAKOUT FAILED"
+                    break
+            else:
+                confirm = ((c[i] > o[i] and c[i] > h[retest_i]) if ce else (c[i] < o[i] and c[i] < l[retest_i]))
+                invalid = (c[i] < lv) if ce else (c[i] > lv)
+                if confirm:
+                    confirm_i, state = i, "CONFIRMED"
+                    break
+                if invalid:
+                    retest_i, state = None, "AWAITING RETEST"
+
+        if confirm_i is not None:
+            candidate = {"state": state, "k": confirm_i, "r": retest_i, "level": round(float(lv), 2),
+                         "level_name": name, "type": "breakout+retest"}
+        else:
+            candidate = {"state": state, "k": None, "r": retest_i, "level": round(float(lv), 2),
+                         "level_name": name, "type": "breakout+retest"}
+        priority = {"CONFIRMED": 4, "AWAITING CONFIRMATION CANDLE": 3, "AWAITING RETEST": 2, "BREAKOUT FAILED": 1}
+        if priority.get(candidate["state"], 0) > priority.get(best["state"], 0):
+            best = candidate
+
+    # Continuation entry: today's EMA9 pullback followed by a completed directional close.
+    if best["state"] != "CONFIRMED":
+        for k in range(n - 1, max(1, n - 4), -1):
             pb = (l[k - 1] <= m["e9"].iloc[k - 1]) if ce else (h[k - 1] >= m["e9"].iloc[k - 1])
             cf = (c[k] > o[k] and c[k] > h[k - 1] and c[k] > m["e9"].iloc[k]) if ce else (c[k] < o[k] and c[k] < l[k - 1] and c[k] < m["e9"].iloc[k])
-            if pb and cf: best = {"state": "CONFIRMED", "k": k, "r": k - 1, "level": None, "level_name": "EMA9 pullback", "type": "continuation"}; break
-    cond.append(best["state"] == "CONFIRMED")
-    out = {"checklist": [{"label": a, "ok": bool(b)} for a, b in zip(labels, cond)], "passed": int(sum(bool(x) for x in cond)), "setup": best["state"], "setup_type": best.get("type"),
-           "level": best.get("level"), "level_name": best.get("level_name"), "price5m": round(px, 2), "bar_time": L["datetime"].strftime("%Y-%m-%d %H:%M"), "ready": False}
+            if pb and cf:
+                best = {"state": "CONFIRMED", "k": k, "r": k - 1, "level": None,
+                        "level_name": "EMA9 pullback", "type": "continuation"}
+                break
+
     k = best.get("k")
+    fresh = False
+    note = None
+    entry_data = {}
     if best["state"] == "CONFIRMED" and k is not None:
-        kt = m["datetime"].iloc[k]; fresh = k >= n - 3; after_open = (kt.hour, kt.minute) >= (ENTRY_FROM[0], ENTRY_FROM[1] - 5)   # candle must CLOSE at/after 09:45
-        r_ = best["r"]; ent = float(c[k]); sl = (float(l[r_:k + 1].min()) - ent * 0.0005) if ce else (float(h[r_:k + 1].max()) + ent * 0.0005); risk = abs(ent - sl)
-        out.update(entry=round(ent, 2), sl=round(sl, 2), risk=round(risk, 2), risk_pct=round(risk / ent * 100, 2), t1=round(ent + s * 2 * risk, 2), t2=round(ent + s * 3 * risk, 2),
-                   confirm_time=kt.strftime("%d %b %H:%M"), fresh=bool(fresh), ready=bool(all(bool(x) for x in cond) and fresh and after_open and risk / ent < 0.03))
-        if not after_open: out["note"] = "Confirmation inside first 30 minutes - ignored (PDF: avoid opening volatility)"
-        elif not fresh: out["note"] = "Confirmation candle is older than 3 bars - do not chase"
-        elif risk / ent >= 0.03: out["note"] = "Stop wider than 3% of price - skip"
+        age_bars = n - 1 - k
+        kt = m["datetime"].iloc[k]
+        # A live alert is only actionable for the latest two completed 5m bars.
+        fresh = age_bars <= 1
+        r_ = best["r"] if best.get("r") is not None else max(0, k - 1)
+        ent = float(c[k])
+        sl = (float(l[r_:k + 1].min()) - ent * 0.0005) if ce else (float(h[r_:k + 1].max()) + ent * 0.0005)
+        risk = abs(ent - sl)
+        # Invalidate if a later completed candle closes back through the breakout level.
+        lv = best.get("level")
+        invalidated = bool(lv is not None and any((c[j] < lv) if ce else (c[j] > lv) for j in range(k + 1, n)))
+        # Avoid chasing if price has already extended > 1.5 recent 5m ATR from the confirmation close.
+        atr5 = float(wilder(true_range(m), 14).iloc[-1])
+        extended = bool(atr5 > 0 and ((px - ent) * s > 1.5 * atr5))
+        after_open = (kt.hour, kt.minute) >= (ENTRY_FROM[0], ENTRY_FROM[1] - 5)  # candle starts 09:40, closes 09:45
+        if invalidated:
+            best["state"] = "INVALIDATED - BACK THROUGH LEVEL"
+            note = "Setup invalidated: a later completed 5-minute candle closed back through the breakout level."
+            fresh = False
+        elif not fresh:
+            best["state"] = "EXPIRED - DO NOT CHASE"
+            note = f"Confirmation is {age_bars} completed 5-minute bars old. Live alerts expire after 1 bar; wait for a new setup."
+        elif extended:
+            best["state"] = "EXPIRED - PRICE EXTENDED"
+            note = "Price has moved more than 1.5 recent 5-minute ATR from the confirmation close. Do not chase."
+            fresh = False
+        elif not after_open:
+            best["state"] = "IGNORED - OPENING VOLATILITY"
+            note = "Confirmation candle closed before 09:45 IST. Opening 30-minute signals are ignored."
+            fresh = False
+        elif risk / ent >= 0.03:
+            best["state"] = "REJECTED - WIDE STOP"
+            note = "Underlying stop distance is 3% or more. Skip this setup."
+            fresh = False
+        entry_data = {
+            "entry": round(ent, 2), "sl": round(sl, 2), "risk": round(risk, 2),
+            "risk_pct": round(risk / ent * 100, 2) if ent else 0,
+            "t1": round(ent + s * 2 * risk, 2), "t2": round(ent + s * 3 * risk, 2),
+            "confirm_time": kt.strftime("%d %b %H:%M"), "age_bars": age_bars,
+            "fresh": bool(fresh), "signal_level": lv, "ready": False
+        }
+
+    confirmation_valid = best["state"] == "CONFIRMED" and fresh
+    cond.append(confirmation_valid)
+    if confirmation_valid and not all(bool(x) for x in cond):
+        note = f"Fresh price pattern, but only {sum(bool(x) for x in cond)}/10 checks pass. Wait for full alignment; no entry."
+    out = {
+        "checklist": [{"label": a, "ok": bool(b)} for a, b in zip(labels, cond)],
+        "passed": int(sum(bool(x) for x in cond)), "setup": best["state"],
+        "setup_type": best.get("type"), "level": best.get("level"),
+        "level_name": best.get("level_name"), "price5m": round(px, 2),
+        "bar_time": L["datetime"].strftime("%Y-%m-%d %H:%M"),
+        "ready": False, "fresh": bool(fresh), "note": note
+    }
+    out.update(entry_data)
+    out["ready"] = bool(
+        best["state"] == "CONFIRMED" and fresh and all(bool(x) for x in cond)
+        and (entry_data.get("risk_pct", 100) < 3)
+    )
     return out
 
 def next_level(f, dr, major=False):      # nearest opposing CPR level; major=True ignores the daily CPR (room check uses weekly/monthly only)
@@ -297,7 +428,7 @@ def build(prov, uni, now, pos):
     res = []
     for (sc, s, dr, why, bd), h1, m5 in ex.map(deep, short):
         f = fd[s]; px = float(m5["close"].iloc[-1]) if len(m5) else f["px"]; f = {**f, "px": px}
-        pts, h1i = h1_score(h1, dr); bd["h1_structure"] = int(pts); m5s = m5_setup(m5, f, dr) if len(m5) else None
+        pts, h1i = h1_score(h1, dr); bd["h1_structure"] = int(pts); m5s = m5_setup(m5, f, dr, now=now) if len(m5) else None
         liq = prov.option_liquidity(uni[s], dr, px) if (sc + pts >= 55 and not why) else {"ok": False, "unchecked": True, "why": "Option liquidity not checked (failed score/direction gate)"}
         bd["option_liquidity"] = 10 if liq.get("ok") else 0; total = int(sum(bd.values())); rej = [why] if why else []
         if wide(f["dcpr"]) and f["dcpr"]["bc"] <= px <= f["dcpr"]["tc"]: rej.append("Trapped inside wide Daily CPR")
