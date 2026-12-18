@@ -2,7 +2,7 @@
 Stage 1 market (daily) -> Stage 2 stock score /100 (weekly+daily CPR) -> Stage 3 1h structure + 5m 10-point checklist
 -> Stage 4 entry/SL/1:2-1:3 targets + exit rules (max 2 positions, max 3 days). Underlying-based; not advice."""
 from __future__ import annotations
-import argparse, io, json, os, subprocess, time
+import argparse, io, json, os, subprocess, threading, time
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -12,6 +12,14 @@ IST = pytz.timezone("Asia/Kolkata")
 BASE = "https://api.dhan.co/v2"
 CID, TOK = os.environ.get("DHAN_CLIENT_ID", "").strip(), os.environ.get("DHAN_ACCESS_TOKEN", "").strip()
 HDR = {"Content-Type": "application/json", "access-token": TOK, "client-id": CID}
+_RL, _LAST = threading.Lock(), [0.0]
+STATS = {"calls": 0, "fail": 0, "http429": 0}
+DAILY, OPT = {}, {}           # in-process caches: daily candles (refetched once per day) and option-chain picks
+def throttle(gap=0.27):       # Dhan data API allows ~5 req/s; stay below it for ALL threads (this was the cause of empty scans)
+    with _RL:
+        w = _LAST[0] + gap - time.time()
+        if w > 0: time.sleep(w)
+        _LAST[0] = time.time()
 MAX_POS, MAX_DAYS, SHORTLIST, ENTRY_FROM = 2, 3, 12, (9, 45)   # PDF: 2 positions, 3 days, avoid first 30 min
 INDICES = {"NIFTY": "13", "BANKNIFTY": "25", "FINNIFTY": "27"}
 SECTORS = {
@@ -68,12 +76,14 @@ class Dhan:
     name = "dhan_live"
     def __init__(self): self.now = datetime.now(IST)
     def _post(self, path, body):
-        for a in range(4):
+        for a in range(6):
+            throttle(); STATS["calls"] += 1
             try: r = requests.post(f"{BASE}{path}", headers=HDR, json=body, timeout=25)
-            except Exception as e: print("[WARN]", path, e); return None
-            if r.status_code == 429: time.sleep(1.5 * (a + 1)); continue
+            except Exception as e: print("[WARN]", path, e); time.sleep(1); continue
+            if r.status_code == 429: STATS["http429"] += 1; time.sleep(1.5 * (a + 1)); continue
             if r.status_code == 200: return r.json()
-            print(f"[WARN] {path} {r.status_code} {r.text[:120]}"); return None
+            print(f"[WARN] {path} {r.status_code} {r.text[:120]}"); break
+        STATS["fail"] += 1; return None
     def candles(self, inst, kind):
         days = 400 if kind == "D" else (40 if kind == "60" else 8)
         body = {"securityId": inst["id"], "exchangeSegment": inst["seg"], "instrument": inst["ins"], "fromDate": (self.now - timedelta(days=days)).strftime("%Y-%m-%d"),
@@ -92,7 +102,7 @@ class Dhan:
             j = self._post("/marketfeed/ltp", {seg: [int(i["id"]) for i in insts if i["seg"] == seg]}) or {}
             for k, v in (j.get("data", {}).get(seg, {}) or {}).items(): out[(seg, str(k))] = v.get("last_price")
         return out
-    def option_liquidity(self, inst, direction, px):
+    def option_liquidity(self, inst, direction, px, risk=None):
         try:
             body = {"UnderlyingScrip": int(inst["id"]), "UnderlyingSeg": inst["seg"]}
             ex = requests.post(f"{BASE}/optionchain/expirylist", headers=HDR, json=body, timeout=20).json().get("data", [])
@@ -100,10 +110,15 @@ class Dhan:
             if not ex: return {"ok": False, "why": "No option expiry with >=5 days left"}
             time.sleep(3.2)
             oc = requests.post(f"{BASE}/optionchain", headers=HDR, json={**body, "Expiry": ex[0]}, timeout=20).json().get("data", {}).get("oc", {})
-            k = min(oc, key=lambda s: abs(float(s) - px)); q = oc[k].get("ce" if direction == "CE" else "pe", {})
-            bid, ask = q.get("top_bid_price", 0), q.get("top_ask_price", 0); mid = (bid + ask) / 2 if bid and ask else 0
-            spr = (ask - bid) / mid * 100 if mid else 99; oi, vol = q.get("oi", 0), q.get("volume", 0)
-            return {"ok": bool(mid and spr <= 2.5 and oi * mid >= 2_000_000 and vol >= 100), "expiry": ex[0], "strike": float(k), "spread_pct": round(spr, 2), "oi": oi, "volume": vol, "ltp": q.get("last_price")}
+            side, rows = ("ce" if direction == "CE" else "pe"), []
+            for k, v in oc.items():
+                q = v.get(side) or {}; bid, ask = q.get("top_bid_price") or 0, q.get("top_ask_price") or 0
+                if bid and ask:
+                    g = q.get("greeks") or {}
+                    rows.append(dict(strike=float(k), bid=bid, ask=ask, mid=(bid + ask) / 2, ltp=q.get("last_price"), oi=q.get("oi") or 0, vol=q.get("volume") or 0,
+                                     delta=abs(g.get("delta") or 0), theta=g.get("theta"), iv=q.get("implied_volatility")))
+            if not rows: return {"ok": False, "why": "No two-sided option quotes"}
+            return pick_option(rows, px, direction == "CE", risk, ex[0], (datetime.strptime(ex[0], "%Y-%m-%d").date() - self.now.date()).days)
         except Exception as e: return {"ok": False, "why": f"Option chain unavailable: {e}"}
 
 class Cache(Dhan):   # offline replay from data/cache_5m parquet files (testing / --source cache)
@@ -123,7 +138,7 @@ class Cache(Dhan):   # offline replay from data/cache_5m parquet files (testing 
             d = self.candles(i, "5")
             if len(d): out[(i["seg"], i["id"])] = float(d["close"].iloc[-1])
         return out
-    def option_liquidity(self, inst, direction, px): return {"ok": True, "why": "cache replay: option chain not available (assumed pass)"}
+    def option_liquidity(self, inst, direction, px, risk=None): return {"ok": True, "why": "cache replay: option chain not available (assumed pass)"}
 
 def load_universe():
     inst = {s: {"sym": s, "id": i, "seg": "IDX_I", "ins": "INDEX"} for s, i in INDICES.items()}
@@ -317,8 +332,8 @@ def m5_setup(m5, f, dr, now=None):
     if best["state"] == "CONFIRMED" and k is not None:
         age_bars = n - 1 - k
         kt = m["datetime"].iloc[k]
-        # A live alert is only actionable for the latest two completed 5m bars.
-        fresh = age_bars <= 1
+        # A live alert stays actionable for 3 completed 5m bars (15 min) - enough time for scan + page refresh + your decision.
+        fresh = age_bars <= 3
         r_ = best["r"] if best.get("r") is not None else max(0, k - 1)
         ent = float(c[k])
         sl = (float(l[r_:k + 1].min()) - ent * 0.0005) if ce else (float(h[r_:k + 1].max()) + ent * 0.0005)
@@ -326,9 +341,8 @@ def m5_setup(m5, f, dr, now=None):
         # Invalidate if a later completed candle closes back through the breakout level.
         lv = best.get("level")
         invalidated = bool(lv is not None and any((c[j] < lv) if ce else (c[j] > lv) for j in range(k + 1, n)))
-        # Avoid chasing if price has already extended > 1.5 recent 5m ATR from the confirmation close.
-        atr5 = float(wilder(true_range(m), 14).iloc[-1])
-        extended = bool(atr5 > 0 and ((px - ent) * s > 1.5 * atr5))
+        # Avoid chasing: price has already run 1R (one full stop distance) from the confirmation close.
+        extended = bool((px - ent) * s > risk)
         after_open = (kt.hour, kt.minute) >= (ENTRY_FROM[0], ENTRY_FROM[1] - 5)  # candle starts 09:40, closes 09:45
         if invalidated:
             best["state"] = "INVALIDATED - BACK THROUGH LEVEL"
@@ -336,10 +350,10 @@ def m5_setup(m5, f, dr, now=None):
             fresh = False
         elif not fresh:
             best["state"] = "EXPIRED - DO NOT CHASE"
-            note = f"Confirmation is {age_bars} completed 5-minute bars old. Live alerts expire after 1 bar; wait for a new setup."
+            note = f"Confirmation is {age_bars} completed 5-minute bars old. Live alerts expire after 3 bars (15 min); wait for a new setup."
         elif extended:
             best["state"] = "EXPIRED - PRICE EXTENDED"
-            note = "Price has moved more than 1.5 recent 5-minute ATR from the confirmation close. Do not chase."
+            note = "Price has already moved 1R from the confirmation close. Do not chase."
             fresh = False
         elif not after_open:
             best["state"] = "IGNORED - OPENING VOLATILITY"
@@ -359,7 +373,11 @@ def m5_setup(m5, f, dr, now=None):
 
     confirmation_valid = best["state"] == "CONFIRMED" and fresh
     cond.append(confirmation_valid)
-    if confirmation_valid and not all(bool(x) for x in cond):
+    miss = [i for i, x in enumerate(cond) if not x]
+    soft = {6: bool(L["rsi"] > 50) if ce else bool(L["rsi"] < 50), 7: bool(L["adx"] > 18)}      # relaxed RSI (>50/<50) and ADX (>18) for a grade-B entry
+    grade = "A" if not miss else ("B" if (confirmation_valid and len(miss) == 1 and miss[0] in soft and soft[miss[0]]) else None)
+    if grade == "B": note = f"Grade B (9/10): {'RSI' if miss[0] == 6 else 'ADX'} is slightly below the PDF threshold. Use HALF the normal risk."
+    elif confirmation_valid and grade is None:
         note = f"Fresh price pattern, but only {sum(bool(x) for x in cond)}/10 checks pass. Wait for full alignment; no entry."
     out = {
         "checklist": [{"label": a, "ok": bool(b)} for a, b in zip(labels, cond)],
@@ -370,10 +388,8 @@ def m5_setup(m5, f, dr, now=None):
         "ready": False, "fresh": bool(fresh), "note": note
     }
     out.update(entry_data)
-    out["ready"] = bool(
-        best["state"] == "CONFIRMED" and fresh and all(bool(x) for x in cond)
-        and (entry_data.get("risk_pct", 100) < 3)
-    )
+    out["grade"] = grade; out["size_hint"] = {"A": "full planned risk", "B": "half planned risk"}.get(grade)
+    out["ready"] = bool(best["state"] == "CONFIRMED" and fresh and grade in ("A", "B") and (entry_data.get("risk_pct", 100) < 3))
     return out
 
 def next_level(f, dr, major=False):      # nearest opposing CPR level; major=True ignores the daily CPR (room check uses weekly/monthly only)
@@ -384,12 +400,74 @@ def next_level(f, dr, major=False):      # nearest opposing CPR level; major=Tru
     lv = sorted([x for x in lv if (x[1] > px if ce else x[1] < px)], key=lambda x: abs(x[1] - px)); return lv[0] if lv else (None, None)
 
 
+# ---------------- option premium selection ----------------
+def pick_option(rows, px, ce, risk, expiry, dte):
+    """ATM + nearest 4 ITM strikes -> liquid ones -> delta closest to 0.65. Premium SL/targets are delta-based ESTIMATES (no gamma/theta/IV)."""
+    for r in rows: r["spread_pct"] = (r["ask"] - r["bid"]) / r["mid"] * 100; r["oiv"] = r["oi"] * r["mid"]
+    itm = sorted([r for r in rows if (r["strike"] <= px if ce else r["strike"] >= px)], key=lambda r: abs(r["strike"] - px))[:4]
+    cand = itm + [min(rows, key=lambda r: abs(r["strike"] - px))]
+    pool = [r for r in cand if r["spread_pct"] <= 2.5 and r["oiv"] >= 2_000_000 and r["vol"] >= 100]
+    if not pool: return {"ok": False, "why": "No ATM/ITM strike with spread<=2.5%, OI value>=Rs20L and volume>=100", "best_spread": round(min(r["spread_pct"] for r in cand), 2)}
+    k = min(pool, key=lambda r: (abs(r["delta"] - 0.65) if r["delta"] else 0.3, r["spread_pct"])); ask, d = k["ask"], (k["delta"] or 0.6)
+    o = {"ok": True, "expiry": expiry, "dte": dte, "strike": k["strike"], "moneyness": "ITM" if (k["strike"] < px if ce else k["strike"] > px) else "ATM", "premium": round(ask, 2), "bid": round(k["bid"], 2),
+         "ask": round(ask, 2), "ltp": k["ltp"], "delta": round(k["delta"], 2) if k["delta"] else None, "theta": k["theta"], "iv": k["iv"], "spread_pct": round(k["spread_pct"], 2), "oi": k["oi"],
+         "volume": k["vol"], "oi_value_lakh": round(k["oiv"] / 1e5, 1)}
+    if risk:
+        sl = max(ask - d * risk - (ask - k["bid"]), 0.05)
+        o.update(prem_sl=round(sl, 2), prem_t1=round(ask + d * 2 * risk, 2), prem_t2=round(ask + d * 3 * risk, 2), prem_risk_pct=round((ask - sl) / ask * 100, 1))
+    tp = abs(k["theta"]) / k["mid"] * 100 if k["theta"] else None
+    chk = [("tight spread (<=1%)", k["spread_pct"] <= 1.0), ("delta 0.55-0.75", 0.55 <= d <= 0.75), ("theta <=3% of premium/day", tp is not None and tp <= 3), (">=7 days to expiry", dte >= 7),
+           ("OI value >= Rs50L", k["oiv"] >= 5_000_000), ("premium risk <= 35%", bool(risk) and o["prem_risk_pct"] <= 35)]
+    n = sum(bool(v) for _, v in chk); o.update(rating="GOOD" if n >= 5 else ("OK" if n >= 3 else "AVOID"), rating_checks=[{"label": a, "ok": bool(b)} for a, b in chk])
+    return o
+
+# ---------------- session helpers / day log ----------------
+def session_state(now):
+    m = now.hour * 60 + now.minute
+    return "weekend" if now.weekday() > 4 else ("pre_open" if m < 9 * 60 + 15 else ("open" if m <= 15 * 60 + 30 else "post_close"))
+def target_session(now, state):
+    d = now.date()
+    if state in ("pre_open", "open"): return d
+    d += timedelta(days=1)
+    while d.weekday() > 4: d += timedelta(days=1)
+    return d            # next weekday; exchange holidays are not known to the scanner
+def with_today(prov, inst, d, now):
+    if d["datetime"].dt.date.max() >= now.date(): return d
+    m = prov.candles(inst, "5"); m = m[m["datetime"].dt.date == now.date()] if len(m) else m
+    if m.empty: return d
+    return pd.concat([d, pd.DataFrame([{"datetime": m["datetime"].iloc[0].normalize(), "open": m["open"].iloc[0], "high": m["high"].max(), "low": m["low"].min(), "close": m["close"].iloc[-1], "volume": m["volume"].sum()}])], ignore_index=True)
+LOGF = Path("data/cpr_swing_day_log.json")
+def update_log(out, now, state, tgt):
+    log = json.loads(LOGF.read_text()) if LOGF.exists() else {"days": {}}; days = log["days"]; today, tg = now.strftime("%Y-%m-%d"), tgt.strftime("%Y-%m-%d")
+    blank = lambda: {"signals": [], "watchlist": [], "summary": {}}
+    wl = [{k: w[k] for k in ("symbol", "direction", "score", "status", "trigger", "prev_close")} for w in out["watchlist"][:15]]
+    dd = days.setdefault(tg, blank())
+    if state != "open" or not dd["watchlist"]: dd["watchlist"] = wl                 # during the session keep the morning list
+    if state in ("open", "post_close"):
+        td = days.setdefault(today, blank()); seen = {(x["symbol"], x["direction"], x["confirm_time"]) for x in td["signals"]}
+        if state == "open":
+            for r in out["candidates"]:
+                m = r["m5"]
+                if m and m.get("ready") and r["status"] != "Reject" and (r["symbol"], r["direction"], m["confirm_time"]) not in seen:
+                    o = r["option"]; td["signals"].append({"time": now.strftime("%H:%M"), "symbol": r["symbol"], "direction": r["direction"], "grade": m.get("grade"), "score": r["score"], "status": r["status"],
+                        "entry": m["entry"], "sl": m["sl"], "t1": m["t1"], "t2": m["t2"], "confirm_time": m["confirm_time"], "slot": r.get("slot"),
+                        "option": {k: o.get(k) for k in ("expiry", "strike", "moneyness", "premium", "bid", "ask", "delta", "theta", "iv", "spread_pct", "oi", "volume", "rating", "prem_sl", "prem_t1", "prem_t2", "prem_risk_pct")} if o.get("ok") else None})
+        cl = [p for p in out["positions"]["closed"] if str(p.get("closed", "")).startswith(today)]
+        td["summary"] = {"market": out["market"]["bias"], "scanned": out["scanned"], "signals": len(td["signals"]), "grade_a": sum(x["grade"] == "A" for x in td["signals"]), "grade_b": sum(x["grade"] == "B" for x in td["signals"]),
+                         "open_positions": len(out["positions"]["open"]), "closed_today": len(cl), "closed_pnl_pct": round(sum(p.get("pnl_pct", 0) for p in cl), 2), "updated": now.strftime("%H:%M"), "state": state}
+    for k in sorted(days)[:-20]: days.pop(k)
+    LOGF.parent.mkdir(exist_ok=True); LOGF.write_text(json.dumps(log, default=str)); return {k: days[k] for k in sorted(days)[-12:]}
+
 # ---------------- scan ----------------
-def build(prov, uni, now, pos):
+def build(prov, uni, now, pos, state="open"):
     ex = ThreadPoolExecutor(max_workers=4); live = prov.name == "dhan_live"
-    def daily(i):
-        if live: time.sleep(0.12)
-        return i["sym"], prov.candles(i, "D")
+    def daily(i):                       # daily candles change once a day -> fetched once, then served from memory in the live loop
+        key = (now.date(), now.hour * 60 + now.minute >= 15 * 60 + 35); hit = DAILY.get(i["sym"])
+        if hit and hit[0] == key: return i["sym"], hit[1]
+        d = prov.candles(i, "D")
+        if len(d) and live and key[1]: d = with_today(prov, i, d, now)      # after close: make sure TODAY's bar exists (builds it from 5m if the daily API lags)
+        if len(d): DAILY[i["sym"]] = (key, d)
+        return i["sym"], d
     lt = prov.ltp(list(uni.values())); fd = {}
     for sym, d in ex.map(daily, uni.values()):
         i = uni[sym]; px = lt.get((i["seg"], i["id"])) or (float(d["close"].iloc[-1]) if len(d) else None)
@@ -422,14 +500,17 @@ def build(prov, uni, now, pos):
                    "trigger": g["dcpr"]["tc" if ce else "bc"], "weekly_level": g["wk"]["tc" if ce else "bc"], "daily_cpr": g["dcpr"], "weekly_cpr": g["wk"], "cpr_type": "narrow" if g["dcpr"]["width_pct"] <= 0.35 else ("wide" if wide(g["dcpr"]) else "normal"),
                    "next_level": {"name": nn, "price": npz}, "breakdown": {k: v for k, v in bd.items() if k not in ("h1_structure", "option_liquidity")}})
     wl = sorted([w for w in wl if w["status"] != "Low"], key=lambda w: -w["score"])[:40]
+    def opt_for(s, dr, px, risk, ready):
+        hit = OPT.get((s, dr))
+        if hit and time.time() - hit[0] < (120 if ready else 1800): return hit[1]
+        r = prov.option_liquidity(uni[s], dr, px, risk); OPT[(s, dr)] = (time.time(), r); return r
     def deep(p):
-        if live: time.sleep(0.2)
         return p, prov.candles(uni[p[1]], "60"), prov.candles(uni[p[1]], "5")
     res = []
     for (sc, s, dr, why, bd), h1, m5 in ex.map(deep, short):
         f = fd[s]; px = float(m5["close"].iloc[-1]) if len(m5) else f["px"]; f = {**f, "px": px}
         pts, h1i = h1_score(h1, dr); bd["h1_structure"] = int(pts); m5s = m5_setup(m5, f, dr, now=now) if len(m5) else None
-        liq = prov.option_liquidity(uni[s], dr, px) if (sc + pts >= 55 and not why) else {"ok": False, "unchecked": True, "why": "Option liquidity not checked (failed score/direction gate)"}
+        liq = opt_for(s, dr, px, (m5s or {}).get("risk"), bool(m5s and m5s.get("ready"))) if (state == "open" and sc + pts >= 55 and not why) else {"ok": False, "unchecked": True, "why": "Option chain is checked only during market hours" if state != "open" else "Option liquidity not checked (failed score/direction gate)"}
         bd["option_liquidity"] = 10 if liq.get("ok") else 0; total = int(sum(bd.values())); rej = [why] if why else []
         if wide(f["dcpr"]) and f["dcpr"]["bc"] <= px <= f["dcpr"]["tc"]: rej.append("Trapped inside wide Daily CPR")
         if wide(f["wk"]) and f["wk"]["bc"] <= px <= f["wk"]["tc"]: rej.append("Trapped inside wide Weekly CPR")
@@ -445,16 +526,16 @@ def build(prov, uni, now, pos):
                     "supertrend": f["st"], "atr": round(f["atr"], 2)}, "h1": h1i, "m5": m5s, "option": liq, "next_level": {"name": ln, "price": lp}})
     lv = {r["symbol"]: r for r in res}
     for w in wl:
-        r = lv.get(w["symbol"]); m5s = r and r["m5"]; w["live_state"] = "Waiting for today's 5m bars" if (m5s and m5s["bar_time"][:10] != now.strftime("%Y-%m-%d")) else ((m5s["setup"] + (" - READY" if m5s["ready"] else "")) if m5s else "not deep-checked"); w["live_price"] = r["price"] if r else None
+        r = lv.get(w["symbol"]); m5s = r and r["m5"]; w["live_state"] = "Waiting for today's 5m bars" if (m5s and (m5s.get("bar_time") or "")[:10] != now.strftime("%Y-%m-%d")) else ((m5s["setup"] + (" - READY" if m5s["ready"] else "")) if m5s else "not deep-checked"); w["live_price"] = r["price"] if r else None
     res.sort(key=lambda r: ({"Strong": 0, "Watch": 1, "Reject": 2}[r["status"]], -r["score"]))
     pos = manage(pos, res, fd, prov, uni, now); slots = MAX_POS - len(pos["open"]); held = {x["symbol"] for x in pos["open"]}
     for r in res:
         m5s = r["m5"]
         if m5s and m5s["ready"] and r["status"] != "Reject" and r["symbol"] not in held and mkt != ("BEARISH" if r["direction"] == "CE" else "BULLISH"):
             r["slot"] = "OPEN" if slots > 0 else "QUEUE"
-            if slots > 0 and now.hour * 60 + now.minute < 15 * 60 + 10:
+            if state == "open" and slots > 0 and now.hour * 60 + now.minute < 15 * 60 + 10:
                 pos["open"].append({"symbol": r["symbol"], "direction": r["direction"], "entry": m5s["entry"], "sl": m5s["sl"], "t1": m5s["t1"], "t2": m5s["t2"], "score": r["score"],
-                                    "opened": now.strftime("%Y-%m-%d %H:%M"), "alerts": [], "price": r["price"], "pnl_pct": 0.0, "days": 1}); slots -= 1
+                                    "opened": now.strftime("%Y-%m-%d %H:%M"), "grade": m5s.get("grade"), "alerts": [], "price": r["price"], "pnl_pct": 0.0, "days": 1}); slots -= 1
     return {"market": {"bias": mkt, "indices": market}, "sectors": sect, "universe": len(uni) - len(INDICES), "scanned": len(fd) - len(market), "shortlist": len(short), "candidates": res, "watchlist": wl, "positions": pos}
 
 def manage(pos, res, fd, prov, uni, now):          # Stage 4 exits from the PDF table
@@ -483,7 +564,7 @@ def manage(pos, res, fd, prov, uni, now):          # Stage 4 exits from the PDF 
 def publish():
     run = lambda *a: subprocess.run(list(a), check=False).returncode
     run("git", "config", "user.name", "github-actions[bot]"); run("git", "config", "user.email", "41898282+github-actions[bot]@users.noreply.github.com")
-    run("git", "add", "-f", "data/cpr_swing_scanner.json", "data/cpr_swing_positions.json", "docs/cpr_swing_scanner.json")
+    run("git", "add", "-f", "data/cpr_swing_scanner.json", "data/cpr_swing_positions.json", "data/cpr_swing_day_log.json", "docs/cpr_swing_scanner.json")
     if run("git", "diff", "--staged", "--quiet"):
         run("git", "commit", "-m", "chore(cpr-swing): live update")
         for _ in range(3):
@@ -493,32 +574,42 @@ def publish():
 def run_once(a):
     if a.source == "dhan":
         if not (CID and TOK): raise SystemExit("DHAN_CLIENT_ID / DHAN_ACCESS_TOKEN missing - refusing to publish placeholder data")
-        now, prov, uni = datetime.now(IST), None, load_universe(); prov = Dhan()
+        now = datetime.now(IST); prov, uni = Dhan(), load_universe()
     else: now = IST.localize(datetime.strptime(a.asof, "%Y-%m-%d %H:%M")); prov, uni = Cache(a.cache, now), json.loads(Path(a.universe).read_text())
+    state = session_state(now); tgt = target_session(now, state); STATS.update(calls=0, fail=0, http429=0)
     pf = Path("data/cpr_swing_positions.json"); pos = json.loads(pf.read_text()) if pf.exists() else {"open": [], "closed": []}
-    out = build(prov, uni, now, pos)
+    out = build(prov, uni, now, pos, state)
     out.update(generated_at_utc=datetime.now(timezone.utc).isoformat(), generated_at_ist=datetime.now(IST).strftime("%Y-%m-%d %H:%M:%S"), asof_ist=now.strftime("%Y-%m-%d %H:%M"),
-               mode=a.mode, data_source=prov.name, holding_window_days="1-3", max_positions=MAX_POS)
+               mode=a.mode, data_source=prov.name, holding_window_days="1-3", max_positions=MAX_POS, state=state, watchlist_for=tgt.strftime("%Y-%m-%d"), diagnostics=dict(STATS))
+    dst = [Path(a.out), Path("docs/cpr_swing_scanner.json")]
+    if out["scanned"] < max(10, 0.4 * out["universe"]):          # bad scan (API trouble): keep the last good file, never publish an empty page
+        old = next((json.loads(f.read_text()) for f in dst if f.exists()), None)
+        err = {"at": out["generated_at_ist"], "scanned": out["scanned"], "universe": out["universe"], **STATS}
+        print("[ERR] scan incomplete:", err)
+        if old and old.get("scanned", 0) >= 10: old["last_error"] = err; [f.write_text(json.dumps(old, default=str)) for f in dst if f.parent.exists()]; return old
+        out["last_error"] = err
+    else: out["history"] = update_log(out, now, state, tgt)
     Path(a.out).parent.mkdir(parents=True, exist_ok=True); Path("docs").mkdir(exist_ok=True)
-    for f in (Path(a.out), Path("docs/cpr_swing_scanner.json")): f.write_text(json.dumps(out, default=str))
+    for f in dst: f.write_text(json.dumps(out, default=str))
     pf.write_text(json.dumps(out["positions"], indent=1, default=str))
-    print(f"[{out['generated_at_ist']}] scanned={out['scanned']} shortlist={out['shortlist']} market={out['market']['bias']} open={len(out['positions']['open'])}"); return out
+    print(f"[{out['generated_at_ist']}] {state} scanned={out['scanned']}/{out['universe']} shortlist={out['shortlist']} market={out['market']['bias']} open={len(out['positions']['open'])} api={STATS}"); return out
 
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("--mode", default="live"); ap.add_argument("--out", default="data/cpr_swing_scanner.json")
-    ap.add_argument("--loop", action="store_true", help="re-scan after every 5-min bar close until 15:35 IST"); ap.add_argument("--max-min", type=int, default=215)
+    ap.add_argument("--loop", action="store_true", help="re-scan after every 5-min bar close; after 15:35 IST builds the next-day watchlist, then exits ~16:05"); ap.add_argument("--max-min", type=int, default=215)
     ap.add_argument("--source", default="dhan", choices=["dhan", "cache"]); ap.add_argument("--cache", default="data/cache_5m"); ap.add_argument("--universe"); ap.add_argument("--asof")
     a = ap.parse_args()
     if not a.loop: run_once(a); return
     end = time.time() + a.max_min * 60
     while time.time() < end:
         n = datetime.now(IST); mins = n.hour * 60 + n.minute
-        if n.weekday() > 4 or mins > 15 * 60 + 35: print("Market closed - exiting"); break
+        if n.weekday() > 4 or mins > 16 * 60 + 5: print("Market closed - exiting"); break
         if mins >= 8 * 60 + 40:
             try: run_once(a); publish()
             except SystemExit: raise
             except Exception as e: print("[ERR]", e)
-        nxt = (n + timedelta(minutes=5 - n.minute % 5)).replace(second=8, microsecond=0)   # just after the next 5-min bar closes
+        step = 5 if mins < 15 * 60 + 35 else 10                              # after the close: a few end-of-day refreshes only
+        nxt = (n + timedelta(minutes=step - n.minute % step)).replace(second=8, microsecond=0)
         time.sleep(max(20, (nxt - datetime.now(IST)).total_seconds()))
 
 if __name__ == "__main__": main()
