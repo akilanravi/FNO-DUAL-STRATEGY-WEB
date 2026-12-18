@@ -72,3 +72,8 @@ S2 rules replicated from the engine: stop = 2-bar swing -/+ 0.55xATR tightened x
 - Underlying: 2,809 trades, win 26.6%, -Rs 79,125, DD Rs 79,400 (early -46.7k, late -32.5k). Entry<=11:30: -54,893. Fixed 0.70% target: -76,629. Entry<=15:05: -86,448.
 - Modelled ATM premium (Rs 20k/trade): -Rs 15.2L, PF 0.51 (many more trades, each paying spread + charges).
 Worse than CPR's own 1-3 day rules (-19.8k underlying). S2's exits work for S2's entries, not for CPR entries. Nothing adopted.
+
+## Market filter: 3 indices vs SECTOR bias (research/cpr_sector_run.py)
+Sector bias per date (live rule): CE sector = >=60% of its F&O stocks above daily EMA21 and sector 5-day return beats NIFTY; PE sector = <=40% and lagging; else neutral. Previous completed daily candle.
+A index filter only (old): 458 trades -19,818, DD 22,940 | B no filter: -24,453 | C sector strict (side must equal sector): -25,157 | D sector blocks the opposite side only: 460 trades -16,075, DD 19,875 | E index+strict: -22,635 | F index+block: -23,304.
+All within noise (about +-5k on ~450 trades); none is profitable. D adopted because the user wants sector-wise sides and it is no worse. Live scanner v3.4: indices are info only; a CE in a PE-sector (or PE in a CE-sector) is a hard reject.

@@ -21,7 +21,7 @@ import cpr_mix_builder as mb
 from cpr_swing_scanner import SECTOR_OF, ema, rsi, adx, supertrend, wilder, true_range
 
 ROOT = mb.ROOT; CACHE = mb.CACHE
-CODE_VERSION = "bt-3b-daily-signals"
+CODE_VERSION = "bt-4-sector-side"
 OUT = ROOT / "data" / "cpr_alone_1y.json"
 INTRADAY_EXIT_MIN, ENTRY_LAST_MIN, T1R, T2R = None, 15 * 60 + 5, 2, 3   # research knobs; None = normal 1-3 day swing
 CAP0, RISK_A, RISK_B, COST_SIDE, MAX_POS, MAX_DAYS, TOL = 100000.0, 0.005, 0.0025, 0.0005, 2, 3, 0.0015
@@ -57,6 +57,39 @@ def market_bias(smap):
             bull, bear = sum(x == 1 for x in chk), sum(x == -1 for x in chk)
             per.setdefault(dates[i], []).append(1 if bull >= 4 and bull > bear else (-1 if bear >= 4 and bear > bull else 0))
     return {d: ("BULLISH" if v.count(1) >= 2 else "BEARISH" if v.count(-1) >= 2 else "NEUTRAL") for d, v in per.items()}
+
+
+MKT_MODE, SECT_MODE, SECT = "off", "block", {}     # MKT_MODE: index|off ; SECT_MODE: off|strict (sector bias must equal the trade side)|block (only block the opposite side)
+
+
+def sector_bias(smap):
+    """per-date sector bias from the sector's own F&O stocks (same rule as the live scanner): CE if >=60% of stocks are above their daily EMA21 and the sector's 5-day return beats NIFTY,
+    PE if <=40% are above and it lags NIFTY, else NEUTRAL. The decision for date D uses the previous completed daily candle."""
+    from cpr_swing_scanner import SECTORS
+    px, r5 = {}, {}
+    def frame(stem):
+        g = daily_frame(pd.read_parquet(CACHE / f"{stem}_5m.parquet")); c = g["close"]; return c, ema(c, 21), c / c.shift(5) - 1
+    nc = None
+    p = CACHE / f"{INDEX_FILES['NIFTY']}_5m.parquet"
+    if p.exists(): _, _, nr = frame(INDEX_FILES["NIFTY"]); nr5 = nr
+    else: nr5 = None
+    up, rr = {}, {}
+    for sym, sec in SECTOR_OF.items():
+        stem = smap.get(sym)
+        if not stem or not (CACHE / f"{stem}_5m.parquet").exists(): continue
+        c, e21, r5_ = frame(stem)
+        up.setdefault(sec, {})[sym] = (c > e21).astype(float); rr.setdefault(sec, {})[sym] = r5_
+    out = {}
+    for sec in up:
+        if len(up[sec]) < 3: continue
+        U = pd.DataFrame(up[sec]).mean(axis=1); R = pd.DataFrame(rr[sec]).mean(axis=1)
+        if nr5 is not None: R = R - nr5.reindex(R.index)
+        idx = list(U.index)
+        for i in range(1, len(idx)):
+            u, rel = U.iloc[i - 1], R.iloc[i - 1]
+            if u != u or rel != rel: continue
+            out.setdefault(idx[i], {})[sec] = "CE" if (u >= .6 and rel > 0) else ("PE" if (u <= .4 and rel < 0) else "NEUTRAL")
+    return out
 
 
 def symbol_entries(sym, stem, mkt):
@@ -116,7 +149,10 @@ def symbol_entries(sym, stem, mkt):
                 dr, k = sg_["dr"], sg_["k"]; ce = dr == "CE"; s_ = 1 if ce else -1
                 if sg_["lvl"] is not None and j > k and ((c[j] < sg_["lvl"]) if ce else (c[j] > sg_["lvl"])): sg_["done"] = True; continue
                 if mins[k] < 9 * 60 + 40 or mins[j] > ENTRY_LAST_MIN: continue
-                if (mb_ == "BEARISH" and ce) or (mb_ == "BULLISH" and not ce): continue
+                if MKT_MODE == "index" and ((mb_ == "BEARISH" and ce) or (mb_ == "BULLISH" and not ce)): continue
+                if SECT_MODE != "off":
+                    sb_ = SECT.get(D, {}).get(SECTOR_OF.get(sym))
+                    if sb_ is None or (SECT_MODE == "strict" and sb_ != dr) or (SECT_MODE == "block" and sb_ == ("PE" if ce else "CE")): continue
                 px = c[j]
                 if not (trend[dr]): continue
                 core = [(px > wtc) if ce else (px < wbc), (px > dtc) if ce else (px < dbc), (px > e9[j] and px > e21[j]) if ce else (px < e9[j] and px < e21[j]), (e9[j] > e21[j]) if ce else (e9[j] < e21[j]),
@@ -185,7 +221,7 @@ def build(verbose=True):
     t0 = time.time(); data = json.loads(mb.DATAJ.read_text()); by = {}
     for k in ("strategy1", "strategy2"):
         for t in data[k]["all_entries_1y"]: by.setdefault(t["Symbol"], []).append(t)
-    smap = mb.symbol_files(by); mkt = market_bias(smap); allt = []; used = 0
+    smap = mb.symbol_files(by); mkt = market_bias(smap); global SECT; SECT = sector_bias(smap) if SECT_MODE != "off" else {}; allt = []; used = 0
     for sym in sorted(SECTOR_OF):
         stem = smap.get(sym)
         if not stem or not (CACHE / f"{stem}_5m.parquet").exists(): continue

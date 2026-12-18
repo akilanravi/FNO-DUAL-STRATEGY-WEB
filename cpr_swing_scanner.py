@@ -536,6 +536,8 @@ def build(prov, uni, now, pos, state="open"):
         pts, h1i = h1_score(h1, dr); bd["h1_structure"] = int(pts); m5s = m5_setup(m5, f, dr, now=now) if len(m5) else None
         liq = opt_for(s, dr, px, (m5s or {}).get("risk"), bool(m5s and m5s.get("ready"))) if (state == "open" and sc + pts >= 55 and not why) else {"ok": False, "unchecked": True, "why": "Option chain is checked only during market hours" if state != "open" else "Option liquidity not checked (failed score/direction gate)"}
         bd["option_liquidity"] = 10 if liq.get("ok") else 0; total = int(sum(bd.values())); rej = [why] if why else []
+        _sb = sect.get(SECTOR_OF.get(s, ""), {})       # v3.4: the SECTOR decides the side (CE only if the sector is not bearish, PE only if it is not bullish); the 3 indices are information only
+        if _sb.get("bias") == ("PE" if dr == "CE" else "CE"): rej.append(f"Sector against {dr}: {SECTOR_OF.get(s)} is {'bearish' if dr == 'CE' else 'bullish'} ({_sb.get('breadth_pct')}% of its stocks above the 21-day average, {_sb.get('rel5d_pct')}% vs NIFTY over 5 days)")
         if wide(f["dcpr"]) and f["dcpr"]["bc"] <= px <= f["dcpr"]["tc"]: rej.append("Trapped inside wide Daily CPR")
         if wide(f["wk"]) and f["wk"]["bc"] <= px <= f["wk"]["tc"]: rej.append("Trapped inside wide Weekly CPR")
         ln, lp = next_level(f, dr); mn, mp = next_level(f, dr, True)
@@ -555,7 +557,7 @@ def build(prov, uni, now, pos, state="open"):
     pos = manage(pos, res, fd, prov, uni, now); slots = MAX_POS - len(pos["open"]); held = {x["symbol"] for x in pos["open"]}
     for r in res:
         m5s = r["m5"]
-        if m5s and m5s["ready"] and r["status"] != "Reject" and r["symbol"] not in held and mkt != ("BEARISH" if r["direction"] == "CE" else "BULLISH"):
+        if m5s and m5s["ready"] and r["status"] != "Reject" and r["symbol"] not in held:
             r["slot"] = "OPEN" if slots > 0 else "QUEUE"
             if state == "open" and slots > 0 and now.hour * 60 + now.minute < 15 * 60 + 10:
                 pos["open"].append({"symbol": r["symbol"], "direction": r["direction"], "entry": m5s["entry"], "sl": m5s["sl"], "t1": m5s["t1"], "t2": m5s["t2"], "score": r["score"],
