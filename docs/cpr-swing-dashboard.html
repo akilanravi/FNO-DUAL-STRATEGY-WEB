@@ -1,1120 +1,132 @@
-<!DOCTYPE html>
-<html lang="en" class="dark">
+<!doctype html>
+<html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>F&amp;O CPR Swing Trading Strategy Dashboard &amp; Scanner</title>
-  <!-- Tailwind CSS CDN -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Inter Font -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Inter', 'sans-serif'],
-            mono: ['JetBrains Mono', 'monospace'],
-          },
-          colors: {
-            terminal: {
-              bg: '#020617',
-              card: '#0f172a',
-              elevated: '#1e293b',
-              border: '#334155',
-            }
-          }
-        }
-      }
-    };
-  </script>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>F&amp;O CPR Swing Scanner (1–3D)</title>
   <style>
-    /* Custom scrollbar for dark trading terminal feel */
-    ::-webkit-scrollbar { width: 8px; height: 8px; }
-    ::-webkit-scrollbar-track { background: #0f172a; }
-    ::-webkit-scrollbar-thumb { background: #334155; border-radius: 9999px; }
-    ::-webkit-scrollbar-thumb:hover { background: #475569; }
-
-    /* Smooth tab fade-in */
-    .tab-panel { display: none; animation: fadeIn 0.22s ease-out; }
-    .tab-panel.active { display: block; }
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(4px); }
-      to { opacity: 1; transform: translateY(0); }
+    :root {
+      --bg: #0b1020;
+      --panel: #121930;
+      --border: #243056;
+      --text: #e6ecff;
+      --muted: #93a4d4;
+      --accent: #38bdf8;
     }
-
-    /* Custom range slider styling */
-    input[type="range"] {
-      accent-color: #10b981;
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding: 24px; }
+    header { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; margin-bottom: 20px; }
+    h1 { margin: 0; font-size: 1.4rem; }
+    .meta { color: var(--muted); font-size: 0.9rem; }
+    .controls { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+    button, select {
+      background: var(--panel); color: var(--text); border: 1px solid var(--border);
+      padding: 8px 12px; border-radius: 8px; font-size: 0.9rem;
     }
+    button { cursor: pointer; }
+    button.active { border-color: var(--accent); outline: 1px solid var(--accent); }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 14px; }
+    .card {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 16px;
+    }
+    .row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+    .badge { padding: 3px 9px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; }
+    .CE { background: rgba(22,163,74,.2); color: #4ade80; }
+    .PE { background: rgba(220,38,38,.2); color: #f87171; }
+    .NEUTRAL { background: rgba(148,163,184,.2); color: #cbd5e1; }
+    .Strong { border-left: 4px solid #22c55e; }
+    .Watch { border-left: 4px solid #f59e0b; }
+    .Reject { border-left: 4px solid #ef4444; opacity: 0.85; }
+    .kv { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; font-size: 0.85rem; color: var(--muted); margin-top: 10px; }
+    .kv strong { color: var(--text); }
+    .rejects { margin-top: 10px; color: #fca5a5; font-size: 0.82rem; }
   </style>
 </head>
-<body class="bg-slate-950 text-slate-100 font-sans antialiased min-h-screen flex flex-col lg:flex-row">
-
-  <!-- Toast Notification (replaces alert/confirm) -->
-  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden items-center gap-2 rounded-xl bg-emerald-600 px-4 py-3 text-sm font-medium text-white shadow-2xl border border-emerald-400/40 transition-all">
-    <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
-    </svg>
-    <span id="toast-msg">Copied to clipboard!</span>
-  </div>
-
-  <!-- Mobile Top Header -->
-  <header class="lg:hidden sticky top-0 z-40 flex items-center justify-between bg-slate-900/95 backdrop-blur border-b border-slate-800 px-4 py-3">
-    <div class="flex items-center gap-2.5">
-      <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center font-bold text-slate-950 text-sm shadow">
-        C
-      </div>
-      <div>
-        <h1 class="text-sm font-bold leading-tight">CPR Swing OS</h1>
-        <p class="text-[11px] text-slate-400">F&amp;O 1–3 Day Framework</p>
-      </div>
+<body>
+  <header>
+    <div>
+      <h1>F&amp;O CPR Swing Scanner (1–3 Days)</h1>
+      <div class="meta" id="meta">Loading scanner data…</div>
     </div>
-    <button id="mobile-menu-btn" class="p-2 rounded-lg bg-slate-800 border border-slate-700 text-slate-200 hover:bg-slate-700" aria-label="Toggle menu">
-      <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
-      </svg>
-    </button>
+    <div class="controls">
+      <button id="btnAll" class="active">All</button>
+      <button id="btnCE">CE Only</button>
+      <button id="btnPE">PE Only</button>
+      <select id="statusFilter">
+        <option value="ALL">All Statuses</option>
+        <option value="Strong">Strong (80+)</option>
+        <option value="Watch">Watch (70–79)</option>
+        <option value="Reject">Reject (&lt;70 / Blocked)</option>
+      </select>
+    </div>
   </header>
 
-  <!-- Sidebar Navigation -->
-  <aside id="sidebar" class="hidden lg:flex lg:flex-col w-full lg:w-72 shrink-0 bg-slate-900 border-b lg:border-b-0 lg:border-r border-slate-800 lg:sticky lg:top-0 lg:h-screen z-30">
-    <div class="hidden lg:flex items-center gap-3 px-6 py-5 border-b border-slate-800">
-      <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-400 to-cyan-500 flex items-center justify-center font-extrabold text-slate-950 text-lg shadow-lg shadow-emerald-500/20">
-        CPR
-      </div>
-      <div>
-        <h1 class="text-base font-bold tracking-tight text-white">F&amp;O Swing Scanner</h1>
-        <p class="text-xs text-slate-400">1–3 Day MTF Strategy OS</p>
-      </div>
-    </div>
-
-    <nav class="flex-1 overflow-y-auto p-3 space-y-1.5" id="nav-tabs">
-      <button data-tab="scanner" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
-        <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 013 19.875v-6.75zM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V8.625zM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V4.125z"/></svg>
-        <span>Scanner &amp; Workflow</span>
-      </button>
-
-      <button data-tab="scorer" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all text-slate-300 hover:bg-slate-800 hover:text-white border border-transparent">
-        <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
-        <span>100-Pt Scoring Calculator</span>
-      </button>
-
-      <button data-tab="rules" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all text-slate-300 hover:bg-slate-800 hover:text-white border border-transparent">
-        <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-        <span>5m Entry &amp; Exit Rules</span>
-      </button>
-
-      <button data-tab="prefs" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all text-slate-300 hover:bg-slate-800 hover:text-white border border-transparent">
-        <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
-        <span>Strategy Preferences</span>
-      </button>
-
-      <button data-tab="github" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all text-slate-300 hover:bg-slate-800 hover:text-white border border-transparent">
-        <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"/></svg>
-        <span>GitHub Workflow &amp; Repo</span>
-      </button>
-    </nav>
-
-    <div class="p-4 border-t border-slate-800">
-      <div class="rounded-xl bg-slate-800/70 border border-slate-700/70 p-3 text-xs text-slate-300 space-y-1.5">
-        <div class="flex items-center justify-between">
-          <span class="font-semibold text-white">Risk Framework</span>
-          <span class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-mono text-[10px]">1:2 RR</span>
-        </div>
-        <p class="text-slate-400 leading-relaxed">Max 2 simultaneous positions • 0.5–1% capital risk per trade • Max 3 trading days hold.</p>
-      </div>
-    </div>
-  </aside>
-
-  <!-- Main Content Area -->
-  <main class="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto space-y-6">
-
-    <!-- ==================== TAB 1: SCANNER & WORKFLOW ==================== -->
-    <section id="tab-scanner" class="tab-panel active space-y-6">
-      <!-- Page Header -->
-      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-        <div>
-          <h2 class="text-2xl font-bold tracking-tight text-white">Scanner &amp; 4-Stage Workflow</h2>
-          <p class="text-sm text-slate-400 mt-1">Daily trend &rarr; CPR confirmation &rarr; Stock selection &rarr; 5m entry &rarr; 1–3 day swing exit.</p>
-        </div>
-        <div class="flex items-center gap-2 text-xs font-mono">
-          <span class="px-2.5 py-1.5 rounded-lg bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">Universe: NSE F&amp;O</span>
-          <span class="px-2.5 py-1.5 rounded-lg bg-amber-500/15 text-amber-300 border border-amber-500/30">Illustrative Data</span>
-        </div>
-      </div>
-
-      <!-- Visual 4-Stage Pipeline -->
-      <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
-        <!-- Stage 1 -->
-        <div class="rounded-2xl bg-slate-900 border border-slate-800 p-4 flex flex-col justify-between hover:border-cyan-500/40 transition">
-          <div>
-            <div class="flex items-center justify-between mb-2">
-              <span class="text-[11px] font-bold uppercase tracking-wider text-cyan-400">Stage 1 • Daily TF</span>
-              <span class="w-6 h-6 rounded-full bg-cyan-500/20 text-cyan-300 flex items-center justify-center text-xs font-bold">1</span>
-            </div>
-            <h3 class="text-base font-semibold text-white mb-1">Market Direction</h3>
-            <p class="text-xs text-slate-400 mb-3">NIFTY, BANKNIFTY, FINNIFTY &amp; sector indices.</p>
-            <ul class="text-xs space-y-1 text-slate-300">
-              <li>• Daily CPR: Above TC (Bull) / Below BC (Bear)</li>
-              <li>• EMA 21 &amp; EMA 50 alignment</li>
-              <li>• RSI 14: &gt;55 Bull | &lt;45 Bear</li>
-              <li>• ADX 14 &gt;20 &amp; rising • Supertrend</li>
-            </ul>
-          </div>
-          <div class="mt-3 pt-2 border-t border-slate-800 text-[11px] text-slate-500">Avoid forcing trades inside CPR</div>
-        </div>
-
-        <!-- Stage 2 -->
-        <div class="rounded-2xl bg-slate-900 border border-slate-800 p-4 flex flex-col justify-between hover:border-emerald-500/40 transition">
-          <div>
-            <div class="flex items-center justify-between mb-2">
-              <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-400">Stage 2 • Screening</span>
-              <span class="w-6 h-6 rounded-full bg-emerald-500/20 text-emerald-300 flex items-center justify-center text-xs font-bold">2</span>
-            </div>
-            <h3 class="text-base font-semibold text-white mb-1">Stock Selection</h3>
-            <p class="text-xs text-slate-400 mb-3">Shortlist top 5–10 F&amp;O stocks.</p>
-            <ul class="text-xs space-y-1 text-slate-300">
-              <li>• Weekly CPR breakout / retest / higher CPR</li>
-              <li>• Relative Strength vs NIFTY &amp; Sector</li>
-              <li>• Above-avg volume &amp; clean HH/HL or LH/LL</li>
-              <li>• Liquidity, OI, spread &amp; event filter</li>
-            </ul>
-          </div>
-          <div class="mt-3 pt-2 border-t border-slate-800 text-[11px] text-slate-500">Target Score: 80–100 / 100</div>
-        </div>
-
-        <!-- Stage 3 -->
-        <div class="rounded-2xl bg-slate-900 border border-slate-800 p-4 flex flex-col justify-between hover:border-amber-500/40 transition">
-          <div>
-            <div class="flex items-center justify-between mb-2">
-              <span class="text-[11px] font-bold uppercase tracking-wider text-amber-400">Stage 3 • 1H + 5m</span>
-              <span class="w-6 h-6 rounded-full bg-amber-500/20 text-amber-300 flex items-center justify-center text-xs font-bold">3</span>
-            </div>
-            <h3 class="text-base font-semibold text-white mb-1">Entry Confirmation</h3>
-            <p class="text-xs text-slate-400 mb-3">Verify 1H swing structure, execute on 5m.</p>
-            <ul class="text-xs space-y-1 text-slate-300">
-              <li>• Price aligned with Daily TC/BC</li>
-              <li>• EMA 9/21 stack &amp; Session VWAP</li>
-              <li>• Supertrend (10,3), RSI &amp; ADX &gt;20</li>
-              <li>• Breakout + completed retest candle</li>
-            </ul>
-          </div>
-          <div class="mt-3 pt-2 border-t border-slate-800 text-[11px] text-slate-500">Enter on candle close only</div>
-        </div>
-
-        <!-- Stage 4 -->
-        <div class="rounded-2xl bg-slate-900 border border-slate-800 p-4 flex flex-col justify-between hover:border-purple-500/40 transition">
-          <div>
-            <div class="flex items-center justify-between mb-2">
-              <span class="text-[11px] font-bold uppercase tracking-wider text-purple-400">Stage 4 • 1–3 Days</span>
-              <span class="w-6 h-6 rounded-full bg-purple-500/20 text-purple-300 flex items-center justify-center text-xs font-bold">4</span>
-            </div>
-            <h3 class="text-base font-semibold text-white mb-1">Trade Management</h3>
-            <p class="text-xs text-slate-400 mb-3">Manage via underlying stock price.</p>
-            <ul class="text-xs space-y-1 text-slate-300">
-              <li>• Underlying SL below/above retest swing</li>
-              <li>• Book partial at 1:2 RR or next CPR</li>
-              <li>• Review exit if daily closes inside CPR</li>
-              <li>• Exit/reassess after max 3 trading days</li>
-            </ul>
-          </div>
-          <div class="mt-3 pt-2 border-t border-slate-800 text-[11px] text-slate-500">Account for Delta, IV &amp; Theta</div>
-        </div>
-      </div>
-
-      <!-- Interactive F&O Scanner + Detail Panel -->
-      <div class="grid grid-cols-1 xl:grid-cols-3 gap-6">
-        <!-- Scanner Table -->
-        <div class="xl:col-span-2 rounded-2xl bg-slate-900 border border-slate-800 overflow-hidden">
-          <div class="p-4 sm:p-5 border-b border-slate-800 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-            <div>
-              <h3 class="text-base font-semibold text-white">F&amp;O Swing Scanner (Illustrative Output)</h3>
-              <p class="text-xs text-slate-400 mt-0.5">Click any row to inspect full MTF CPR &amp; indicator breakdown.</p>
-            </div>
-            <div class="flex flex-wrap items-center gap-1.5" id="scanner-filters">
-              <button data-filter="ALL" class="filter-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">All</button>
-              <button data-filter="CE" class="filter-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-800 text-slate-300 border border-slate-700 hover:bg-slate-700">CE</button>
-              <button data-filter="PE" class="filter-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-800 text-slate-300 border border-slate-700 hover:bg-slate-700">PE</button>
-              <button data-filter="STRONG" class="filter-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-800 text-slate-300 border border-slate-700 hover:bg-slate-700">Strong 80+</button>
-            </div>
-          </div>
-
-          <div class="overflow-x-auto">
-            <table class="w-full text-left text-sm">
-              <thead class="bg-slate-950/60 text-xs uppercase tracking-wider text-slate-400 border-b border-slate-800">
-                <tr>
-                  <th class="px-4 py-3 font-medium">Stock</th>
-                  <th class="px-4 py-3 font-medium">Direction</th>
-                  <th class="px-4 py-3 font-medium">Score</th>
-                  <th class="px-4 py-3 font-medium">Status</th>
-                  <th class="px-4 py-3 font-medium hidden sm:table-cell">5m Entry</th>
-                </tr>
-              </thead>
-              <tbody id="scanner-tbody" class="divide-y divide-slate-800/80">
-                <!-- Populated by JS -->
-              </tbody>
-            </table>
-          </div>
-        </div>
-
-        <!-- Selected Stock Detail Breakdown Panel -->
-        <div class="rounded-2xl bg-slate-900 border border-slate-800 p-5 flex flex-col justify-between" id="stock-detail-panel">
-          <!-- Populated by JS -->
-        </div>
-      </div>
-
-      <!-- Daily Trading Routine Checklist -->
-      <div class="rounded-2xl bg-slate-900 border border-slate-800 p-5 space-y-4">
-        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-          <div>
-            <h3 class="text-base font-semibold text-white">Daily Trading Routine Checklist</h3>
-            <p class="text-xs text-slate-400">5-phase execution discipline from pre-market analysis to EOD review.</p>
-          </div>
-          <div class="flex items-center gap-3">
-            <div class="w-32 h-2 rounded-full bg-slate-800 overflow-hidden">
-              <div id="routine-progress-bar" class="h-full bg-emerald-500 transition-all duration-300" style="width: 0%"></div>
-            </div>
-            <span id="routine-progress-text" class="text-xs font-mono text-emerald-300">0/15</span>
-            <button id="routine-reset-btn" class="text-xs text-slate-400 hover:text-white underline">Reset</button>
-          </div>
-        </div>
-
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4" id="routine-grid">
-          <!-- Populated by JS -->
-        </div>
-      </div>
-    </section>
-
-    <!-- ==================== TAB 2: 100-PT SCORING CALCULATOR ==================== -->
-    <section id="tab-scorer" class="tab-panel space-y-6">
-      <div>
-        <h2 class="text-2xl font-bold tracking-tight text-white">100-Point Stock-Selection Scoring Calculator</h2>
-        <p class="text-sm text-slate-400 mt-1">Proposed research model: rank candidates objectively. Hard rejection rules override any score.</p>
-      </div>
-
-      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <!-- Sliders -->
-        <div class="lg:col-span-2 rounded-2xl bg-slate-900 border border-slate-800 p-5 space-y-4" id="score-sliders">
-          <!-- Populated by JS -->
-        </div>
-
-        <!-- Live Result & Hard Rejection Toggles -->
-        <div class="space-y-4">
-          <div id="score-summary-card" class="rounded-2xl bg-slate-900 border border-slate-800 p-5 text-center space-y-3 transition-colors">
-            <p class="text-xs uppercase tracking-wider text-slate-400 font-semibold">Candidate Total Score</p>
-            <div class="flex items-baseline justify-center gap-1">
-              <span id="total-score-val" class="text-5xl font-extrabold font-mono text-emerald-400">85</span>
-              <span class="text-lg text-slate-500 font-mono">/ 100</span>
-            </div>
-            <div id="score-status-badge" class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">
-              STRONG CANDIDATE (80–100)
-            </div>
-            <div class="w-full h-2.5 rounded-full bg-slate-800 overflow-hidden">
-              <div id="total-score-bar" class="h-full bg-emerald-500 transition-all duration-300" style="width: 85%"></div>
-            </div>
-            <div class="flex justify-between text-[11px] text-slate-500 pt-1">
-              <span>&lt;70 Reject</span>
-              <span>70–79 Watchlist</span>
-              <span>80+ Strong</span>
-            </div>
-          </div>
-
-          <!-- Hard Rejection Banner (shown when any toggle is on) -->
-          <div id="hard-reject-banner" class="hidden rounded-2xl bg-rose-950/80 border border-rose-500/60 p-4 text-center">
-            <p class="text-sm font-bold text-rose-300">HARD REJECTED</p>
-            <p class="text-xs text-rose-200/80 mt-1">One or more hard rejection conditions are active. A score cannot override these rules.</p>
-          </div>
-
-          <!-- Hard Rejection Toggles -->
-          <div class="rounded-2xl bg-slate-900 border border-slate-800 p-5 space-y-3">
-            <h3 class="text-sm font-semibold text-white">Hard Rejection Conditions</h3>
-            <p class="text-xs text-slate-400">Toggle any risk flag to override the score:</p>
-            <div class="space-y-2.5" id="hard-reject-toggles">
-              <!-- Populated by JS -->
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ==================== TAB 3: 5M ENTRY & EXIT RULES ==================== -->
-    <section id="tab-rules" class="tab-panel space-y-6">
-      <div>
-        <h2 class="text-2xl font-bold tracking-tight text-white">5-Minute Entry &amp; Swing Exit Rules</h2>
-        <p class="text-sm text-slate-400 mt-1">Verify all 10 conditions before taking a completed 5m candle breakout + retest entry.</p>
-      </div>
-
-      <!-- Side-by-side CE & PE Checklists -->
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <!-- CE Setup -->
-        <div class="rounded-2xl bg-slate-900 border border-emerald-500/30 p-5 space-y-4">
-          <div class="flex items-center justify-between">
-            <div>
-              <h3 class="text-base font-bold text-emerald-400">5-Minute CE (Bullish) Setup</h3>
-              <p class="text-xs text-slate-400">Enter on completed candle close above retest high.</p>
-            </div>
-            <span id="ce-check-count" class="px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-300 font-mono text-xs font-bold">0 / 10</span>
-          </div>
-          <div class="space-y-2" id="ce-checklist"></div>
-        </div>
-
-        <!-- PE Setup -->
-        <div class="rounded-2xl bg-slate-900 border border-rose-500/30 p-5 space-y-4">
-          <div class="flex items-center justify-between">
-            <div>
-              <h3 class="text-base font-bold text-rose-400">5-Minute PE (Bearish) Setup</h3>
-              <p class="text-xs text-slate-400">Enter on completed candle close below retest low.</p>
-            </div>
-            <span id="pe-check-count" class="px-2.5 py-1 rounded-lg bg-rose-500/15 text-rose-300 font-mono text-xs font-bold">0 / 10</span>
-          </div>
-          <div class="space-y-2" id="pe-checklist"></div>
-        </div>
-      </div>
-
-      <!-- Underlying Risk:Reward Calculator + Exit Rules -->
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div class="rounded-2xl bg-slate-900 border border-slate-800 p-5 space-y-4">
-          <div>
-            <h3 class="text-base font-semibold text-white">Underlying Risk:Reward Calculator</h3>
-            <p class="text-xs text-slate-400">Manage technical SL &amp; targets on the underlying stock price (not option %).</p>
-          </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <div>
-              <label class="block text-xs text-slate-400 mb-1">Direction</label>
-              <select id="rr-dir" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500">
-                <option value="CE">CE (Long)</option>
-                <option value="PE">PE (Short)</option>
-              </select>
-            </div>
-            <div>
-              <label class="block text-xs text-slate-400 mb-1">Entry Price (₹)</label>
-              <input id="rr-entry" type="number" step="0.5" value="1000" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-sm font-mono text-white focus:outline-none focus:border-emerald-500" />
-            </div>
-            <div>
-              <label class="block text-xs text-slate-400 mb-1">Stop-Loss (₹)</label>
-              <input id="rr-sl" type="number" step="0.5" value="985" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-sm font-mono text-white focus:outline-none focus:border-emerald-500" />
-            </div>
-          </div>
-
-          <div class="grid grid-cols-3 gap-3 pt-2">
-            <div class="rounded-xl bg-slate-950 border border-slate-800 p-3 text-center">
-              <p class="text-[11px] text-slate-400 uppercase">Risk / Share</p>
-              <p id="rr-risk" class="text-lg font-bold font-mono text-rose-400 mt-0.5">₹15.00</p>
-            </div>
-            <div class="rounded-xl bg-slate-950 border border-emerald-500/30 p-3 text-center">
-              <p class="text-[11px] text-emerald-300 uppercase">Target 1 (1:2)</p>
-              <p id="rr-t1" class="text-lg font-bold font-mono text-emerald-400 mt-0.5">₹1030.00</p>
-            </div>
-            <div class="rounded-xl bg-slate-950 border border-cyan-500/30 p-3 text-center">
-              <p class="text-[11px] text-cyan-300 uppercase">Target 2 (1:3)</p>
-              <p id="rr-t2" class="text-lg font-bold font-mono text-cyan-400 mt-0.5">₹1045.00</p>
-            </div>
-          </div>
-
-          <div class="rounded-xl bg-amber-500/10 border border-amber-500/30 p-3 text-xs text-amber-200 leading-relaxed">
-            <strong>Option Buying Note:</strong> Option premiums will not move identically to the underlying due to <strong>Delta, Implied Volatility (IV), and Theta decay</strong>. Always use liquid contracts and predefine max premium loss.
-          </div>
-        </div>
-
-        <div class="rounded-2xl bg-slate-900 border border-slate-800 p-5 space-y-3">
-          <h3 class="text-base font-semibold text-white">1–3 Day Swing Exit Conditions</h3>
-          <div class="overflow-x-auto">
-            <table class="w-full text-xs text-left">
-              <thead class="text-slate-400 uppercase border-b border-slate-800">
-                <tr>
-                  <th class="py-2 pr-3 font-medium">Condition</th>
-                  <th class="py-2 font-medium">Action</th>
-                </tr>
-              </thead>
-              <tbody class="divide-y divide-slate-800/70 text-slate-300">
-                <tr><td class="py-2.5 pr-3">Next CPR resistance / support reached</td><td class="py-2.5 text-emerald-300 font-medium">Book partial profit</td></tr>
-                <tr><td class="py-2.5 pr-3">Underlying hits 1:2 risk/reward</td><td class="py-2.5 text-emerald-300 font-medium">Consider booking profit</td></tr>
-                <tr><td class="py-2.5 pr-3">Daily candle closes back inside CPR</td><td class="py-2.5 text-amber-300 font-medium">Review or exit</td></tr>
-                <tr><td class="py-2.5 pr-3">Weekly CPR structure fails</td><td class="py-2.5 text-rose-300 font-medium">Exit swing thesis</td></tr>
-                <tr><td class="py-2.5 pr-3">Opposite 1-hour Supertrend confirmation</td><td class="py-2.5 text-amber-300 font-medium">Review exit</td></tr>
-                <tr><td class="py-2.5 pr-3">Max 3 trading days completed</td><td class="py-2.5 text-rose-300 font-medium">Exit / reassess (no auto-extend)</td></tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ==================== TAB 4: STRATEGY PREFERENCES ==================== -->
-    <section id="tab-prefs" class="tab-panel space-y-6">
-      <div>
-        <h2 class="text-2xl font-bold tracking-tight text-white">Strategy Preferences &amp; JSON Config Generator</h2>
-        <p class="text-sm text-slate-400 mt-1">Finalize the 4 decisions from the PDF and generate a ready-to-commit <code>config/cpr_swing_config.json</code>.</p>
-      </div>
-
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <!-- Form -->
-        <form id="prefs-form" class="rounded-2xl bg-slate-900 border border-slate-800 p-5 space-y-5">
-          <div>
-            <label class="block text-sm font-semibold text-white mb-2">1. What do you want to trade?</label>
-            <div class="space-y-2 text-sm text-slate-300">
-              <label class="flex items-center gap-2.5 p-2.5 rounded-xl bg-slate-950 border border-slate-800 cursor-pointer hover:border-emerald-500/50">
-                <input type="radio" name="instrument" value="CE_PE_ITM_OPTIONS" checked class="accent-emerald-500" />
-                <span>CE / PE Option Buying (ITM options)</span>
-              </label>
-              <label class="flex items-center gap-2.5 p-2.5 rounded-xl bg-slate-950 border border-slate-800 cursor-pointer hover:border-emerald-500/50">
-                <input type="radio" name="instrument" value="STOCK_FUTURES" class="accent-emerald-500" />
-                <span>Stock Futures</span>
-              </label>
-              <label class="flex items-center gap-2.5 p-2.5 rounded-xl bg-slate-950 border border-slate-800 cursor-pointer hover:border-emerald-500/50">
-                <input type="radio" name="instrument" value="BOTH_COMPARE" class="accent-emerald-500" />
-                <span>Both (compare which performs better)</span>
-              </label>
-            </div>
-          </div>
-
-          <div>
-            <label class="block text-sm font-semibold text-white mb-2">2. Holding period</label>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-sm text-slate-300">
-              <label class="flex items-center gap-2.5 p-2.5 rounded-xl bg-slate-950 border border-slate-800 cursor-pointer hover:border-emerald-500/50">
-                <input type="radio" name="holding" value="1_TO_3_DAYS" checked class="accent-emerald-500" />
-                <span>Maximum 1–3 days</span>
-              </label>
-              <label class="flex items-center gap-2.5 p-2.5 rounded-xl bg-slate-950 border border-slate-800 cursor-pointer hover:border-emerald-500/50">
-                <input type="radio" name="holding" value="2_TO_5_DAYS" class="accent-emerald-500" />
-                <span>2–5 days if trend continues</span>
-              </label>
-            </div>
-          </div>
-
-          <div>
-            <label class="block text-sm font-semibold text-white mb-2">3. CPR confirmation rule</label>
-            <select id="pref-cpr-rule" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-500">
-              <option value="WEEKLY_AND_DAILY_AGREE">Weekly + Daily CPR must agree</option>
-              <option value="WEEKLY_PRIMARY_DAILY_ENTRY">Weekly CPR primary, Daily CPR for entry</option>
-              <option value="DAILY_PRIMARY_WEEKLY_SR">Daily CPR primary, Weekly CPR as S/R</option>
-            </select>
-          </div>
-
-          <div>
-            <label class="block text-sm font-semibold text-white mb-2">4. Initial backtest capital (₹)</label>
-            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-sm text-slate-300">
-              <label class="flex items-center justify-center gap-1.5 p-2.5 rounded-xl bg-slate-950 border border-slate-800 cursor-pointer hover:border-emerald-500/50">
-                <input type="radio" name="capital" value="50000" class="accent-emerald-500" />
-                <span class="font-mono">50,000</span>
-              </label>
-              <label class="flex items-center justify-center gap-1.5 p-2.5 rounded-xl bg-slate-950 border border-slate-800 cursor-pointer hover:border-emerald-500/50">
-                <input type="radio" name="capital" value="100000" checked class="accent-emerald-500" />
-                <span class="font-mono">1,00,000</span>
-              </label>
-              <label class="flex items-center justify-center gap-1.5 p-2.5 rounded-xl bg-slate-950 border border-slate-800 cursor-pointer hover:border-emerald-500/50">
-                <input type="radio" name="capital" value="250000" class="accent-emerald-500" />
-                <span class="font-mono">2,50,000</span>
-              </label>
-              <label class="flex items-center justify-center gap-1.5 p-2.5 rounded-xl bg-slate-950 border border-slate-800 cursor-pointer hover:border-emerald-500/50">
-                <input type="radio" name="capital" value="500000" class="accent-emerald-500" />
-                <span class="font-mono">5,00,000</span>
-              </label>
-            </div>
-          </div>
-
-          <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold text-sm transition shadow-lg shadow-emerald-500/20">
-            Generate Strategy Config JSON
-          </button>
-        </form>
-
-        <!-- JSON Preview -->
-        <div class="rounded-2xl bg-slate-900 border border-slate-800 overflow-hidden flex flex-col">
-          <div class="px-5 py-3.5 border-b border-slate-800 flex items-center justify-between bg-slate-950/60">
-            <span class="text-xs font-mono text-slate-300">config/cpr_swing_config.json</span>
-            <button id="copy-json-btn" class="px-3 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-medium text-white transition">
-              Copy JSON
-            </button>
-          </div>
-          <pre id="json-preview" class="flex-1 p-5 text-xs font-mono text-emerald-300 overflow-x-auto leading-relaxed"></pre>
-        </div>
-      </div>
-    </section>
-
-    <!-- ==================== TAB 5: GITHUB WORKFLOW & REPO GUIDE ==================== -->
-    <section id="tab-github" class="tab-panel space-y-6">
-      <div>
-        <h2 class="text-2xl font-bold tracking-tight text-white">GitHub Workflow &amp; Repository Guide</h2>
-        <p class="text-sm text-slate-400 mt-1">Drop this workflow and web page into your existing repository to automate pre-market &amp; EOD CPR swing scanning.</p>
-      </div>
-
-      <div class="grid grid-cols-1 xl:grid-cols-3 gap-6">
-        <!-- YAML Workflow -->
-        <div class="xl:col-span-2 rounded-2xl bg-slate-900 border border-slate-800 overflow-hidden">
-          <div class="px-5 py-3.5 border-b border-slate-800 flex items-center justify-between bg-slate-950/60">
-            <span class="text-xs font-mono text-cyan-300">.github/workflows/cpr-swing-scanner.yml</span>
-            <button id="copy-yaml-btn" class="px-3 py-1 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/40 text-xs font-medium text-emerald-300 transition">
-              Copy YAML
-            </button>
-          </div>
-          <pre id="yaml-code" class="p-5 text-xs font-mono text-slate-200 overflow-x-auto leading-relaxed"></pre>
-        </div>
-
-        <!-- Repo Structure Blueprint -->
-        <div class="rounded-2xl bg-slate-900 border border-slate-800 p-5 space-y-4">
-          <h3 class="text-base font-semibold text-white">Repository Folder Blueprint</h3>
-          <pre class="p-4 rounded-xl bg-slate-950 border border-slate-800 text-xs font-mono text-slate-300 overflow-x-auto leading-relaxed">your-trading-repo/
-├── .github/
-│   └── workflows/
-│       └── cpr-swing-scanner.yml
-├── config/
-│   └── cpr_swing_config.json
-├── src/
-│   ├── cpr_swing_scanner.py
-│   ├── indicators.py
-│   └── scorer.py
-├── data/
-│   └── latest_scan.json
-├── web/
-│   └── cpr-swing-dashboard.html
-├── requirements.txt
-└── README.md</pre>
-          <div class="space-y-2 text-xs text-slate-400">
-            <p><strong class="text-white">IST &rarr; UTC Schedule:</strong></p>
-            <ul class="space-y-1">
-              <li>• Pre-Market (08:30 IST) &rarr; <code class="text-cyan-300">0 3 * * 1-5</code> UTC</li>
-              <li>• EOD Scan (15:45 IST) &rarr; <code class="text-cyan-300">15 10 * * 1-5</code> UTC</li>
-            </ul>
-            <p class="pt-1">Enable <strong>GitHub Pages</strong> pointing to <code class="text-emerald-300">/web</code> to host this dashboard directly from your repo.</p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-  </main>
+  <section class="grid" id="cards"></section>
 
   <script>
-    // ==================== UTILITIES ====================
-    function showToast(message) {
-      const toast = document.getElementById('toast');
-      const msg = document.getElementById('toast-msg');
-      msg.textContent = message;
-      toast.classList.remove('hidden');
-      toast.classList.add('flex');
-      clearTimeout(window.__toastTimer);
-      window.__toastTimer = setTimeout(() => {
-        toast.classList.add('hidden');
-        toast.classList.remove('flex');
-      }, 2400);
+    const FALLBACK = {
+      generated_at_utc: "embedded-fallback",
+      mode: "demo",
+      data_source: "fallback",
+      candidates: [
+        { symbol: "RELIANCE", sector: "Energy", direction: "CE", score: 90, status: "Strong", entry_5m_ready: true, spot: 1320, suggested_sl: 1296, target_1_2r: 1368, target_1_3r: 1392, hard_reject_reasons: [] },
+        { symbol: "INFY", sector: "IT", direction: "PE", score: 82, status: "Strong", entry_5m_ready: false, spot: 1840, suggested_sl: 1872, target_1_2r: 1776, target_1_3r: 1744, hard_reject_reasons: [] }
+      ]
+    };
+
+    let state = { dir: "ALL", status: "ALL", data: FALLBACK };
+
+    function render() {
+      const { candidates, generated_at_utc, mode, data_source } = state.data;
+      document.getElementById("meta").textContent =
+        `Mode: ${mode} | Source: ${data_source || "live"} | Updated (UTC): ${generated_at_utc} | Max Positions: 2`;
+
+      const filtered = candidates.filter(c =>
+        (state.dir === "ALL" || c.direction === state.dir) &&
+        (state.status === "ALL" || c.status === state.status)
+      );
+
+      const cards = document.getElementById("cards");
+      cards.innerHTML = filtered.map(c => `
+        <article class="card ${c.status}">
+          <div class="row">
+            <div><strong>${c.symbol}</strong> <span class="meta">· ${c.sector}</span></div>
+            <span class="badge ${c.direction}">${c.direction} · ${c.score}/100</span>
+          </div>
+          <div class="row meta">
+            <span>Status: <strong>${c.status}</strong></span>
+            <span>5m Setup: <strong>${c.entry_5m_ready ? "READY" : "WAIT"}</strong></span>
+          </div>
+          <div class="kv">
+            <div>Spot: <strong>${c.spot}</strong></div>
+            <div>SL: <strong>${c.suggested_sl}</strong></div>
+            <div>1:2R TGT: <strong>${c.target_1_2r}</strong></div>
+            <div>1:3R TGT: <strong>${c.target_1_3r}</strong></div>
+          </div>
+          ${c.hard_reject_reasons?.length ? `<div class="rejects">Reject: ${c.hard_reject_reasons.join(", ")}</div>` : ""}
+        </article>
+      `).join("") || `<p class="meta">No candidates match the current filter.</p>`;
     }
 
-    function copyText(text, label) {
-      const ta = document.createElement('textarea');
-      ta.value = text;
-      ta.style.position = 'fixed';
-      ta.style.left = '-9999px';
-      document.body.appendChild(ta);
-      ta.select();
+    async function init() {
       try {
-        document.execCommand('copy');
-        showToast(label + ' copied to clipboard!');
-      } catch (e) {
-        showToast('Copy failed. Please select manually.');
-      }
-      document.body.removeChild(ta);
+        const res = await fetch("../data/cpr_swing_scanner.json", { cache: "no-store" });
+        if (res.ok) state.data = await res.json();
+      } catch (_) {}
+      render();
     }
 
-    // ==================== NAVIGATION ====================
-    const mobileMenuBtn = document.getElementById('mobile-menu-btn');
-    const sidebar = document.getElementById('sidebar');
-    mobileMenuBtn.addEventListener('click', () => {
-      sidebar.classList.toggle('hidden');
-    });
+    document.getElementById("btnAll").onclick = (e) => { state.dir = "ALL"; setActive(e.target); render(); };
+    document.getElementById("btnCE").onclick  = (e) => { state.dir = "CE";  setActive(e.target); render(); };
+    document.getElementById("btnPE").onclick  = (e) => { state.dir = "PE";  setActive(e.target); render(); };
+    document.getElementById("statusFilter").onchange = (e) => { state.status = e.target.value; render(); };
 
-    document.querySelectorAll('.nav-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const target = btn.getAttribute('data-tab');
-        document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
-        document.getElementById('tab-' + target).classList.add('active');
-
-        document.querySelectorAll('.nav-btn').forEach(b => {
-          b.className = 'nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all text-slate-300 hover:bg-slate-800 hover:text-white border border-transparent';
-        });
-        btn.className = 'nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all bg-emerald-500/15 text-emerald-300 border border-emerald-500/30';
-
-        if (window.innerWidth < 1024) {
-          sidebar.classList.add('hidden');
-        }
-      });
-    });
-
-    // ==================== TAB 1: SCANNER DATA & LOGIC ====================
-    const scannerStocks = [
-      {
-        symbol: 'STOCK A (Illustrative)',
-        dir: 'CE',
-        score: 91,
-        status: 'Strong',
-        entry5m: 'Awaiting retest',
-        weeklyCpr: 'Bullish (Above TC)',
-        dailyCpr: 'Above TC',
-        dailyEma: '9 > 21 > 50',
-        dailyRsi: '62',
-        dailyAdx: '26, rising',
-        sector: 'Positive',
-        h1Structure: 'Higher highs / lows',
-        optionLiquidity: 'Pass'
-      },
-      {
-        symbol: 'STOCK B (Illustrative)',
-        dir: 'PE',
-        score: 87,
-        status: 'Strong',
-        entry5m: 'Breakdown + retest',
-        weeklyCpr: 'Bearish (Below BC)',
-        dailyCpr: 'Below BC',
-        dailyEma: '9 < 21 < 50',
-        dailyRsi: '38',
-        dailyAdx: '24, rising',
-        sector: 'Weak',
-        h1Structure: 'Lower highs / lows',
-        optionLiquidity: 'Pass'
-      },
-      {
-        symbol: 'STOCK C (Illustrative)',
-        dir: 'CE',
-        score: 76,
-        status: 'Watch',
-        entry5m: 'Wait for VWAP hold',
-        weeklyCpr: 'Higher CPR shift',
-        dailyCpr: 'Above TC',
-        dailyEma: '21 > 50 (Flat 9)',
-        dailyRsi: '56',
-        dailyAdx: '19, flat',
-        sector: 'Neutral-Positive',
-        h1Structure: 'Consolidating',
-        optionLiquidity: 'Pass'
-      },
-      {
-        symbol: 'STOCK D (Illustrative)',
-        dir: 'PE',
-        score: 62,
-        status: 'Reject',
-        entry5m: 'No valid setup',
-        weeklyCpr: 'Inside Wide CPR',
-        dailyCpr: 'Inside CPR',
-        dailyEma: 'Mixed / Choppy',
-        dailyRsi: '49',
-        dailyAdx: '15, falling',
-        sector: 'Mixed',
-        h1Structure: 'Range-bound',
-        optionLiquidity: 'Fail (Wide spread)'
-      }
-    ];
-
-    let selectedStockIdx = 0;
-    let currentFilter = 'ALL';
-
-    function statusBadge(status) {
-      if (status === 'Strong') return '<span class="px-2 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">Strong</span>';
-      if (status === 'Watch') return '<span class="px-2 py-0.5 rounded-full text-xs font-semibold bg-amber-500/20 text-amber-300 border border-amber-500/30">Watch</span>';
-      return '<span class="px-2 py-0.5 rounded-full text-xs font-semibold bg-rose-500/20 text-rose-300 border border-rose-500/30">Reject</span>';
+    function setActive(el) {
+      document.querySelectorAll(".controls button").forEach(b => b.classList.remove("active"));
+      el.classList.add("active");
     }
 
-    function renderScanner() {
-      const tbody = document.getElementById('scanner-tbody');
-      tbody.innerHTML = '';
-      const filtered = scannerStocks.filter(s => {
-        if (currentFilter === 'CE') return s.dir === 'CE';
-        if (currentFilter === 'PE') return s.dir === 'PE';
-        if (currentFilter === 'STRONG') return s.score >= 80;
-        return true;
-      });
-
-      filtered.forEach((s) => {
-        const realIdx = scannerStocks.indexOf(s);
-        const isSel = realIdx === selectedStockIdx;
-        const tr = document.createElement('tr');
-        tr.className = `cursor-pointer transition ${isSel ? 'bg-slate-800/90' : 'hover:bg-slate-800/50'}`;
-        tr.innerHTML = `
-          <td class="px-4 py-3 font-medium text-white">${s.symbol}</td>
-          <td class="px-4 py-3"><span class="font-mono text-xs font-bold ${s.dir === 'CE' ? 'text-emerald-400' : 'text-rose-400'}">${s.dir}</span></td>
-          <td class="px-4 py-3 font-mono font-semibold text-white">${s.score}</td>
-          <td class="px-4 py-3">${statusBadge(s.status)}</td>
-          <td class="px-4 py-3 text-xs text-slate-300 hidden sm:table-cell">${s.entry5m}</td>
-        `;
-        tr.addEventListener('click', () => {
-          selectedStockIdx = realIdx;
-          renderScanner();
-          renderStockDetail();
-        });
-        tbody.appendChild(tr);
-      });
-    }
-
-    function renderStockDetail() {
-      const s = scannerStocks[selectedStockIdx];
-      const panel = document.getElementById('stock-detail-panel');
-      const rows = [
-        ['Weekly CPR', s.weeklyCpr],
-        ['Daily CPR', s.dailyCpr],
-        ['Daily EMA', s.dailyEma],
-        ['Daily RSI', s.dailyRsi],
-        ['Daily ADX', s.dailyAdx],
-        ['Sector Strength', s.sector],
-        ['1-Hour Structure', s.h1Structure],
-        ['5-Minute Entry', s.entry5m],
-        ['Option Liquidity', s.optionLiquidity]
-      ];
-      panel.innerHTML = `
-        <div>
-          <div class="flex items-start justify-between gap-2 pb-3 border-b border-slate-800">
-            <div>
-              <p class="text-[11px] uppercase tracking-wider text-slate-400">Selected Candidate</p>
-              <h3 class="text-lg font-bold text-white">${s.symbol}</h3>
-            </div>
-            <div class="text-right">
-              <span class="font-mono text-2xl font-extrabold ${s.score >= 80 ? 'text-emerald-400' : s.score >= 70 ? 'text-amber-400' : 'text-rose-400'}">${s.score}</span>
-              <span class="text-xs text-slate-500 font-mono">/100</span>
-            </div>
-          </div>
-          <div class="mt-3 divide-y divide-slate-800/70 text-xs">
-            ${rows.map(([k, v]) => `
-              <div class="py-2 flex items-center justify-between gap-3">
-                <span class="text-slate-400">${k}</span>
-                <span class="font-medium text-right ${v.includes('Fail') ? 'text-rose-400' : v === 'Pass' ? 'text-emerald-400' : 'text-slate-200'}">${v}</span>
-              </div>
-            `).join('')}
-          </div>
-        </div>
-        <div class="mt-4 pt-3 border-t border-slate-800 flex items-center justify-between">
-          ${statusBadge(s.status)}
-          <span class="text-[11px] font-mono text-slate-400">WAIT FOR CONFIRMATION</span>
-        </div>
-      `;
-    }
-
-    document.querySelectorAll('.filter-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        currentFilter = btn.getAttribute('data-filter');
-        document.querySelectorAll('.filter-btn').forEach(b => {
-          b.className = 'filter-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-800 text-slate-300 border border-slate-700 hover:bg-slate-700';
-        });
-        btn.className = 'filter-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
-        renderScanner();
-      });
-    });
-
-    // Daily Routine Checklist
-    const routinePhases = [
-      { title: '1. Before Market', items: ['Check NIFTY & BANKNIFTY Daily CPR', 'Check relevant sector indices', 'Mark prev week & day CPR'] },
-      { title: '2. Stock Scanning', items: ['Scan NSE F&O universe', 'Compare relative strength vs NIFTY', 'Rank top 5–10 candidates'] },
-      { title: '3. First 30 Min', items: ['Avoid opening volatility', 'Confirm price acceptance vs CPR', 'Eliminate failed breakouts'] },
-      { title: '4. 5m Entry', items: ['Confirm EMA 9/21 & VWAP', 'Verify RSI, ADX & Supertrend', 'Enter on retest candle close'] },
-      { title: '5. EOD Review', items: ['Check daily candle close vs CPR', 'Review option liquidity & risk', 'Decide hold vs exit (max 3d)'] }
-    ];
-
-    function renderRoutine() {
-      const grid = document.getElementById('routine-grid');
-      grid.innerHTML = routinePhases.map((p, pi) => `
-        <div class="rounded-xl bg-slate-950 border border-slate-800 p-3.5 space-y-2.5">
-          <h4 class="text-xs font-bold text-cyan-300 uppercase tracking-wider">${p.title}</h4>
-          <div class="space-y-2">
-            ${p.items.map((item, ii) => `
-              <label class="flex items-start gap-2 text-xs text-slate-300 cursor-pointer">
-                <input type="checkbox" class="routine-cb mt-0.5 accent-emerald-500 rounded" data-key="${pi}-${ii}" />
-                <span class="leading-snug">${item}</span>
-              </label>
-            `).join('')}
-          </div>
-        </div>
-      `).join('');
-
-      document.querySelectorAll('.routine-cb').forEach(cb => cb.addEventListener('change', updateRoutineProgress));
-      updateRoutineProgress();
-    }
-
-    function updateRoutineProgress() {
-      const all = document.querySelectorAll('.routine-cb');
-      const done = document.querySelectorAll('.routine-cb:checked').length;
-      const pct = Math.round((done / all.length) * 100);
-      document.getElementById('routine-progress-bar').style.width = pct + '%';
-      document.getElementById('routine-progress-text').textContent = `${done}/${all.length}`;
-    }
-
-    document.getElementById('routine-reset-btn').addEventListener('click', () => {
-      document.querySelectorAll('.routine-cb').forEach(cb => cb.checked = false);
-      updateRoutineProgress();
-    });
-
-    // ==================== TAB 2: 100-PT SCORING CALCULATOR ====================
-    const scoreCriteria = [
-      { id: 'wcpr', label: 'Weekly CPR direction', max: 15, val: 15 },
-      { id: 'dcpr', label: 'Daily CPR confirmation', max: 15, val: 12 },
-      { id: 'dema', label: 'Daily EMA structure (21/50)', max: 10, val: 8 },
-      { id: 'drsi', label: 'Daily RSI & ADX', max: 10, val: 8 },
-      { id: 'sec',  label: 'Sector strength', max: 10, val: 9 },
-      { id: 'rs',   label: 'Relative strength vs NIFTY', max: 10, val: 9 },
-      { id: 'vol',  label: 'Volume confirmation', max: 10, val: 7 },
-      { id: 'h1',   label: '1-hour structure', max: 10, val: 8 },
-      { id: 'liq',  label: 'Option liquidity', max: 10, val: 9 }
-    ];
-
-    const hardRejections = [
-      'Weekly and daily trends strongly conflict',
-      'Stock is trapped inside a wide CPR',
-      'No meaningful room before major S/R',
-      'Poor option liquidity / wide spread',
-      'Major event risk during holding period'
-    ];
-
-    function renderScorer() {
-      const container = document.getElementById('score-sliders');
-      container.innerHTML = scoreCriteria.map(c => `
-        <div class="space-y-1.5">
-          <div class="flex items-center justify-between text-sm">
-            <span class="font-medium text-slate-200">${c.label}</span>
-            <span class="font-mono text-xs text-emerald-300"><strong id="val-${c.id}">${c.val}</strong> / ${c.max}</span>
-          </div>
-          <input type="range" min="0" max="${c.max}" value="${c.val}" data-id="${c.id}" class="score-slider w-full h-2 bg-slate-800 rounded-lg cursor-pointer" />
-        </div>
-      `).join('');
-
-      document.querySelectorAll('.score-slider').forEach(sl => {
-        sl.addEventListener('input', (e) => {
-          const id = e.target.getAttribute('data-id');
-          const v = Number(e.target.value);
-          const item = scoreCriteria.find(x => x.id === id);
-          if (item) item.val = v;
-          document.getElementById('val-' + id).textContent = v;
-          updateScoreSummary();
-        });
-      });
-
-      const rejectWrap = document.getElementById('hard-reject-toggles');
-      rejectWrap.innerHTML = hardRejections.map((r, i) => `
-        <label class="flex items-start gap-2.5 text-xs text-slate-300 cursor-pointer p-2 rounded-xl bg-slate-950 border border-slate-800 hover:border-rose-500/40">
-          <input type="checkbox" class="hard-reject-cb mt-0.5 accent-rose-500" data-idx="${i}" />
-          <span>${r}</span>
-        </label>
-      `).join('');
-      document.querySelectorAll('.hard-reject-cb').forEach(cb => cb.addEventListener('change', updateScoreSummary));
-
-      updateScoreSummary();
-    }
-
-    function updateScoreSummary() {
-      const total = scoreCriteria.reduce((acc, c) => acc + c.val, 0);
-      const anyReject = document.querySelectorAll('.hard-reject-cb:checked').length > 0;
-      const valEl = document.getElementById('total-score-val');
-      const barEl = document.getElementById('total-score-bar');
-      const badgeEl = document.getElementById('score-status-badge');
-      const bannerEl = document.getElementById('hard-reject-banner');
-
-      valEl.textContent = total;
-      barEl.style.width = total + '%';
-
-      if (anyReject) {
-        bannerEl.classList.remove('hidden');
-        valEl.className = 'text-5xl font-extrabold font-mono text-rose-400';
-        barEl.className = 'h-full bg-rose-500 transition-all duration-300';
-        badgeEl.className = 'inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-rose-500/20 text-rose-300 border border-rose-500/40';
-        badgeEl.textContent = 'OVERRIDDEN: REJECTED';
-      } else {
-        bannerEl.classList.add('hidden');
-        if (total >= 80) {
-          valEl.className = 'text-5xl font-extrabold font-mono text-emerald-400';
-          barEl.className = 'h-full bg-emerald-500 transition-all duration-300';
-          badgeEl.className = 'inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
-          badgeEl.textContent = 'STRONG CANDIDATE (80–100)';
-        } else if (total >= 70) {
-          valEl.className = 'text-5xl font-extrabold font-mono text-amber-400';
-          barEl.className = 'h-full bg-amber-500 transition-all duration-300';
-          badgeEl.className = 'inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40';
-          badgeEl.textContent = 'WATCHLIST (70–79)';
-        } else {
-          valEl.className = 'text-5xl font-extrabold font-mono text-rose-400';
-          barEl.className = 'h-full bg-rose-500 transition-all duration-300';
-          badgeEl.className = 'inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-rose-500/20 text-rose-300 border border-rose-500/40';
-          badgeEl.textContent = 'REJECT (<70)';
-        }
-      }
-    }
-
-    // ==================== TAB 3: 5M CHECKLISTS & RR CALC ====================
-    const ceRules = [
-      'Price above Weekly TC',
-      'Daily trend bullish (EMA 21/50)',
-      'Price above Daily TC',
-      'Price above EMA 9 and EMA 21',
-      'EMA 9 above EMA 21',
-      'Price above Session VWAP',
-      'RSI (14) above 55',
-      'ADX (14) above 20 and rising',
-      'Bullish Supertrend (10, 3)',
-      'Breakout followed by successful retest'
-    ];
-    const peRules = [
-      'Price below Weekly BC',
-      'Daily trend bearish (EMA 21/50)',
-      'Price below Daily BC',
-      'Price below EMA 9 and EMA 21',
-      'EMA 9 below EMA 21',
-      'Price below Session VWAP',
-      'RSI (14) below 45',
-      'ADX (14) above 20 and rising',
-      'Bearish Supertrend (10, 3)',
-      'Breakdown followed by successful retest'
-    ];
-
-    function render5mChecklists() {
-      const renderList = (id, items, countId, accent) => {
-        const el = document.getElementById(id);
-        el.innerHTML = items.map((txt, idx) => `
-          <label class="flex items-center gap-3 p-2.5 rounded-xl bg-slate-950 border border-slate-800 hover:border-${accent}-500/40 cursor-pointer text-xs text-slate-200">
-            <input type="checkbox" class="${id}-cb accent-${accent}-500" />
-            <span class="font-mono text-slate-500 w-4">${idx + 1}.</span>
-            <span>${txt}</span>
-          </label>
-        `).join('');
-        el.querySelectorAll('input').forEach(cb => {
-          cb.addEventListener('change', () => {
-            const done = el.querySelectorAll('input:checked').length;
-            document.getElementById(countId).textContent = `${done} / 10`;
-          });
-        });
-      };
-      renderList('ce-checklist', ceRules, 'ce-check-count', 'emerald');
-      renderList('pe-checklist', peRules, 'pe-check-count', 'rose');
-    }
-
-    function updateRR() {
-      const dir = document.getElementById('rr-dir').value;
-      const entry = parseFloat(document.getElementById('rr-entry').value) || 0;
-      const sl = parseFloat(document.getElementById('rr-sl').value) || 0;
-      const risk = dir === 'CE' ? Math.max(0, entry - sl) : Math.max(0, sl - entry);
-      const t1 = dir === 'CE' ? entry + risk * 2 : entry - risk * 2;
-      const t2 = dir === 'CE' ? entry + risk * 3 : entry - risk * 3;
-      document.getElementById('rr-risk').textContent = '₹' + risk.toFixed(2);
-      document.getElementById('rr-t1').textContent = '₹' + t1.toFixed(2);
-      document.getElementById('rr-t2').textContent = '₹' + t2.toFixed(2);
-    }
-
-    ['rr-dir', 'rr-entry', 'rr-sl'].forEach(id => {
-      document.getElementById(id).addEventListener('input', updateRR);
-    });
-
-    // ==================== TAB 4: STRATEGY PREFERENCES JSON ====================
-    function buildConfigJson() {
-      const instrument = document.querySelector('input[name="instrument"]:checked').value;
-      const holding = document.querySelector('input[name="holding"]:checked').value;
-      const cprRule = document.getElementById('pref-cpr-rule').value;
-      const capital = Number(document.querySelector('input[name="capital"]:checked').value);
-
-      const cfg = {
-        strategy: 'CPR_FO_SWING_MTF',
-        universe: 'NSE_FO',
-        instrument_mode: instrument,
-        holding_period: holding,
-        cpr_confirmation_rule: cprRule,
-        initial_backtest_capital_inr: capital,
-        risk_management: {
-          max_simultaneous_positions: 2,
-          max_risk_per_trade_pct: 1.0,
-          min_risk_reward: 2.0,
-          max_trading_days_hold: holding === '1_TO_3_DAYS' ? 3 : 5
-        },
-        indicators: {
-          ema: [9, 21, 50],
-          rsi_length: 14,
-          adx_length: 14,
-          adx_min: 20,
-          supertrend: { period: 10, multiplier: 3 },
-          vwap: 'SESSION'
-        },
-        scoring_thresholds: {
-          strong: 80,
-          watchlist: 70
-        }
-      };
-      return JSON.stringify(cfg, null, 2);
-    }
-
-    function updateJsonPreview() {
-      document.getElementById('json-preview').textContent = buildConfigJson();
-    }
-
-    document.getElementById('prefs-form').addEventListener('submit', (e) => {
-      e.preventDefault();
-      updateJsonPreview();
-      showToast('Strategy config JSON updated!');
-    });
-
-    document.querySelectorAll('#prefs-form input, #prefs-form select').forEach(el => {
-      el.addEventListener('change', updateJsonPreview);
-    });
-
-    document.getElementById('copy-json-btn').addEventListener('click', () => {
-      copyText(document.getElementById('json-preview').textContent, 'Config JSON');
-    });
-
-    // ==================== TAB 5: GITHUB ACTIONS YAML ====================
-    const yamlTemplate = `name: CPR F&O Swing Scanner
-
-on:
-  schedule:
-    # Pre-Market Scan: 08:30 IST (03:00 UTC) Mon-Fri
-    - cron: '0 3 * * 1-5'
-    # EOD Review Scan: 15:45 IST (10:15 UTC) Mon-Fri
-    - cron: '15 10 * * 1-5'
-  workflow_dispatch: # Allow manual run from GitHub Actions tab
-
-permissions:
-  contents: write
-
-jobs:
-  run-cpr-scanner:
-    runs-on: ubuntu-latest
-
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Set up Python 3.11
-        uses: actions/setup-python@v5
-        with:
-          python-version: '3.11'
-          cache: 'pip'
-
-      - name: Install dependencies
-        run: |
-          pip install --upgrade pip
-          pip install -r requirements.txt
-
-      - name: Run CPR Swing Scanner
-        env:
-          TZ: Asia/Kolkata
-          CONFIG_PATH: config/cpr_swing_config.json
-        run: |
-          python src/cpr_swing_scanner.py --config "$CONFIG_PATH" --output data/latest_scan.json
-
-      - name: Commit updated scan results
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add data/latest_scan.json
-          git diff --quiet && git diff --staged --quiet || \\
-            git commit -m "chore: update CPR swing scan ($(date -u +'%Y-%m-%d %H:%M UTC'))"
-          git push`;
-
-    document.getElementById('yaml-code').textContent = yamlTemplate;
-    document.getElementById('copy-yaml-btn').addEventListener('click', () => {
-      copyText(yamlTemplate, 'GitHub Workflow YAML');
-    });
-
-    // ==================== INIT ====================
-    renderScanner();
-    renderStockDetail();
-    renderRoutine();
-    renderScorer();
-    render5mChecklists();
-    updateRR();
-    updateJsonPreview();
+    init();
   </script>
 </body>
 </html>
