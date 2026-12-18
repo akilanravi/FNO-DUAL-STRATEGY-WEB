@@ -28,7 +28,9 @@ details summary{cursor:pointer;color:var(--ac);font-size:.84rem;margin-top:8px}t
 <h2>Stage 1 - Market direction (daily)</h2><div class="grid" id="mkt"></div>
 <h2>Sector strength <span class="mu">(breadth of each sector's F&amp;O stocks above EMA 21, and 5-day move vs NIFTY)</span></h2><div class="sec" id="sec"></div>
 
-<h2>Stage 2-3 - Ranked stocks <span class="mu" id="cnt"></span></h2>
+<h2>Today's watchlist <span class="mu">(previous-day data + TODAY's CPR, before any 5-minute confirmation)</span></h2>
+<div class="mu" id="wlh"></div><div style="overflow-x:auto"><table id="wl"></table></div>
+<h2>Stage 2-3 - Live ranked stocks <span class="mu" id="cnt"></span></h2>
 <div class="row" style="margin-bottom:10px"><div class="row" id="fd"><button data-d="ALL" class="on">All</button><button data-d="CE">CE</button><button data-d="PE">PE</button></div>
 <select id="fs"><option value="ALL">All statuses</option><option value="Strong">Strong (80+)</option><option value="Watch">Watch (70-79)</option><option value="Reject">Reject (&lt;70 / blocked)</option></select>
 <label class="mu"><input type="checkbox" id="rd"> only 5m entry READY</label></div>
@@ -50,6 +52,7 @@ async function load(){let best=null;
   await Promise.all(SRC.map(async u=>{try{const r=await fetch(u+(u.includes("?")?"&":"?")+"t="+Date.now(),{cache:"no-store"});if(r.ok){const j=await r.json();if(!best||j.generated_at_utc>best.generated_at_utc)best=j}}catch(_){}}));
   if(best)S.data=best;render();S.next=30}
 function render(){const d=S.data;if(!d){$("meta").textContent="No scanner data yet - run the workflow once.";return}
+  if(!d.market||!d.generated_at_ist){$("dot").className="dot stale";$("meta").textContent="Old-format scanner file ("+(d.generated_at_utc||"unknown time")+")";const b=$("banner");b.style.display="block";b.textContent="This is the OLD scanner output, not the new one. Copy the new cpr_swing_scanner.py + cpr-swing-scanner.yml into the repo, then run Actions > CPR Swing Scanner > Run workflow (mode: once).";return}
   const age=(Date.now()-new Date(d.generated_at_utc))/60000,stale=marketOpen()&&age>12;
   $("dot").className="dot "+(stale?"stale":marketOpen()?"live":"");
   $("meta").textContent=`Source: ${d.data_source} | scan time ${d.generated_at_ist} IST (${age<1?"just now":Math.round(age)+" min ago"}) | bars up to ${d.asof_ist} | ${d.scanned}/${d.universe} F&O stocks scanned, ${d.shortlist} deep-checked`;
@@ -59,6 +62,8 @@ function render(){const d=S.data;if(!d){$("meta").textContent="No scanner data y
    <div class="mu">${m.price} | Daily CPR ${m.cpr.bc}-${m.cpr.tc} (${m.cpr_type}, ${m.cpr.width_pct}%)${m.inside_cpr?" | <b>inside CPR - avoid forcing a trade</b>":""}</div>
    <div class="ck">${m.checks.map(c=>`${esc(c.label)}: ${mark(c.v)}`).join("<br>")}</div></div>`).join("")+`<div class="card"><div class="row"><b>Overall market</b><span class="badge ${mk.bias}">${mk.bias}</span></div><div class="mu">Majority of NIFTY / BANKNIFTY / FINNIFTY. Entries against a ${mk.bias==="BULLISH"?"bullish market (PE)":mk.bias==="BEARISH"?"bearish market (CE)":"clear market bias"} are${mk.bias==="NEUTRAL"?" allowed but be selective":" blocked from auto paper-trading"}.</div></div>`;
   $("sec").innerHTML=Object.entries(d.sectors).sort((a,b)=>b[1].breadth_pct-a[1].breadth_pct).map(([k,v])=>`<span class="chip"><span class="badge ${v.bias}">${v.bias}</span> ${esc(k)} ${v.breadth_pct}% | ${v.rel5d_pct>0?"+":""}${v.rel5d_pct}% vs NIFTY</span>`).join("");
+  const W=d.watchlist||[];$("wlh").textContent=`${W.length} stocks pass Stage 1-2 on yesterday's close vs today's weekly + daily CPR (score is out of the 80 points available before 1-hour/option checks, scaled to 100). Trade only after the 5-minute breakout + retest confirms.`;
+  $("wl").innerHTML=W.length?`<tr><th>Stock</th><th>Side</th><th>Score</th><th>Sector</th><th>Prev close</th><th>Today's trigger (daily TC/BC)</th><th>Weekly TC/BC</th><th>CPR</th><th>Next level</th><th>Live 5m state</th></tr>`+W.map(w=>`<tr><td><b>${esc(w.symbol)}</b></td><td><span class="badge ${w.direction}">${w.direction}</span></td><td>${w.score} ${w.status}</td><td>${esc(w.sector)}</td><td>${f2(w.prev_close)}</td><td>${f2(w.trigger)} (${f2(w.daily_cpr.bc)}-${f2(w.daily_cpr.tc)})</td><td>${f2(w.weekly_level)}</td><td>${w.cpr_type} ${w.daily_cpr.width_pct}%</td><td>${esc(w.next_level.name||"-")} ${f2(w.next_level.price)}</td><td>${esc(w.live_state)}</td></tr>`).join(""):"<tr><td class='mu'>No stock passes the filters yet.</td></tr>";
   const L=d.candidates.filter(c=>(S.d==="ALL"||c.direction===S.d)&&(S.st==="ALL"||c.status===S.st)&&(!S.rd||(c.m5&&c.m5.ready)));
   $("cnt").textContent=`(${L.length} shown of ${d.candidates.length} shortlisted)`;
   $("cards").innerHTML=L.map(c=>{const m=c.m5,bd=c.breakdown;return `<article class="card ${c.status}"><div class="row"><div><b>${esc(c.symbol)}</b> <span class="mu">${esc(c.sector)}</span></div>
