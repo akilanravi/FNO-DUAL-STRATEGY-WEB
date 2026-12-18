@@ -562,7 +562,11 @@ def build(prov, uni, now, pos, state="open"):
             if state == "open" and slots > 0 and now.hour * 60 + now.minute < 15 * 60 + 10:
                 pos["open"].append({"symbol": r["symbol"], "direction": r["direction"], "entry": m5s["entry"], "sl": m5s["sl"], "t1": m5s["t1"], "t2": m5s["t2"], "score": r["score"],
                                     "opened": now.strftime("%Y-%m-%d %H:%M"), "grade": m5s.get("grade"), "alerts": [], "price": r["price"], "pnl_pct": 0.0, "days": 1}); slots -= 1
-    return {"market": {"bias": mkt, "indices": market}, "sectors": sect, "universe": len(uni) - len(INDICES), "scanned": len(fd) - len(market), "shortlist": len(short), "candidates": res, "watchlist": wl, "positions": pos}
+    try:                                                    # Breakouts tab (docs/index.html): same daily candles, no extra API calls; must never stop the swing scan
+        import breakout_scanner
+        bo = breakout_scanner.build({s: completed_daily(DAILY[s][1], now) for s in fd if s not in INDICES}, {s: f["px"] for s, f in fd.items()}, SECTOR_OF, now, target_session(now, state))
+    except Exception as e: print("[breakouts] skipped:", repr(e)); bo = None
+    return {"breakouts": bo, "market": {"bias": mkt, "indices": market}, "sectors": sect, "universe": len(uni) - len(INDICES), "scanned": len(fd) - len(market), "shortlist": len(short), "candidates": res, "watchlist": wl, "positions": pos}
 
 def manage(pos, res, fd, prov, uni, now):          # Stage 4 exits from the PDF table
     by = {r["symbol"]: r for r in res}; keep = []

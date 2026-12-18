@@ -215,7 +215,19 @@
       font-size: 0.82rem;
       color: var(--muted);
     }
+    .bo-row { padding:9px 0; border-bottom:1px solid var(--border); cursor:pointer; }
+    .bo-line { display:grid; grid-template-columns:minmax(92px,150px) 1fr 84px 62px; gap:10px; align-items:center; font-size:0.85rem; }
+    .bo-bar { display:flex; height:14px; border-radius:7px; overflow:hidden; background:var(--grey-bg); }
+    .bo-bar i { display:block; height:100%; } .bo-bar .g { background:var(--green); } .bo-bar .r { background:var(--red); margin-left:auto; }
+    .bo-cnt { text-align:right; white-space:nowrap; font-variant-numeric:tabular-nums; font-weight:600; }
+    .bo-stocks { font-size:0.8rem; margin-top:8px; line-height:1.8; }
+    .bo-two { display:grid; grid-template-columns:repeat(auto-fit,minmax(290px,1fr)); gap:14px; }
+    .bo-pick { background:var(--panel-alt); border-radius:8px; padding:10px 12px; margin-top:8px; font-size:0.83rem; }
+    .bo-pick .top { display:flex; justify-content:space-between; gap:8px; align-items:center; font-size:0.95rem; }
+    .bo-mu { color:var(--muted); font-size:0.78rem; }
+    .bo-tf.on { background:#2563eb; color:#fff; }
     @media (max-width: 768px) {
+      .bo-line { grid-template-columns:86px 1fr 74px 54px; gap:7px; font-size:0.78rem; }
       .cal-day { min-height: 68px; padding: 4px; }
       .cal-pnl { font-size: 0.74rem; }
       .cal-cap { font-size: 0.62rem; }
@@ -241,6 +253,7 @@
 
   <div class="controls" id="strategyTabs">
     <button class="tab-btn first-sig-tab active" data-key="strategy2">★ MAIN: Strategy 2 (Anti-SL) + Volume + 09:30 + Prev-day Vol</button>
+    <button class="tab-btn first-sig-tab" data-key="breakouts">Breakouts (Weekly / Monthly)</button>
     <button class="tab-btn first-sig-tab" data-key="strategy1">2nd: Strategy 1 (Trend-Day) + Volume</button>
     <button class="tab-btn" data-key="github_signals">GitHub Signals (Live / Feed)</button>
     <button class="tab-btn first-sig-tab" data-key="cpr_swing">CPR Swing (1-3D)</button>
@@ -259,6 +272,9 @@
 
   <!-- CPR SWING TAB (watchlist, confirmed entries, status; S1/S2 badges, no S3) -->
   <div id="cprSwingSection" style="display:none;"><iframe id="cprFrame" title="CPR Swing" style="width:100%;height:1400px;border:0;background:transparent"></iframe></div>
+
+  <!-- BREAKOUTS TAB (docs/cpr_swing_scanner.json -> breakouts, built by breakout_scanner.py) -->
+  <div id="breakoutSection" style="display:none;"></div>
 
   <!-- FIRST TAB VIEW: GITHUB SIGNALS -->
   <div id="githubSignalsSection">
@@ -838,15 +854,59 @@ async function loadDashboard(bustCache = false) {
   }
 }
 
+let boData = null, boStamp = "", boTf = "w", boOpen = null;
+const boEsc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+async function loadBreakouts() {
+  try {
+    const j = await (await fetch("cpr_swing_scanner.json?t=" + Date.now())).json();
+    if (j.breakouts) { boData = j.breakouts; boStamp = j.generated_at_ist || ""; }
+  } catch (e) { console.error("breakouts:", e); }
+  renderBreakouts();
+}
+function boS2(p) {          // Strategy 2 signal on the same side in the session this list is for
+  const sg = ((rawData && rawData.strategy2 && rawData.strategy2.signals_recent) || []).find(x => x.symbol === p.symbol && x.side === p.side && x.date === boData.for_session);
+  if (!sg) return `<span class="pill pill-grey">Wait for S2 ${p.side} signal</span>`;
+  return sg.status === "OPEN" ? `<span class="pill ${p.side === "CE" ? "pill-green" : "pill-red"}">S2 ${p.side} ${boEsc(sg.entry_time)} | entry ${sg.entry_px} | SL ${sg.sl_px} | target ${sg.tp_px}</span>`
+    : `<span class="pill pill-closed">S2 ${p.side} ${boEsc(sg.entry_time)} already closed</span>`;
+}
+function renderBreakouts() {
+  const el = document.getElementById("breakoutSection"), b = boData;
+  if (!b) { el.innerHTML = `<div class="section-card">Breakout data is not ready yet. It appears after the next scan.</div>`; return; }
+  const U = boTf + "_bull", D = boTf + "_bear", fld = boTf === "w" ? "weekly" : "monthly", nw = boTf === "w" ? "new_week" : "new_month", T = b.total;
+  const word = { BULL: "pill-green", BEAR: "pill-red", MIXED: "pill-grey" };
+  const line = (name, r, bias) => `<div class="bo-line"><b>${boEsc(name).replace("/", "/<wbr>")}</b><span class="bo-bar"><i class="g" style="width:${100 * r[U] / r.n}%"></i><i class="r" style="width:${100 * r[D] / r.n}%"></i></span>
+    <span class="bo-cnt"><span class="pos">▲${r[U]}</span> <span class="neg">▼${r[D]}</span><span class="bo-mu"> /${r.n}</span></span>${bias ? `<span class="pill ${word[bias]}" style="text-align:center">${bias}</span>` : "<span></span>"}</div>`;
+  const names = (sec, v) => b.stocks.filter(x => x.sector === sec && x[fld] === v).map(x => `${boEsc(x.symbol)} <span class="bo-mu">${x.chg_pct > 0 ? "+" : ""}${x.chg_pct}%${x[nw] ? " NEW" : ""}</span>`).join(", ") || "none";
+  const rows = b.sectors.map(r => `<div class="bo-row" data-sec="${boEsc(r.sector)}">${line(r.sector, r, r.bias)}${boOpen === r.sector ? `<div class="bo-stocks"><span class="pos">▲ Above high:</span> ${names(r.sector, 1)}<br><span class="neg">▼ Below low:</span> ${names(r.sector, -1)}</div>` : ""}</div>`).join("");
+  const pick = p => `<div class="bo-pick"><div class="top"><span><b>${boEsc(p.symbol)}</b> <span class="pill ${p.side === "CE" ? "pill-ce" : "pill-pe"}">${p.side}</span></span><b>${p.score}/100</b></div>
+    <div class="bo-mu">${boEsc(p.sector)} | ${[p.monthly ? "Monthly" : "", p.weekly ? "Weekly" : ""].filter(Boolean).join(" + ")} breakout${p.new_week || p.new_month ? " (NEW)" : ""} | volume ${p.vol_x}x</div>
+    <div style="margin:5px 0">Price <b>${p.price}</b> | Watch ${p.side === "CE" ? "above" : "below"} <b>${p.trigger}</b></div>${boS2(p)}</div>`;
+  const nr = (x, up) => x.length ? x.map(p => `<tr><td><b>${boEsc(p.symbol)}</b></td><td class="num">${p.price}</td><td class="num ${up ? "pos" : "neg"}">${p.level}</td><td class="num">${p.away_pct}%</td></tr>`).join("") : `<tr><td colspan="4" class="bo-mu">None within 1%</td></tr>`;
+  const nt = (t, x, up) => `<div><b class="${up ? "pos" : "neg"}">${t}</b><table style="margin-top:6px"><thead><tr><th>Stock</th><th class="num">Price</th><th class="num">Week ${up ? "high" : "low"}</th><th class="num">Away</th></tr></thead><tbody>${nr(x, up)}</tbody></table></div>`;
+  el.innerHTML = `
+  <div class="section-card"><div class="section-header"><h2>Potential stocks for ${boEsc(b.for_session)}</h2><span class="bo-mu">Prices: ${boEsc(b.session)} | Scan: ${boEsc(boStamp)} IST</span></div>
+    <div class="bo-two"><div><b class="pos">▲ BULL (CE)</b>${b.picks.bull.map(pick).join("") || `<div class="bo-mu">No clean stock now</div>`}</div><div><b class="neg">▼ BEAR (PE)</b>${b.picks.bear.map(pick).join("") || `<div class="bo-mu">No clean stock now</div>`}</div></div>
+    <div class="bo-mu" style="margin-top:10px">This is a watchlist, not an entry. In a 2026 test of 985 picks, trading the breakout alone lost about 0.13% per trade on the stock price, so wait for the S2 signal.</div></div>
+  <div class="section-card"><div class="section-header"><h2>Sector breakouts</h2><div class="toolbar-inline"><button class="bo-tf ${boTf === "w" ? "on" : ""}" data-tf="w">Weekly</button><button class="bo-tf ${boTf === "m" ? "on" : ""}" data-tf="m">Monthly</button></div></div>
+    <div class="bo-row" style="cursor:default">${line("ALL F&O", T, "")}</div>${rows}
+    <div class="bo-mu" style="margin-top:8px">▲ = stocks above last ${boTf === "w" ? "week" : "month"}'s high. ▼ = below its low. BULL / BEAR uses weekly and monthly together. Tap a sector to see its stocks.${boTf === "w" ? " Weekly counts restart every Monday." : ""}</div></div>
+  <div class="section-card"><div class="section-header"><h2>About to break (within 1%)</h2></div><div class="bo-two">${nt("▲ Near week high", b.near.bull, true)}${nt("▼ Near week low", b.near.bear, false)}</div></div>`;
+  el.querySelectorAll("[data-sec]").forEach(r => r.onclick = () => { boOpen = boOpen === r.dataset.sec ? null : r.dataset.sec; renderBreakouts(); });
+  el.querySelectorAll("[data-tf]").forEach(x => x.onclick = () => { boTf = x.dataset.tf; renderBreakouts(); });
+}
+
 function renderAll() {
+  const isBo = activeKey === "breakouts";
+  document.getElementById("breakoutSection").style.display = isBo ? "block" : "none";
   const isGhTab = activeKey === "github_signals";
   const isAll1y = activeKey.startsWith("all1y:");
   const isCpr = activeKey === "cpr_swing";
 
   document.getElementById("githubSignalsSection").style.display = isGhTab ? "block" : "none";
-  document.getElementById("regularDashboard").style.display = (!isGhTab && !isAll1y && !isCpr) ? "block" : "none";
+  document.getElementById("regularDashboard").style.display = (!isGhTab && !isAll1y && !isCpr && !isBo) ? "block" : "none";
   document.getElementById("all1ySection").style.display = isAll1y ? "block" : "none";
   document.getElementById("cprSwingSection").style.display = isCpr ? "block" : "none";
+  if (isBo) { renderBreakouts(); loadBreakouts(); return; }
   if (isCpr) {
     const fr = document.getElementById("cprFrame");
     if (!fr.getAttribute("src")) fr.setAttribute("src", "cpr-swing-dashboard.html?embed=1");
