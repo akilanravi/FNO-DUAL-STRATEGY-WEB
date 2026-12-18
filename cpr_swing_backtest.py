@@ -18,10 +18,10 @@ import numpy as np
 import pandas as pd
 
 import cpr_mix_builder as mb
-from cpr_swing_scanner import SECTOR_OF, ema, rsi, adx, supertrend
+from cpr_swing_scanner import SECTOR_OF, ema, rsi, adx, supertrend, wilder, true_range
 
 ROOT = mb.ROOT; CACHE = mb.CACHE
-CODE_VERSION = "bt-1"
+CODE_VERSION = "bt-2-strict-level-stop"
 OUT = ROOT / "data" / "cpr_alone_1y.json"
 CAP0, RISK_A, RISK_B, COST_SIDE, MAX_POS, MAX_DAYS, TOL = 100000.0, 0.005, 0.0025, 0.0005, 2, 3, 0.0015
 INDEX_FILES = {"NIFTY": "IDX_I_13", "BANKNIFTY": "IDX_I_25", "FINNIFTY": "IDX_I_27"}
@@ -69,7 +69,7 @@ def symbol_entries(sym, stem, mkt):
     wk = {}
     o, h, l, c, v = (df[k].to_numpy(float) for k in ("open", "high", "low", "close", "volume")); n = len(df)
     ts = df["datetime"]; dd = ts.dt.date.to_numpy(); mins = (ts.dt.hour * 60 + ts.dt.minute).to_numpy()
-    e9, e21 = ema(df["close"], 9).to_numpy(), ema(df["close"], 21).to_numpy(); r5 = rsi(df["close"]).to_numpy(); a5 = adx(df).to_numpy(); s5 = supertrend(df).to_numpy()
+    e9, e21 = ema(df["close"], 9).to_numpy(), ema(df["close"], 21).to_numpy(); r5 = rsi(df["close"]).to_numpy(); a5 = adx(df).to_numpy(); s5 = supertrend(df).to_numpy(); atr5 = wilder(true_range(df), 14).to_numpy()
     tp = (df["high"] + df["low"] + df["close"]) / 3; vw = ((tp * df["volume"]).groupby(dd).cumsum() / df["volume"].groupby(dd).cumsum().replace(0, np.nan)).to_numpy()
     bounds = {}
     for j in range(n):
@@ -125,14 +125,19 @@ def symbol_entries(sym, stem, mkt):
                 if rs_a and ad_a: grade = "A"
                 elif (not rs_a and ((r5[j] > 50) if ce else (r5[j] < 50)) and ad_a) or (rs_a and not ad_a and a5[j] > 18): grade = "B"
                 else: continue
-                sl = (min(l[sg_["r"]:k + 1]) - c[k] * 0.0005) if ce else (max(h[sg_["r"]:k + 1]) + c[k] * 0.0005); risk_k = abs(c[k] - sl)
-                if (px - c[k]) * s_ > risk_k: sg_["done"] = True; continue                 # already ran 1R: do not chase
-                risk = abs(px - sl)
-                if risk <= 0 or risk / px >= 0.03: continue
-                lvls = [x for x in (wlev + m_) if ((x > px) if ce else (x < px))]
-                if lvls and abs(min(lvls, key=lambda x: abs(x - px)) - px) < risk: continue        # no room to the next weekly/monthly level
+                # strict entry = OPEN of the next 5-minute candle (never the signal candle's close); stop = farther of the retest swing and the broken daily CPR level - 0.1 x ATR
+                if j + 1 >= e or dd[j + 1] != D: continue
+                ex = o[j + 1]
+                sl = (min(l[sg_["r"]:k + 1]) - c[k] * 0.0005) if ce else (max(h[sg_["r"]:k + 1]) + c[k] * 0.0005)
+                alt = (dtc if ce else dbc) - s_ * 0.1 * atr5[j]
+                sl = min(sl, alt) if ce else max(sl, alt)
+                risk = abs(ex - sl)
+                if (ex - sl) * s_ <= 0 or risk / ex >= 0.03: continue
+                if (ex - c[k]) * s_ > abs(c[k] - sl): sg_["done"] = True; continue          # already ran 1R: do not chase
+                lvls = [x for x in (wlev + m_) if ((x > ex) if ce else (x < ex))]
+                if lvls and abs(min(lvls, key=lambda x: abs(x - ex)) - ex) < risk: continue        # no room to the next weekly/monthly level
                 sg_["done"] = True
-                out.append(simulate(sym, dr, grade, sg_, j, px, sl, risk, o, h, l, c, dd, mins, day_last, L, ts))
+                out.append(simulate(sym, dr, grade, sg_, j, ex, sl, risk, o, h, l, c, dd, mins, day_last, L, ts))
     return out
 
 
@@ -151,8 +156,8 @@ def simulate(sym, dr, grade, sg, j, entry, sl, risk, o, h, l, c, dd, mins, day_l
         if day_last[q] and sessions >= MAX_DAYS: fills.append((rem, c[q])); exit_j = q; reason = "MAX 3 DAYS" if not t1done else "T1 + MAX 3 DAYS"; rem = 0; break
     if exit_j is None: exit_j = n - 1; fills.append((rem, c[n - 1])); reason = "OPEN (marked at last bar)"
     avg_exit = sum(f * p for f, p in fills) / sum(f for f, _ in fills); per_share = sum(f * (p - entry) * s for f, p in fills)
-    return {"sym": sym, "dr": dr, "grade": grade, "setup": sg["name"], "stype": sg["type"], "ei": j, "xi": exit_j, "entry": float(entry), "avg_exit": float(avg_exit), "risk": float(risk), "sl": float(sl),
-            "per_share": float(per_share), "reason": reason, "et": ts.iloc[j], "xt": ts.iloc[exit_j]}
+    return {"sym": sym, "dr": dr, "grade": grade, "setup": sg["name"], "stype": sg["type"], "ei": j + 1, "xi": exit_j, "entry": float(entry), "avg_exit": float(avg_exit), "risk": float(risk), "sl": float(sl),
+            "per_share": float(per_share), "reason": reason, "et": ts.iloc[j + 1], "xt": ts.iloc[exit_j]}
 
 
 def portfolio(trades):

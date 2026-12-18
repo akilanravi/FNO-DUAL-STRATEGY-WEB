@@ -20,6 +20,7 @@ def throttle(gap=0.27):       # Dhan data API allows ~5 req/s; stay below it for
         w = _LAST[0] + gap - time.time()
         if w > 0: time.sleep(w)
         _LAST[0] = time.time()
+ENTRY_LAST_BAR = (15, 5)
 MAX_POS, MAX_DAYS, SHORTLIST, ENTRY_FROM = 2, 3, 12, (9, 45)   # PDF: 2 positions, 3 days, avoid first 30 min
 INDICES = {"NIFTY": "13", "BANKNIFTY": "25", "FINNIFTY": "27"}
 SECTORS = {
@@ -234,6 +235,7 @@ def m5_setup(m5, f, dr, now=None):
     ce = dr == "CE"
     s = 1 if ce else -1
     m["e9"], m["e21"], m["rsi"], m["adx"], m["st"] = ema(m["close"], 9), ema(m["close"], 21), rsi(m["close"]), adx(m), supertrend(m)
+    m["atr5"] = wilder(true_range(m), 14)
     day = m["datetime"].dt.date
     tp = (m["high"] + m["low"] + m["close"]) / 3
     m["vwap"] = (tp * m["volume"]).groupby(day).cumsum() / m["volume"].groupby(day).cumsum().replace(0, np.nan)
@@ -337,6 +339,12 @@ def m5_setup(m5, f, dr, now=None):
         r_ = best["r"] if best.get("r") is not None else max(0, k - 1)
         ent = float(c[k])
         sl = (float(l[r_:k + 1].min()) - ent * 0.0005) if ce else (float(h[r_:k + 1].max()) + ent * 0.0005)
+        stop_basis = "retest swing"
+        # v3.3 stop: also stay beyond the DAILY CPR level that was broken (0.1 x 5m ATR buffer) - take the farther of the two. One-year replay: stop-outs 67.9% -> 51.8%, drawdown 250R -> 53R.
+        _lvl, _a5 = f["dcpr"]["tc" if ce else "bc"], float(m["atr5"].iloc[-1])      # ATR of the latest completed candle, as in the replay
+        if _a5 == _a5:
+            _alt = _lvl - s * 0.1 * _a5
+            if (ce and _alt < sl) or ((not ce) and _alt > sl): sl, stop_basis = _alt, "daily CPR level"
         risk = abs(ent - sl)
         # Invalidate if a later completed candle closes back through the breakout level.
         lv = best.get("level")
@@ -344,6 +352,7 @@ def m5_setup(m5, f, dr, now=None):
         # Avoid chasing: price has already run 1R (one full stop distance) from the confirmation close.
         extended = bool((px - ent) * s > risk)
         after_open = (kt.hour, kt.minute) >= (ENTRY_FROM[0], ENTRY_FROM[1] - 5)  # candle starts 09:40, closes 09:45
+        too_late = (kt.hour, kt.minute) > ENTRY_LAST_BAR                         # signal candle must START at or before 15:05 (closes 15:10)
         if invalidated:
             best["state"] = "INVALIDATED - BACK THROUGH LEVEL"
             note = "Setup invalidated: a later completed 5-minute candle closed back through the breakout level."
@@ -354,6 +363,10 @@ def m5_setup(m5, f, dr, now=None):
         elif extended:
             best["state"] = "EXPIRED - PRICE EXTENDED"
             note = "Price has already moved 1R from the confirmation close. Do not chase."
+            fresh = False
+        elif too_late:
+            best["state"] = "IGNORED - TOO LATE"
+            note = "Confirmation candle started after 15:05 IST. No new entries in the last 20 minutes."
             fresh = False
         elif not after_open:
             best["state"] = "IGNORED - OPENING VOLATILITY"
@@ -368,7 +381,8 @@ def m5_setup(m5, f, dr, now=None):
             "risk_pct": round(risk / ent * 100, 2) if ent else 0,
             "t1": round(ent + s * 2 * risk, 2), "t2": round(ent + s * 3 * risk, 2),
             "confirm_time": kt.strftime("%d %b %H:%M"), "age_bars": age_bars,
-            "fresh": bool(fresh), "signal_level": lv, "ready": False
+            "fresh": bool(fresh), "signal_level": lv, "ready": False, "stop_basis": stop_basis,
+            "entry_rule": "Enter at the OPEN of the next 5-minute candle after the confirmation candle closes; skip if that open is already 1R beyond the confirmation close."
         }
 
     confirmation_valid = best["state"] == "CONFIRMED" and fresh
@@ -545,9 +559,11 @@ def manage(pos, res, fd, prov, uni, now):          # Stage 4 exits from the PDF 
         if not r or not f: keep.append(p); continue
         m5 = prov.candles(uni[p["symbol"]], "5"); m5 = m5[m5["datetime"] > pd.Timestamp(p["opened"]).tz_localize(IST) - timedelta(minutes=1)] if len(m5) else m5
         px = r["price"]; days = int(m5["datetime"].dt.date.nunique()) if len(m5) else 1; al, st = [], None
+        bar_close = float(m5["close"].iloc[-1]) if len(m5) else px                    # exits are judged on COMPLETED 5-minute candles only, never on a live tick
+        session_over = now.hour * 60 + now.minute >= 15 * 60 + 25
         if len(m5) and ((m5["low"].min() <= p["sl"]) if ce else (m5["high"].max() >= p["sl"])): st = "Stop-loss hit"
-        elif days > MAX_DAYS: st = f"Maximum {MAX_DAYS} trading days completed"
-        elif (px < f["wk"]["tc"]) if ce else (px > f["wk"]["bc"]): st = "Weekly CPR structure failed"
+        elif days > MAX_DAYS or (days == MAX_DAYS and session_over): st = f"Maximum {MAX_DAYS} trading days completed"
+        elif (bar_close < f["wk"]["tc"]) if ce else (bar_close > f["wk"]["bc"]): st = "Weekly CPR structure failed (5m close)"
         if (px >= p["t1"]) if ce else (px <= p["t1"]): al.append("1:2 RR reached - consider booking profit")
         if (px >= p["t2"]) if ce else (px <= p["t2"]): al.append("1:3 RR reached")
         nl = r["next_level"]

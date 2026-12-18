@@ -47,3 +47,10 @@ These filters were chosen after looking at this year's data, so expect smaller g
 
 ## Files
 `cpr_research_gen.py` (candidate log), `cpr_research_run.py` (remove rule / add filter), `cpr_research_exits.py` (stops and targets), `cpr_research_wf.py` (walk-forward), `s12_research.py` and `s12_confirm.py` (S1/S2), `results/` (all tables and logs). `candidates.parquet` is not committed (large; recreate with `python3 research/cpr_research_gen.py`).
+
+## Stop / entry / trailing / timing (CPR Swing, net of 0.05%/side cost, early/late split 2026-05-11)
+- Baseline (close entry, swing stop): n=912, -0.182R, 64.6% stops, DD 172.9R. Strict next-bar-open entry is worse: -0.237R.
+- Level stop (farther of retest swing and broken daily TC/BC -/+ 0.1xATR5, open entry): n=419, -0.102R, 51.8% stops, DD 53.0R; better in both halves (early -0.162, late -0.087). ADOPTED.
+- Break-even, T1-to-1R, ATR trailing, EMA21/Supertrend exits, shorter/longer holds: all worse or no better. NOT adopted.
+- 10:30-13:00 window gave +0.034R but neighbouring windows flip negative -> treated as noise, NOT adopted.
+- CPR Swing alone is still negative after costs: use as watchlist/confirmation, not a stand-alone live strategy. In-sample, not option-premium tested.

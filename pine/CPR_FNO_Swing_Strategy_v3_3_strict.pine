@@ -1,0 +1,406 @@
+//@version=6
+strategy("CPR F&O Swing v3.3 STRICT | Pine + Web Scanner | 1-3 Day CE/PE",
+     overlay=true, initial_capital=100000, pyramiding=0,
+     commission_type=strategy.commission.percent, commission_value=0.03,
+     slippage=1, process_orders_on_close=false,
+     calc_on_order_fills=false, calc_on_every_tick=false)
+
+// v3.3 STRICT (matches scanner v3.3):
+//  * ENTRY at the OPEN of the next 5m candle after the confirmation candle closes (process_orders_on_close=false)
+//  * STOP = the farther of (retest swing low/high) and (broken daily TC/BC -/+ 0.1 x ATR14 of 5m)
+//  * Last signal candle starts 15:05 (closes 15:10); exits judged on COMPLETED 5m candles only
+//  * No trailing stop / break-even: replay showed they made results worse
+// MIXED = your Pine v3.1 + the web scanner v3.2 rules:
+//  * Grade A (all 10 checks) / Grade B (9/10, only RSI >50 or ADX >18 short -> half risk)
+//  * Signal stays valid for 3 bars after the confirmation candle (was 1); "do not chase" = price already ran 1R (was a broken ATR test)
+//  * Room check: next weekly/monthly level must be at least 1R away
+//  * Market filter: no CE if 2+ of NIFTY/BANKNIFTY/FINNIFTY are bearish on the last completed daily candle (and no PE if 2+ bullish)
+//  * Confirmation candle may come up to N bars after the retest (scanner behaviour), candle must CLOSE at/after 09:45, no new entries after 15:10
+//  * Weekly CPR failure exit added; daily Supertrend added to the daily trend check
+// Apply to the underlying NSE stock on a 5-minute chart. Underlying P&L only - option premium selection stays in the web scanner.
+
+groupTrend = "Higher timeframe confirmation"
+useWeeklyCPR = input.bool(true, "Require Weekly CPR alignment", group=groupTrend)
+useDailyCPR  = input.bool(true, "Require Daily CPR alignment", group=groupTrend)
+useH1Confirm = input.bool(true, "Require completed 1-hour confirmation", group=groupTrend)
+useH1Structure = input.bool(false, "Also require 1H higher-high/higher-low structure (scanner scores this)", group=groupTrend)
+h1RsiBullMin = input.float(50, "1H RSI minimum for CE", minval=1, maxval=99, group=groupTrend)
+h1RsiBearMax = input.float(50, "1H RSI maximum for PE", minval=1, maxval=99, group=groupTrend)
+useMarketFilter = input.bool(true, "Block trades against NIFTY/BANKNIFTY/FINNIFTY daily bias", group=groupTrend)
+
+groupEntry = "5-minute entry conditions"
+entryStartHour = input.int(9, "Entry start hour (IST)", minval=0, maxval=23, group=groupEntry)
+entryStartMinute = input.int(45, "Entry start minute (IST)", minval=0, maxval=59, group=groupEntry)
+maxRetestBars = input.int(6, "Maximum bars allowed for retest", minval=1, maxval=20, group=groupEntry)
+maxConfirmBars = input.int(6, "Maximum bars from retest to confirmation candle", minval=1, maxval=20, group=groupEntry)
+signalFreshBars = input.int(3, "Signal valid bars after confirmation (scanner = 3)", minval=0, maxval=6, group=groupEntry)
+allowEmaContinuation = input.bool(true, "Allow EMA9 pullback continuation setup", group=groupEntry)
+extensionMaxR = input.float(1.0, "Do not chase: max move from confirmation close (R)", minval=0.2, step=0.1, group=groupEntry)
+minAdx = input.float(20, "Minimum 5m ADX (Grade A)", minval=1, maxval=60, group=groupEntry)
+allowGradeB = input.bool(true, "Allow Grade B entries (9/10)", group=groupEntry)
+gradeBRsi = input.float(50, "Grade B: relaxed RSI (>x for CE, <x for PE)", minval=30, maxval=60, group=groupEntry)
+gradeBAdx = input.float(18, "Grade B: relaxed ADX", minval=10, maxval=40, group=groupEntry)
+useRoomCheck = input.bool(true, "Require room (>= 1R) to next weekly/monthly level", group=groupEntry)
+
+groupRisk = "Risk and exits"
+atrLen = input.int(14, "ATR length", minval=2, group=groupRisk)
+stopBufferPct = input.float(0.05, "Stop buffer (%) beyond retest swing", minval=0, step=0.01, group=groupRisk)
+maxStopPct = input.float(3.0, "Maximum underlying stop distance (%)", minval=0.1, step=0.1, group=groupRisk)
+riskPerTradePct = input.float(0.5, "Risk per trade (% of equity, Grade A)", minval=0.05, step=0.05, group=groupRisk)
+gradeBRiskMult = input.float(0.5, "Grade B risk multiplier", minval=0.1, maxval=1, step=0.1, group=groupRisk)
+target1R = input.float(2.0, "Target 1 (R)", minval=0.5, step=0.25, group=groupRisk)
+target2R = input.float(3.0, "Target 2 (R)", minval=1, step=0.25, group=groupRisk)
+target1Qty = input.int(50, "Quantity to exit at Target 1 (%)", minval=1, maxval=99, group=groupRisk)
+maxHoldDays = input.int(3, "Maximum trading days to hold", minval=1, maxval=10, group=groupRisk)
+exitOnWeeklyFail = input.bool(true, "Exit if Weekly CPR structure fails", group=groupRisk)
+exitOnDailyCPRFailure = input.bool(true, "Exit if daily pivot bias fails", group=groupRisk)
+exitOnH1Reversal = input.bool(true, "Exit on completed 1H Supertrend reversal", group=groupRisk)
+
+groupDisplay = "Display"
+showCPR = input.bool(true, "Plot Daily and Weekly CPR", group=groupDisplay)
+showEMAs = input.bool(true, "Plot 5m EMA 9/21", group=groupDisplay)
+
+isFiveMinute = timeframe.isminutes and timeframe.multiplier == 5
+if barstate.isfirst and not isFiveMinute
+    runtime.error("Please apply this strategy to a 5-minute chart.")
+
+// ───────────── CPR and level helpers ─────────────
+f_cpr(_h, _l, _c) =>
+    _p = (_h + _l + _c) / 3.0
+    _bc0 = (_h + _l) / 2.0
+    _tc0 = 2.0 * _p - _bc0
+    [_p, math.max(_tc0, _bc0), math.min(_tc0, _bc0)]
+
+f_levels() =>
+    [_p, _tc, _bc] = f_cpr(high[1], low[1], close[1])
+    [_p, _tc, _bc, 2.0 * _p - low[1], 2.0 * _p - high[1], high[1], low[1]]
+
+f_nearest(_px, _up, _a, _b, _c, _d, _e, _f, _g, _h) =>
+    float best = na
+    arr = array.from(_a, _b, _c, _d, _e, _f, _g, _h)
+    for i = 0 to array.size(arr) - 1
+        v = array.get(arr, i)
+        if not na(v) and ((_up and v > _px) or (not _up and v < _px))
+            if na(best) or math.abs(v - _px) < math.abs(best - _px)
+                best := v
+    best
+
+// Daily CPR for today = previous daily candle; weekly/monthly = previous completed week/month.
+[dP, dTC, dBC] = request.security(syminfo.tickerid, "D", f_cpr(high[1], low[1], close[1]), gaps=barmerge.gaps_off, lookahead=barmerge.lookahead_on)
+[wP, wTC, wBC, wR1, wS1, wHigh, wLow] = request.security(syminfo.tickerid, "W", f_levels(), gaps=barmerge.gaps_off, lookahead=barmerge.lookahead_on)
+[mP, mTC, mBC, mR1, mS1, mHigh, mLow] = request.security(syminfo.tickerid, "M", f_levels(), gaps=barmerge.gaps_off, lookahead=barmerge.lookahead_on)
+
+f_dailyTrend() =>
+    [_stLine, _stDir] = ta.supertrend(3.0, 10)
+    [close[1], ta.ema(close, 21)[1], ta.ema(close, 50)[1], _stDir[1]]
+[dClose, dEma21, dEma50, dStRaw] = request.security(syminfo.tickerid, "D", f_dailyTrend(), gaps=barmerge.gaps_off, lookahead=barmerge.lookahead_on)
+
+f_completedH1() =>
+    [_diP, _diM, _adx] = ta.dmi(14, 14)
+    [_stLine, _stDir] = ta.supertrend(3.0, 10)
+    _h6 = ta.highest(high, 6)
+    _l6 = ta.lowest(low, 6)
+    [close[1], ta.ema(close, 9)[1], ta.ema(close, 21)[1], ta.rsi(close, 14)[1], _adx[1], _stDir[1], _h6[1], _h6[19], _l6[1], _l6[7], _l6[19]]
+[h1Close, h1Ema9, h1Ema21, h1Rsi, h1Adx, h1StRaw, h1HiNew, h1HiOld, h1LoNew, h1LoPrev, h1LoOld] = request.security(syminfo.tickerid, "60", f_completedH1(), gaps=barmerge.gaps_off, lookahead=barmerge.lookahead_on)
+h1BullST = h1StRaw < 0
+h1BearST = h1StRaw > 0
+
+// Market bias of an index from the last completed daily candle (scanner Stage 1: 6 checks, >=4 and more than the other side).
+f_mkt() =>
+    [_stLine, _stDir] = ta.supertrend(3.0, 10)
+    [_diP, _diM, _adx] = ta.dmi(14, 14)
+    [_p, _tc, _bc] = f_cpr(high[2], low[2], close[2])
+    _e21 = ta.ema(close, 21)[1]
+    _e50 = ta.ema(close, 50)[1]
+    _r = ta.rsi(close, 14)[1]
+    _c = close[1]
+    _c1 = _c > _tc ? 1 : _c < _bc ? -1 : 0
+    _c2 = _c > _e21 ? 1 : -1
+    _c3 = _c > _e50 ? 1 : -1
+    _c4 = _r > 55 ? 1 : _r < 45 ? -1 : 0
+    _c5 = (_adx[1] > 20 and _adx[1] > _adx[2]) ? _c2 : 0
+    _c6 = _stDir[1] < 0 ? 1 : -1
+    _bull = (_c1 == 1 ? 1 : 0) + (_c2 == 1 ? 1 : 0) + (_c3 == 1 ? 1 : 0) + (_c4 == 1 ? 1 : 0) + (_c5 == 1 ? 1 : 0) + (_c6 == 1 ? 1 : 0)
+    _bear = (_c1 == -1 ? 1 : 0) + (_c2 == -1 ? 1 : 0) + (_c3 == -1 ? 1 : 0) + (_c4 == -1 ? 1 : 0) + (_c5 == -1 ? 1 : 0) + (_c6 == -1 ? 1 : 0)
+    _bull >= 4 and _bull > _bear ? 1 : _bear >= 4 and _bear > _bull ? -1 : 0
+mktNifty = request.security("NSE:NIFTY", "D", f_mkt(), gaps=barmerge.gaps_off, lookahead=barmerge.lookahead_on)
+mktBank = request.security("NSE:BANKNIFTY", "D", f_mkt(), gaps=barmerge.gaps_off, lookahead=barmerge.lookahead_on)
+mktFin = request.security("NSE:CNXFINANCE", "D", f_mkt(), gaps=barmerge.gaps_off, lookahead=barmerge.lookahead_on)
+nBullMkt = (mktNifty == 1 ? 1 : 0) + (mktBank == 1 ? 1 : 0) + (mktFin == 1 ? 1 : 0)
+nBearMkt = (mktNifty == -1 ? 1 : 0) + (mktBank == -1 ? 1 : 0) + (mktFin == -1 ? 1 : 0)
+mktOkBull = not useMarketFilter or nBearMkt < 2
+mktOkBear = not useMarketFilter or nBullMkt < 2
+
+// ───────────── 5-minute indicators ─────────────
+ema9 = ta.ema(close, 9)
+ema21 = ta.ema(close, 21)
+rsi5 = ta.rsi(close, 14)
+[diPlus, diMinus, adx5] = ta.dmi(14, 14)
+[stLine5, stDir5] = ta.supertrend(3.0, 10)
+atr5 = ta.atr(atrLen)
+vwap5 = ta.vwap(hlc3)
+
+bullDaily = close > dTC and dClose > dEma21 and dEma21 > dEma50 and dStRaw < 0
+bearDaily = close < dBC and dClose < dEma21 and dEma21 < dEma50 and dStRaw > 0
+bullWeekly = close > wTC
+bearWeekly = close < wBC
+h1StructBull = h1HiNew > h1HiOld and h1LoNew > h1LoOld and h1LoNew >= h1LoPrev
+h1StructBear = h1HiNew < h1HiOld and h1LoNew < h1LoOld and h1LoNew <= h1LoPrev
+bullH1 = h1Close > h1Ema9 and h1Ema9 > h1Ema21 and h1Rsi >= h1RsiBullMin and h1Adx > minAdx and h1BullST and (not useH1Structure or h1StructBull)
+bearH1 = h1Close < h1Ema9 and h1Ema9 < h1Ema21 and h1Rsi <= h1RsiBearMax and h1Adx > minAdx and h1BearST and (not useH1Structure or h1StructBear)
+
+bullHigherOK = (not useWeeklyCPR or bullWeekly) and (not useDailyCPR or bullDaily) and (not useH1Confirm or bullH1)
+bearHigherOK = (not useWeeklyCPR or bearWeekly) and (not useDailyCPR or bearDaily) and (not useH1Confirm or bearH1)
+
+istHour = hour(time, "Asia/Kolkata")
+istMinute = minute(time, "Asia/Kolkata")
+closeMinOfDay = istHour * 60 + istMinute + 5
+afterStart = closeMinOfDay >= entryStartHour * 60 + entryStartMinute      // candle must CLOSE at/after 09:45
+beforeCutoff = closeMinOfDay <= 15 * 60 + 10                              // scanner opens no new positions after 15:10
+inSession = not na(time(timeframe.period, "0915-1530", "Asia/Kolkata"))
+newDay = ta.change(time("D", "0000-2359", "Asia/Kolkata")) != 0
+
+// ───────────── Same-session breakout -> retest -> confirmation ─────────────
+var int bullBreakBar = na
+var int bearBreakBar = na
+var float bullBreakLevel = na
+var float bearBreakLevel = na
+var int bullRetestBar = na
+var int bearRetestBar = na
+var float bullRetestHigh = na
+var float bearRetestLow = na
+var float bullRetestLow = na
+var float bearRetestHigh = na
+var bool bullRetested = false
+var bool bearRetested = false
+// confirmed signal memory (valid for signalFreshBars bars)
+var int bullSigBar = na
+var int bearSigBar = na
+var float bullSigClose = na
+var float bearSigClose = na
+var float bullSigStop = na
+var float bearSigStop = na
+var float bullSigLevel = na
+var float bearSigLevel = na
+
+if newDay
+    bullBreakBar := na
+    bearBreakBar := na
+    bullBreakLevel := na
+    bearBreakLevel := na
+    bullRetestBar := na
+    bearRetestBar := na
+    bullRetested := false
+    bearRetested := false
+    bullSigBar := na
+    bearSigBar := na
+
+bullLevel = close[1] <= dTC and close > dTC ? dTC : close[1] <= wTC and close > wTC ? wTC : na
+bearLevel = close[1] >= dBC and close < dBC ? dBC : close[1] >= wBC and close < wBC ? wBC : na
+
+if barstate.isconfirmed and inSession and not na(bullLevel)
+    bullBreakBar := bar_index
+    bullBreakLevel := bullLevel
+    bullRetested := false
+    bullRetestBar := na
+if barstate.isconfirmed and inSession and not na(bearLevel)
+    bearBreakBar := bar_index
+    bearBreakLevel := bearLevel
+    bearRetested := false
+    bearRetestBar := na
+
+if not na(bullBreakBar) and not bullRetested and bar_index - bullBreakBar > maxRetestBars
+    bullBreakBar := na
+if not na(bearBreakBar) and not bearRetested and bar_index - bearBreakBar > maxRetestBars
+    bearBreakBar := na
+if bullRetested and not na(bullRetestBar) and bar_index - bullRetestBar > maxConfirmBars
+    bullRetested := false
+if bearRetested and not na(bearRetestBar) and bar_index - bearRetestBar > maxConfirmBars
+    bearRetested := false
+
+bullRetestNow = not na(bullBreakBar) and not bullRetested and bar_index > bullBreakBar and low <= bullBreakLevel * 1.0015 and close >= bullBreakLevel
+bearRetestNow = not na(bearBreakBar) and not bearRetested and bar_index > bearBreakBar and high >= bearBreakLevel * 0.9985 and close <= bearBreakLevel
+if barstate.isconfirmed and bullRetestNow
+    bullRetested := true
+    bullRetestBar := bar_index
+    bullRetestHigh := high
+    bullRetestLow := low
+if barstate.isconfirmed and bearRetestNow
+    bearRetested := true
+    bearRetestBar := bar_index
+    bearRetestLow := low
+    bearRetestHigh := high
+
+// A close back through the breakout level invalidates the setup AND any live signal.
+if not na(bullBreakLevel) and close < bullBreakLevel
+    bullBreakBar := na
+    bullRetested := false
+if not na(bearBreakLevel) and close > bearBreakLevel
+    bearBreakBar := na
+    bearRetested := false
+if not na(bullSigLevel) and close < bullSigLevel
+    bullSigBar := na
+if not na(bearSigLevel) and close > bearSigLevel
+    bearSigBar := na
+
+bullRetestConfirm = bullRetested and not na(bullRetestBar) and bar_index > bullRetestBar and close > open and close > bullRetestHigh
+bearRetestConfirm = bearRetested and not na(bearRetestBar) and bar_index > bearRetestBar and close < open and close < bearRetestLow
+bullContinuation = allowEmaContinuation and low[1] <= ema9[1] and close > open and close > high[1] and close > ema9
+bearContinuation = allowEmaContinuation and high[1] >= ema9[1] and close < open and close < low[1] and close < ema9
+bullPattern = barstate.isconfirmed and (bullRetestConfirm or (not bullRetested and bullContinuation))
+bearPattern = barstate.isconfirmed and (bearRetestConfirm or (not bearRetested and bearContinuation))
+
+bullSwingStop = bullRetestConfirm ? bullRetestLow * (1 - stopBufferPct / 100) : math.min(low, low[1]) * (1 - stopBufferPct / 100)
+bullLevelStop = dTC - 0.1 * atr5
+bullStopCandidate = na(bullLevelStop) ? bullSwingStop : math.min(bullSwingStop, bullLevelStop)
+bearSwingStop = bearRetestConfirm ? bearRetestHigh * (1 + stopBufferPct / 100) : math.max(high, high[1]) * (1 + stopBufferPct / 100)
+bearLevelStop = dBC + 0.1 * atr5
+bearStopCandidate = na(bearLevelStop) ? bearSwingStop : math.max(bearSwingStop, bearLevelStop)
+
+// Record the signal on the confirmation candle (only if it closed at/after 09:45).
+if bullPattern
+    if afterStart and inSession
+        bullSigBar := bar_index
+        bullSigClose := close
+        bullSigStop := bullStopCandidate
+        bullSigLevel := bullRetestConfirm ? bullBreakLevel : na
+    bullRetested := false
+    bullBreakBar := na
+if bearPattern
+    if afterStart and inSession
+        bearSigBar := bar_index
+        bearSigClose := close
+        bearSigStop := bearStopCandidate
+        bearSigLevel := bearRetestConfirm ? bearBreakLevel : na
+    bearRetested := false
+    bearBreakBar := na
+
+// ───────────── 5m checklist with Grade A / B ─────────────
+bullCore = close > ema9 and close > ema21 and ema9 > ema21 and close > vwap5 and stDir5 < 0
+bearCore = close < ema9 and close < ema21 and ema9 < ema21 and close < vwap5 and stDir5 > 0
+bullRsiA = rsi5 > 55
+bearRsiA = rsi5 < 45
+adxA = adx5 > minAdx and adx5 > adx5[2]
+bullGradeA = bullCore and bullRsiA and adxA
+bearGradeA = bearCore and bearRsiA and adxA
+bullGradeB = allowGradeB and not bullGradeA and bullCore and ((not bullRsiA and rsi5 > gradeBRsi and adxA) or (bullRsiA and not adxA and adx5 > gradeBAdx))
+bearGradeB = allowGradeB and not bearGradeA and bearCore and ((not bearRsiA and rsi5 < (100 - gradeBRsi) and adxA) or (bearRsiA and not adxA and adx5 > gradeBAdx))
+
+// Signal still alive, not chased, with room.
+bullRisk = close - bullSigStop
+bearRisk = bearSigStop - close
+bullAlive = not na(bullSigBar) and bar_index - bullSigBar <= signalFreshBars and bullRisk > 0
+bearAlive = not na(bearSigBar) and bar_index - bearSigBar <= signalFreshBars and bearRisk > 0
+bullNotChased = bullAlive and close - bullSigClose <= extensionMaxR * bullRisk
+bearNotChased = bearAlive and bearSigClose - close <= extensionMaxR * bearRisk
+bullNear = f_nearest(close, true, wTC, wBC, wR1, wHigh, mTC, mBC, mR1, mHigh)
+bearNear = f_nearest(close, false, wTC, wBC, wS1, wLow, mTC, mBC, mS1, mLow)
+bullRoomOK = not useRoomCheck or na(bullNear) or (bullNear - close) >= bullRisk
+bearRoomOK = not useRoomCheck or na(bearNear) or (close - bearNear) >= bearRisk
+bullRiskPct = bullRisk / close * 100
+bearRiskPct = bearRisk / close * 100
+
+canEnter = inSession and beforeCutoff and barstate.isconfirmed and strategy.position_size == 0
+buyCE = canEnter and bullNotChased and bullHigherOK and (bullGradeA or bullGradeB) and bullRoomOK and mktOkBull and bullRiskPct < maxStopPct
+buyPE = canEnter and bearNotChased and bearHigherOK and (bearGradeA or bearGradeB) and bearRoomOK and mktOkBear and bearRiskPct < maxStopPct
+
+f_qty(_risk, _isB) =>
+    _amt = strategy.equity * riskPerTradePct / 100.0 * (_isB ? gradeBRiskMult : 1.0)
+    math.max(1, math.min(math.floor(_amt / _risk), math.floor(strategy.equity / close)))
+
+// ───────────── Entries and exits ─────────────
+var float activeStop = na
+var float activeTarget1 = na
+var float activeTarget2 = na
+var int entryDayCount = 0
+
+if buyCE
+    activeStop := bullSigStop
+    activeTarget1 := close + target1R * bullRisk
+    activeTarget2 := close + target2R * bullRisk
+    entryDayCount := 1
+    strategy.entry("BUY CE", strategy.long, qty=f_qty(bullRisk, not bullGradeA), comment=bullGradeA ? "BUY CE A" : "BUY CE B")
+    strategy.exit("CE T1/SL", "BUY CE", stop=activeStop, limit=activeTarget1, qty_percent=target1Qty)
+    strategy.exit("CE T2/SL", "BUY CE", stop=activeStop, limit=activeTarget2, qty_percent=100 - target1Qty)
+    bullSigBar := na
+
+if buyPE
+    activeStop := bearSigStop
+    activeTarget1 := close - target1R * bearRisk
+    activeTarget2 := close - target2R * bearRisk
+    entryDayCount := 1
+    strategy.entry("BUY PE", strategy.short, qty=f_qty(bearRisk, not bearGradeA), comment=bearGradeA ? "BUY PE A" : "BUY PE B")
+    strategy.exit("PE T1/SL", "BUY PE", stop=activeStop, limit=activeTarget1, qty_percent=target1Qty)
+    strategy.exit("PE T2/SL", "BUY PE", stop=activeStop, limit=activeTarget2, qty_percent=100 - target1Qty)
+    bearSigBar := na
+
+if strategy.position_size > 0 and not na(activeStop)
+    strategy.exit("CE T1/SL", "BUY CE", stop=activeStop, limit=activeTarget1, qty_percent=target1Qty)
+    strategy.exit("CE T2/SL", "BUY CE", stop=activeStop, limit=activeTarget2, qty_percent=100 - target1Qty)
+if strategy.position_size < 0 and not na(activeStop)
+    strategy.exit("PE T1/SL", "BUY PE", stop=activeStop, limit=activeTarget1, qty_percent=target1Qty)
+    strategy.exit("PE T2/SL", "BUY PE", stop=activeStop, limit=activeTarget2, qty_percent=100 - target1Qty)
+
+if strategy.position_size != 0 and newDay
+    entryDayCount += 1
+
+weeklyFailLong = exitOnWeeklyFail and close < wTC
+weeklyFailShort = exitOnWeeklyFail and close > wBC
+dailyFailureLong = exitOnDailyCPRFailure and close < dP
+dailyFailureShort = exitOnDailyCPRFailure and close > dP
+hourlyFlipLong = exitOnH1Reversal and h1BearST
+hourlyFlipShort = exitOnH1Reversal and h1BullST
+timeExit = barstate.isconfirmed and strategy.position_size != 0 and entryDayCount >= maxHoldDays and closeMinOfDay >= 15 * 60 + 25
+
+exitCE = barstate.isconfirmed and strategy.position_size > 0 and (weeklyFailLong or dailyFailureLong or hourlyFlipLong or timeExit or bearHigherOK)
+exitPE = barstate.isconfirmed and strategy.position_size < 0 and (weeklyFailShort or dailyFailureShort or hourlyFlipShort or timeExit or bullHigherOK)
+if exitCE
+    strategy.close("BUY CE", comment=timeExit ? "MAX HOLD EXIT" : "EXIT CE - TREND FAIL")
+if exitPE
+    strategy.close("BUY PE", comment=timeExit ? "MAX HOLD EXIT" : "EXIT PE - TREND FAIL")
+
+if strategy.position_size == 0 and strategy.position_size[1] != 0
+    activeStop := na
+    activeTarget1 := na
+    activeTarget2 := na
+    entryDayCount := 0
+
+// ───────────── Visuals, alerts, status ─────────────
+plot(showEMAs ? ema9 : na, "EMA 9", color=color.aqua, linewidth=1)
+plot(showEMAs ? ema21 : na, "EMA 21", color=color.orange, linewidth=1)
+plot(showCPR ? dTC : na, "Daily TC", color=color.new(color.lime, 15), style=plot.style_linebr)
+plot(showCPR ? dBC : na, "Daily BC", color=color.new(color.red, 15), style=plot.style_linebr)
+plot(showCPR ? wTC : na, "Weekly TC", color=color.new(color.green, 45), style=plot.style_linebr)
+plot(showCPR ? wBC : na, "Weekly BC", color=color.new(color.maroon, 45), style=plot.style_linebr)
+plot(strategy.position_size != 0 ? activeStop : na, "Active SL", color=color.red, linewidth=2, style=plot.style_linebr)
+plot(strategy.position_size != 0 ? activeTarget1 : na, "Target 1", color=color.new(color.green, 15), style=plot.style_linebr)
+plot(strategy.position_size != 0 ? activeTarget2 : na, "Target 2", color=color.new(color.green, 0), style=plot.style_linebr)
+
+plotshape(buyCE and bullGradeA, title="BUY CE A", text="BUY CE A", style=shape.labelup, location=location.belowbar, color=color.new(color.green, 0), textcolor=color.white, size=size.small)
+plotshape(buyCE and not bullGradeA, title="BUY CE B", text="BUY CE B (half)", style=shape.labelup, location=location.belowbar, color=color.new(color.olive, 0), textcolor=color.white, size=size.small)
+plotshape(buyPE and bearGradeA, title="BUY PE A", text="BUY PE A", style=shape.labeldown, location=location.abovebar, color=color.new(color.red, 0), textcolor=color.white, size=size.small)
+plotshape(buyPE and not bearGradeA, title="BUY PE B", text="BUY PE B (half)", style=shape.labeldown, location=location.abovebar, color=color.new(color.maroon, 0), textcolor=color.white, size=size.small)
+plotshape(exitCE, title="EXIT CE", text="EXIT CE", style=shape.labeldown, location=location.abovebar, color=color.new(color.orange, 0), textcolor=color.black, size=size.tiny)
+plotshape(exitPE, title="EXIT PE", text="EXIT PE", style=shape.labelup, location=location.belowbar, color=color.new(color.orange, 0), textcolor=color.black, size=size.tiny)
+
+alertcondition(buyCE, "CPR BUY CE", "CPR Swing: BUY CE signal on {{ticker}} at {{close}}. Check option liquidity and premium risk on the web scanner.")
+alertcondition(buyPE, "CPR BUY PE", "CPR Swing: BUY PE signal on {{ticker}} at {{close}}. Check option liquidity and premium risk on the web scanner.")
+alertcondition(exitCE, "CPR EXIT CE", "CPR Swing: EXIT CE signal on {{ticker}} at {{close}}.")
+alertcondition(exitPE, "CPR EXIT PE", "CPR Swing: EXIT PE signal on {{ticker}} at {{close}}.")
+
+var table status = table.new(position.top_right, 2, 7, border_width=1)
+if barstate.islast
+    table.cell(status, 0, 0, "CPR SWING v3.2", text_color=color.white, bgcolor=color.new(color.blue, 20))
+    table.cell(status, 1, 0, "5m / 1-3D", text_color=color.white, bgcolor=color.new(color.blue, 20))
+    table.cell(status, 0, 1, "Weekly CPR")
+    table.cell(status, 1, 1, bullWeekly ? "BULL" : bearWeekly ? "BEAR" : "INSIDE")
+    table.cell(status, 0, 2, "Daily CPR + trend")
+    table.cell(status, 1, 2, bullDaily ? "BULL" : bearDaily ? "BEAR" : "INSIDE/MIXED")
+    table.cell(status, 0, 3, "1H Trend")
+    table.cell(status, 1, 3, bullH1 ? "BULL" : bearH1 ? "BEAR" : "NEUTRAL")
+    table.cell(status, 0, 4, "Market (3 indices)")
+    table.cell(status, 1, 4, nBullMkt >= 2 ? "BULLISH" : nBearMkt >= 2 ? "BEARISH" : "NEUTRAL")
+    table.cell(status, 0, 5, "5m grade now")
+    table.cell(status, 1, 5, bullGradeA ? "CE A" : bullGradeB ? "CE B" : bearGradeA ? "PE A" : bearGradeB ? "PE B" : "-")
+    table.cell(status, 0, 6, "Position")
+    table.cell(status, 1, 6, strategy.position_size > 0 ? "CE / LONG" : strategy.position_size < 0 ? "PE / SHORT" : "FLAT")
