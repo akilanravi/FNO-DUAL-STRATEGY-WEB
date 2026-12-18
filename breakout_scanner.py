@@ -1,16 +1,16 @@
-"""Breakouts tab: weekly / monthly breakouts per sector + a short list of potential stocks. Pure functions, no API calls.
+"""Breakouts tab: weekly / monthly breakouts per sector + the list of good stocks for Strategy 2. Pure functions, no API calls.
 
 Weekly breakout  = price above the HIGH (bull) or below the LOW (bear) of the last completed week before the current session.
 Monthly breakout = the same with the last completed calendar month.
 Uses the daily candles the CPR swing scanner already holds in memory, so it adds no Dhan requests.
 
-A WATCHLIST, not an entry signal. Replay (Mar-Dec 2026, 200 stocks, 985 top-5 picks; enter on a break of the previous day's high/low, stop 1 daily ATR,
-target 1.5 ATR, max 3 days, 0.1% cost): -0.13% per trade on the stock price, 46% winners. So the page shows no stop/target here and tells the user to wait for a Strategy 2 signal."""
+A WATCHLIST, not an entry signal. Entering on the breakout alone lost money in a replay (Mar-Dec 2026, 985 trades, -0.13% per trade on the stock price after 0.1% cost),
+so the page lists stocks and waits for a Strategy 2 signal."""
 from __future__ import annotations
 import numpy as np, pandas as pd
 
-NEAR_PCT, PICKS = 1.0, 5                 # "about to break" distance in %, picks per side
-MAX_STRETCH_ATR = 2.5                    # further than this past the broken level = too late to chase
+NEAR_PCT = 1.0                           # "about to break" distance in %
+GOOD_SECT, GOOD_ATR = 70, 3.0            # "good stock for S2" rule, also used by backtest_multi_year.py
 
 
 def _wk(d): return tuple(d.isocalendar()[:2])
@@ -35,7 +35,7 @@ def features(sym, sector, d, px, session, nxt):
     atr = float(pd.Series(tr).ewm(alpha=1 / 14, adjust=False).mean().iloc[-1]); e21 = float(pd.Series(c).ewm(span=21, adjust=False).mean().iloc[-1])
     vol = float(v[-1] / max(1.0, v[-21:-1].mean()))                      # last COMPLETED day's volume vs its 20-day average
     f = dict(symbol=sym, sector=sector, price=round(px, 2), chg_pct=round((px / pc - 1) * 100, 2), weekly=w, monthly=m, week_high=W[0], week_low=W[1], month_high=M[0], month_low=M[1],
-             vol_x=round(vol, 2), atr=round(atr, 2), above_ema21=px > e21, new_week=bool(w and side(pc, W) != w), new_month=bool(m and side(pc, M) != m), last_high=float(h[-1]), last_low=float(l[-1]), next_week_high=NW[0], next_week_low=NW[1])
+             vol_x=round(vol, 2), atr_pct=round(atr / pc * 100, 2), prev_up=bool(c[-1] > e21), turn_cr=round(float((c[-20:] * v[-20:]).mean() / 1e7)), above_ema21=px > e21, new_week=bool(w and side(pc, W) != w), new_month=bool(m and side(pc, M) != m), last_high=float(h[-1]), last_low=float(l[-1]), next_week_high=NW[0], next_week_low=NW[1])
     return f
 
 
@@ -51,26 +51,16 @@ def sectors_of(fs):
     return sorted(out, key=lambda r: -r["net"])
 
 
-def score(f, sg, bias):
-    """0-100, higher = more things agree with the breakout side."""
-    ok = {"Monthly breakout": 30 * (f["monthly"] == sg), "Weekly breakout": 25 * (f["weekly"] == sg), "Sector agrees": 20 * (bias == ("BULL" if sg > 0 else "BEAR")),
-          "Volume up": 15 * (f["vol_x"] >= 1.5) or 8 * (f["vol_x"] >= 1.0), "Trend (EMA 21)": 10 * (f["above_ema21"] == (sg > 0))}
-    return int(sum(ok.values())), [k for k, v in ok.items() if v]
-
-
-def picks(fs, secs, n=PICKS):
-    bias = {s["sector"]: s["bias"] for s in secs}; out = {"bull": [], "bear": []}
+def good(fs):
+    """Stocks where a Strategy 2 signal had the best record in the 5-year test (research/RESULTS.md, section "Good stocks for S2"):
+    at least GOOD_SECT % of the sector's stocks are on the trade's side of their 21-day EMA (previous close) AND the stock's daily ATR is below GOOD_ATR %."""
+    out = {"bull": [], "bear": []}; secs = {}
+    for f in fs: secs.setdefault(f["sector"], []).append(f["prev_up"])
     for f in fs:
-        sg = f["weekly"] or f["monthly"]
-        if not sg or f["weekly"] == -f["monthly"] != 0: continue                     # no breakout, or week and month disagree
-        lv = f["month_high" if sg > 0 else "month_low"] if f["monthly"] else f["week_high" if sg > 0 else "week_low"]
-        if bias.get(f["sector"]) == ("BEAR" if sg > 0 else "BULL"): continue           # never against the sector
-        if sg * (f["price"] - (f["week_high" if sg > 0 else "week_low"] if f["weekly"] else lv)) > MAX_STRETCH_ATR * f["atr"]: continue
-        sc, why = score(f, sg, bias.get(f["sector"]))
-        trig = f["last_high"] if sg > 0 else f["last_low"]
-        out["bull" if sg > 0 else "bear"].append({**{k: f[k] for k in ("symbol", "sector", "price", "chg_pct", "vol_x", "weekly", "monthly", "new_week", "new_month")}, "side": "CE" if sg > 0 else "PE", "score": sc, "why": why,
-                                                  "trigger": round(trig, 2)})
-    for k in out: out[k] = sorted(out[k], key=lambda p: (-p["score"], -p["vol_x"], p["symbol"]))[:n]
+        x = secs[f["sector"]]; up = 100 * sum(x) / len(x); sg = 1 if up >= GOOD_SECT else (-1 if up <= 100 - GOOD_SECT else 0)
+        if len(x) < 3 or not sg or f["atr_pct"] >= GOOD_ATR: continue
+        out["bull" if sg > 0 else "bear"].append({**{k: f[k] for k in ("symbol", "sector", "price", "chg_pct", "weekly", "monthly", "atr_pct", "turn_cr")}, "side": "CE" if sg > 0 else "PE", "sector_pct": round(up if sg > 0 else 100 - up)})
+    for k in out: out[k].sort(key=lambda p: -p["turn_cr"])                         # most traded first: their options usually have the smallest bid/ask spread
     return out
 
 
@@ -91,5 +81,5 @@ def build(frames, prices, sector_of, now, nxt):
         if f: fs.append(f)
     secs = sectors_of(fs); tot = {k: sum(x[k] for x in secs) for k in ("n", "w_bull", "w_bear", "m_bull", "m_bear")}
     last = max((d["date"].iloc[-1] for d in frames.values() if len(d)), default=None)
-    return {"session": str(now.date() if trading else last), "for_session": str(nxt), "total": tot, "sectors": secs, "picks": picks(fs, secs), "near": near(fs),
+    return {"session": str(now.date() if trading else last), "for_session": str(nxt), "total": tot, "sectors": secs, "good": good(fs), "near": near(fs),
             "stocks": [{k: f[k] for k in ("symbol", "sector", "price", "chg_pct", "weekly", "monthly", "new_week", "new_month")} for f in sorted(fs, key=lambda f: -f["chg_pct"])]}

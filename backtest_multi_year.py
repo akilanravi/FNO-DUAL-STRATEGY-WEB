@@ -14,6 +14,7 @@ from pathlib import Path
 import numpy as np, pandas as pd, requests
 import scanner_engine_time_filtered as e
 import cpr_mix_builder as mb, cpr_swing_backtest as cb
+from breakout_scanner import GOOD_ATR, GOOD_SECT
 
 YEARS, OUT = (2, 3, 4, 5), Path("docs/bt")
 COLS = ["Date", "Symbol", "Setup", "Side", "Entry_Time", "Exit_Time", "Spot_Entry", "Spot_Exit", "Exit_Reason", "Strike_ATM", "Qty", "Net_PnL_Rs", "Net_ROI_%"]
@@ -75,6 +76,26 @@ def signals(sym):
 def cpr_signals(sym): return cb.symbol_entries(sym, G["smap"][sym], G["mkt"])
 
 
+def good_days(smap, cache):
+    """{(symbol, date): "CE"|"PE"} where the good-stock rule (breakout_scanner.good) holds, using only candles completed before that date."""
+    up, atr = {}, {}
+    for s in cb.SECTOR_OF:
+        if s not in smap: continue
+        g = cb.daily_frame(pd.read_parquet(cache / f"{smap[s]}_5m.parquet")); c = g["close"]; e21 = c.ewm(span=21, adjust=False).mean()
+        tr = pd.concat([g.high - g.low, (g.high - c.shift()).abs(), (g.low - c.shift()).abs()], axis=1).max(axis=1)
+        up[s] = (c > e21).astype(float).shift(1); atr[s] = (tr.ewm(alpha=1 / 14, adjust=False).mean() / c * 100).shift(1)
+    out = {}
+    for sec in set(cb.SECTOR_OF.values()):
+        m = [s for s in up if cb.SECTOR_OF[s] == sec]
+        if len(m) < 3: continue
+        br = pd.concat([up[s] for s in m], axis=1).mean(axis=1) * 100
+        for s in m:
+            b = br.reindex(atr[s].index); ok = atr[s] < GOOD_ATR
+            for d in atr[s].index[ok & (b >= GOOD_SECT)]: out[(s, str(d))] = "CE"
+            for d in atr[s].index[ok & (b <= 100 - GOOD_SECT)]: out[(s, str(d))] = "PE"
+    return out
+
+
 # ---------------- output ----------------
 def yearly(rows, end, n):
     """one line per year, newest first: is the result steady, or does it come from one good year?"""
@@ -123,12 +144,14 @@ def main():
     cb.SECT = cb.sector_bias(smap); G.update(smap=smap, mkt=cb.market_bias(smap))
     with mp.Pool() as pool: swing = [t for x in pool.imap_unordered(cpr_signals, [s for s in sorted(cb.SECTOR_OF) if s in smap], chunksize=4) for t in x]
     print(f"[CPR] {len(swing)} signals, {time.time() - t0:.0f}s", flush=True)
-    OUT.mkdir(parents=True, exist_ok=True); index = {"generated_ist": datetime.now(e.IST).strftime("%Y-%m-%d %H:%M"), "data_to": str(end), "stocks": len(first), "stocks_full_history": 0, "years": years, "gaps": sorted(gaps), "results": {}}
+    OUT.mkdir(parents=True, exist_ok=True); index = {"generated_ist": datetime.now(e.IST).strftime("%Y-%m-%d %H:%M"), "data_to": str(end), "stocks": len(first), "stocks_full_history": 0, "years": years, "gaps": sorted(gaps), "results": {}}; gd = good_days(smap, cache)
     index["stocks_full_history"] = sum(f <= str(back(end, max(years)) + timedelta(days=15)) for f in first.values())
     yr = lambda d: next(k for k in range(99) if d > str(back(end, k + 1)))                                   # 0 = latest year
     sets = {"strategy1": [1], "strategy2": [2], "strategy3": [3], **{f"combo:{k}": v for k, v in e.STRATEGY_COMBOS.items() if len(v) > 1}}
-    for n in years:
-        lo = str(back(end, n))
+    for n in sorted({1, *years}):
+        lo = str(back(end, n)); ev = [x for x in raw[2] if lo < x["Date"] <= str(end) and gd.get((x["Symbol"], x["Date"])) == x["Side"]]
+        tr, _, risk = e.apply_strategy_daily_risk(ev, {}, "S2_Good", str(end), year_of=yr); index["results"][f"s2_good|{n}"] = write("s2_good", n, tr, e.build_strategy_summary(pd.DataFrame(tr), risk), end)
+        if n not in years: continue                                      # the other tabs use data.json for the last year
         for key, ids in sets.items():
             ev = [x if len(ids) == 1 else {**x, "Setup": f"S{s}:{x['Setup']}"} for s in ids for x in raw[s] if lo < x["Date"] <= str(end)]
             label = f"Strategy_{ids[0]}" if len(ids) == 1 else key[6:]

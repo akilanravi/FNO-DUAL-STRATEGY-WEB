@@ -77,3 +77,19 @@ Worse than CPR's own 1-3 day rules (-19.8k underlying). S2's exits work for S2's
 Sector bias per date (live rule): CE sector = >=60% of its F&O stocks above daily EMA21 and sector 5-day return beats NIFTY; PE sector = <=40% and lagging; else neutral. Previous completed daily candle.
 A index filter only (old): 458 trades -19,818, DD 22,940 | B no filter: -24,453 | C sector strict (side must equal sector): -25,157 | D sector blocks the opposite side only: 460 trades -16,075, DD 19,875 | E index+strict: -22,635 | F index+block: -23,304.
 All within noise (about +-5k on ~450 trades); none is profitable. D adopted because the user wants sector-wise sides and it is no worse. Live scanner v3.4: indices are info only; a CE in a PE-sector (or PE in a CE-sector) is a hard reject.
+
+## Good stocks for S2 (5 years, 2021-12 to 2026-12, 25,731 Strategy 2 signals; `s2_stock_pick.py`, `results/s2_signals.csv.gz`)
+Average option P&L per signal (modelled premium, after charges, before bid/ask spread). Years oldest -> newest. About 60 splits were looked at, so single results can be luck.
+
+| Signals | Count | Avg option P&L | By year |
+|---|---|---|---|
+| All | 25,731 | +1.66% | 1.26 / 1.65 / 1.75 / 2.10 / 1.58 |
+| Sector 70%+ on the trade's side (stocks vs 21-day EMA, previous close) | 7,866 | +2.18% | 2.22 / 2.79 / 1.98 / 1.55 / 2.18 |
+| **Sector 70%+ AND daily ATR < 3% (used on the page)** | 5,134 | **+2.60%** | 2.68 / 2.96 / 2.62 / 2.27 / 2.28 |
+| Sector 70%+ but daily ATR >= 3.5% | 1,471 | +1.05% | 1.28 / 0.65 / 0.55 / 0.24 / 3.30 |
+| Monthly breakout on the trade's side | 5,993 | +1.52% | 1.31 / 1.80 / 2.24 / 1.44 / 0.75 |
+| Best fifth by the stock's own S2 result in the past year | 4,801 | +2.17% | 2.03 / 1.97 / 1.97 / 3.31 / 1.48 |
+
+- Monthly breakouts do not help S2. Weekly breakouts help only a little (+1.87%).
+- The rule was picked after seeing all 5 years: expect a smaller gain live.
+- **Spread decides everything.** Average premium per trade is about Rs 17,250, so each 1% of bid/ask spread (buy + sell together) costs about Rs 172 per trade.

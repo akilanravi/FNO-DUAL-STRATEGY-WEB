@@ -253,7 +253,8 @@
 
   <div class="controls" id="strategyTabs">
     <button class="tab-btn first-sig-tab active" data-key="strategy2">★ MAIN: Strategy 2 (Anti-SL) + Volume + 09:30 + Prev-day Vol</button>
-    <button class="tab-btn first-sig-tab" data-key="breakouts">Breakouts (Weekly / Monthly)</button>
+    <button class="tab-btn first-sig-tab" data-key="breakouts">Good Stocks + Breakouts</button>
+    <button class="tab-btn first-sig-tab" data-key="s2_good">S2 Good Stocks (Backtest)</button>
     <button class="tab-btn first-sig-tab" data-key="strategy1">2nd: Strategy 1 (Trend-Day) + Volume</button>
     <button class="tab-btn" data-key="github_signals">GitHub Signals (Live / Feed)</button>
     <button class="tab-btn first-sig-tab" data-key="cpr_swing">CPR Swing (1-3D)</button>
@@ -764,7 +765,8 @@ function renderGithubSignalsTab() {
 let btYears = 1, btIndex = null;
 const btCache = {};
 function btKey() { return activeKey.startsWith("all1y:") ? activeKey.slice(6) : activeKey; }
-function btDoc() { return btYears > 1 ? btCache[btKey() + "|" + btYears] : null; }
+function btOn() { return btYears > 1 || activeKey === "s2_good"; }          // s2_good has no data.json version, so its 1-year result also comes from docs/bt/
+function btDoc() { return btOn() ? btCache[btKey() + "|" + btYears] : null; }
 function btUnpack(d) {          // compact file -> the same shape as the 1-year "paper" node
   const rows = d.rows.map(r => Object.fromEntries(d.cols.map((c, i) => [c, r[i]]))), by = {}, cal = {};
   rows.forEach(r => (by[r.Date] = by[r.Date] || []).push(r));
@@ -774,7 +776,7 @@ function btUnpack(d) {          // compact file -> the same shape as the 1-year 
 }
 async function loadBt() {
   const id = btKey() + "|" + btYears;
-  if (btYears === 1 || (btCache[id] && !btCache[id].error)) return;
+  if (!btOn() || (btCache[id] && !btCache[id].error)) return;
   try {
     const r = await fetch(`bt/${btKey().replace(":", "_")}_${btYears}y.json?v=${encodeURIComponent((btIndex && btIndex.generated_ist) || "")}`);
     if (!r.ok) throw new Error(r.status);
@@ -789,10 +791,11 @@ function renderRange() {
   const d = btDoc(), info = document.getElementById("rangeInfo"), yt = document.getElementById("rangeYears"), swing = btKey() === "cpr_alone";
   const base = swing ? "Starts with ₹1,00,000. Profit and loss carry forward every day." : "Starts with ₹1,00,000. Profit and loss carry forward every day. Max 5 trades a day, about ₹20,000 each (₹1 lakh a day).";
   document.getElementById("calHeading").textContent = `${btYears}-Year Date-Wise P&L & Compounding Calendar`;
-  if (btYears === 1) { info.textContent = base; yt.style.display = "none"; return; }
+  if (!btOn()) { info.innerHTML = base + spreadNote(); yt.style.display = "none"; return; }
   if (!d) { info.textContent = "Loading..."; yt.style.display = "none"; return; }
   if (d.error) { info.textContent = `The ${btYears}-year result is not ready yet. It appears after the "Multi-year backtest" job finishes.`; yt.style.display = "none"; return; }
-  info.textContent = `${d.first_trade || d.from} to ${d.to}. ${base} ${swing ? "Profit is on the stock price." : "Option prices are modelled, not real past premiums, and bid/ask spread is not included."} Uses today's F&O stock list. Updated every Saturday.`;
+  const rule = activeKey === "s2_good" ? "Only S2 signals where 70%+ of the sector is on the same side and the stock's daily ATR is under 3%. This rule was chosen after looking at these same 5 years, so expect less in live trading. " : "";
+  info.innerHTML = `${rule}${d.first_trade || d.from} to ${d.to}. ${base} ${swing ? "Profit is on the stock price." : "Option prices are modelled, not real past premiums, and bid/ask spread is not included."} Uses today's F&O stock list. Updated every Saturday.${spreadNote()}`;
   yt.innerHTML = `<table><thead><tr><th>Year by year</th><th class="num">Trades</th><th class="num">Win</th><th class="num">SL hit</th><th class="num">Net ₹</th><th class="num">Max drawdown ₹</th></tr></thead><tbody>${d.by_year.map(y => `<tr><td>${y.from} to ${y.to}</td><td class="num">${y.trades}</td><td class="num">${y.win_rate}%</td><td class="num">${y.sl_rate}%</td><td class="num ${y.net >= 0 ? "pos" : "neg"}">${fmtInr(y.net)}</td><td class="num">${fmtInr(y.max_dd).replace("+", "")}</td></tr>`).join("")}</tbody></table>`;
   yt.style.display = "block";
 }
@@ -806,7 +809,7 @@ function btLink(id, href) {
 }
 function getCurrentNode() {
   const base = getLiveNode(), d = btDoc();
-  if (btYears === 1 || !base) return base;
+  if (!btOn() || !base) return base;
   return { ...base, compare: undefined, paper: d && !d.error ? d.paper : { total_trades: 0, wins: 0, losses: 0, daily_calendar: {}, recent_trades: [], risk_status: { day_start_capital: 100000, day_end_capital: 100000 } } };
 }
 function getLiveNode() {
@@ -822,7 +825,17 @@ function getLiveNode() {
       csv_url: "strategy_combos_backtest.csv"
     };
   }
+  if (activeKey === "s2_good") return { name: "S2 Good Stocks", blocks: [], paper: {} };
   return rawData[activeKey] || null;
+}
+function spreadNote() {          // what a real bid/ask spread would take from the modelled result (% of premium, buy + sell together)
+  if (btKey() === "cpr_alone") return "";
+  const d = btDoc(), live = rawData && getLiveNode();
+  const rows = d && !d.error ? d.all : (!btOn() && live && live.all_entries_1y) || [];
+  if (!rows.length) return "";
+  const net = rows.reduce((a, t) => a + Number(t.Net_PnL_Rs || 0), 0), buy = rows.reduce((a, t) => a + (Number(t["Net_ROI_%"]) ? Math.abs(t.Net_PnL_Rs / t["Net_ROI_%"] * 100) : 18000), 0);
+  const f = v => `<b class="${v >= 0 ? "pos" : "neg"}">₹${Math.round(v).toLocaleString("en-IN")}</b>`;
+  return `<div style="margin-top:6px;color:var(--text)">Net after option bid/ask spread: 0% ${f(net)} | 1% ${f(net - 0.01 * buy)} | 2% ${f(net - 0.02 * buy)}</div>`;
 }
 
 function capMax5PerStock(rows) {
@@ -933,15 +946,16 @@ function renderBreakouts() {
     <span class="bo-cnt"><span class="pos">▲${r[U]}</span> <span class="neg">▼${r[D]}</span><span class="bo-mu"> /${r.n}</span></span>${bias ? `<span class="pill ${word[bias]}" style="text-align:center">${bias}</span>` : "<span></span>"}</div>`;
   const names = (sec, v) => b.stocks.filter(x => x.sector === sec && x[fld] === v).map(x => `${boEsc(x.symbol)} <span class="bo-mu">${x.chg_pct > 0 ? "+" : ""}${x.chg_pct}%${x[nw] ? " NEW" : ""}</span>`).join(", ") || "none";
   const rows = b.sectors.map(r => `<div class="bo-row" data-sec="${boEsc(r.sector)}">${line(r.sector, r, r.bias)}${boOpen === r.sector ? `<div class="bo-stocks"><span class="pos">▲ Above high:</span> ${names(r.sector, 1)}<br><span class="neg">▼ Below low:</span> ${names(r.sector, -1)}</div>` : ""}</div>`).join("");
-  const pick = p => `<div class="bo-pick"><div class="top"><span><b>${boEsc(p.symbol)}</b> <span class="pill ${p.side === "CE" ? "pill-ce" : "pill-pe"}">${p.side}</span></span><b>${p.score}/100</b></div>
-    <div class="bo-mu">${boEsc(p.sector)} | ${[p.monthly ? "Monthly" : "", p.weekly ? "Weekly" : ""].filter(Boolean).join(" + ")} breakout${p.new_week || p.new_month ? " (NEW)" : ""} | volume ${p.vol_x}x</div>
-    <div style="margin:5px 0">Price <b>${p.price}</b> | Watch ${p.side === "CE" ? "above" : "below"} <b>${p.trigger}</b></div>${boS2(p)}</div>`;
+  const pick = p => `<div class="bo-pick"><div class="top"><span><b>${boEsc(p.symbol)}</b> <span class="pill ${p.side === "CE" ? "pill-ce" : "pill-pe"}">${p.side}</span></span><b>${p.price} <span class="${p.chg_pct >= 0 ? "pos" : "neg"}" style="font-size:0.8rem">${p.chg_pct > 0 ? "+" : ""}${p.chg_pct}%</span></b></div>
+    <div class="bo-mu" style="margin:4px 0">${boEsc(p.sector)} ${p.sector_pct}% ${p.side === "CE" ? "up" : "down"} | ATR ${p.atr_pct}%${p.side === "CE" ? (p.monthly > 0 ? " | monthly breakout" : p.weekly > 0 ? " | weekly breakout" : "") : (p.monthly < 0 ? " | monthly breakdown" : p.weekly < 0 ? " | weekly breakdown" : "")}</div>${boS2(p)}</div>`;
+  const hasS2 = p => boS2(p).includes("Wait for") ? 1 : 0;
+  const side = x => { const o = [...x].sort((a, c) => hasS2(a) - hasS2(c)), more = o.slice(6); return o.length ? o.slice(0, 6).map(pick).join("") + (more.length ? `<div class="bo-mu" style="margin-top:8px">Also good: ${more.map(p => boEsc(p.symbol)).join(", ")}</div>` : "") : `<div class="bo-mu" style="margin-top:6px">No sector is strong enough on this side</div>`; };
   const nr = (x, up) => x.length ? x.map(p => `<tr><td><b>${boEsc(p.symbol)}</b></td><td class="num">${p.price}</td><td class="num ${up ? "pos" : "neg"}">${p.level}</td><td class="num">${p.away_pct}%</td></tr>`).join("") : `<tr><td colspan="4" class="bo-mu">None within 1%</td></tr>`;
   const nt = (t, x, up) => `<div><b class="${up ? "pos" : "neg"}">${t}</b><table style="margin-top:6px"><thead><tr><th>Stock</th><th class="num">Price</th><th class="num">Week ${up ? "high" : "low"}</th><th class="num">Away</th></tr></thead><tbody>${nr(x, up)}</tbody></table></div>`;
   el.innerHTML = `
-  <div class="section-card"><div class="section-header"><h2>Potential stocks for ${boEsc(b.for_session)}</h2><span class="bo-mu">Prices: ${boEsc(b.session)} | Scan: ${boEsc(boStamp)} IST</span></div>
-    <div class="bo-two"><div><b class="pos">▲ BULL (CE)</b>${b.picks.bull.map(pick).join("") || `<div class="bo-mu">No clean stock now</div>`}</div><div><b class="neg">▼ BEAR (PE)</b>${b.picks.bear.map(pick).join("") || `<div class="bo-mu">No clean stock now</div>`}</div></div>
-    <div class="bo-mu" style="margin-top:10px">This is a watchlist, not an entry. In a 2026 test of 985 picks, trading the breakout alone lost about 0.13% per trade on the stock price, so wait for the S2 signal.</div></div>
+  <div class="section-card"><div class="section-header"><h2>Good stocks for S2, ${boEsc(b.for_session)}</h2><span class="bo-mu">Prices: ${boEsc(b.session)} | Scan: ${boEsc(boStamp)} IST</span></div>
+    <div class="bo-two"><div><b class="pos">▲ BULL (CE)</b>${side(b.good.bull)}</div><div><b class="neg">▼ BEAR (PE)</b>${side(b.good.bear)}</div></div>
+    <div class="bo-mu" style="margin-top:10px">Take an entry only when the S2 signal comes. A stock is listed when 70%+ of its sector is on the same side and its daily ATR is under 3%. In the 5-year test, S2 signals on these stocks did better than all S2 signals.</div></div>
   <div class="section-card"><div class="section-header"><h2>Sector breakouts</h2><div class="toolbar-inline"><button class="bo-tf ${boTf === "w" ? "on" : ""}" data-tf="w">Weekly</button><button class="bo-tf ${boTf === "m" ? "on" : ""}" data-tf="m">Monthly</button></div></div>
     <div class="bo-row" style="cursor:default">${line("ALL F&O", T, "")}</div>${rows}
     <div class="bo-mu" style="margin-top:8px">▲ = stocks above last ${boTf === "w" ? "week" : "month"}'s high. ▼ = below its low. BULL / BEAR uses weekly and monthly together. Tap a sector to see its stocks.${boTf === "w" ? " Weekly counts restart every Monday." : ""}</div></div>
@@ -975,7 +989,7 @@ function renderAll() {
   }
 
   renderRange();
-  if (btYears > 1 && !btDoc()) loadBt().then(renderAll);
+  if (btOn() && !btDoc()) loadBt().then(renderAll);
   if (isAll1y) {
     renderAll1yTable();
     return;
@@ -1008,11 +1022,11 @@ function renderAll() {
     : `OPEN (${r.trades_today || 0}/${r.max_trades || 5} trades)`;
 
   const bt = btDoc();
-  document.getElementById("kpiTodayLbl").textContent = btYears > 1 ? "Max Drawdown" : "Today Status";
-  if (btYears > 1) document.getElementById("kpiToday").textContent = bt && !bt.error ? "₹ " + bt.stats.max_dd.toLocaleString("en-IN") : "-";
-  if (btYears > 1) document.getElementById("kpiCapSub").textContent = `Start: ${fmtPlainInr(100000)}`;
+  document.getElementById("kpiTodayLbl").textContent = btOn() ? "Max Drawdown" : "Today Status";
+  if (btOn()) document.getElementById("kpiToday").textContent = bt && !bt.error ? "₹ " + bt.stats.max_dd.toLocaleString("en-IN") : "-";
+  if (btOn()) document.getElementById("kpiCapSub").textContent = `Start: ${fmtPlainInr(100000)}`;
   btLink("csvDownloadLink", node.csv_url || "#");
-  document.getElementById("liveSection").style.display = (activeKey.startsWith("combo:") || activeKey === "cpr_alone") ? "none" : "block";
+  document.getElementById("liveSection").style.display = (activeKey.startsWith("combo:") || activeKey === "cpr_alone" || activeKey === "s2_good") ? "none" : "block";
   renderAllSignals();
   renderMixCompare();
 
