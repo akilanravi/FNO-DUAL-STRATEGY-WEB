@@ -35,7 +35,7 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           if [ -f requirements.txt ]; then pip install -r requirements.txt; fi
-          pip install pandas numpy
+          pip install pandas numpy requests pytz
 
       - name: Run CPR Swing Scanner
         env:
@@ -43,14 +43,21 @@ jobs:
           DHAN_CLIENT_ID: ${{ secrets.DHAN_CLIENT_ID }}
           DHAN_ACCESS_TOKEN: ${{ secrets.DHAN_ACCESS_TOKEN }}
         run: |
+          set -e
           mkdir -p data
-          python cpr_swing_scanner.py --mode "$SCAN_MODE" --out data/cpr_swing_scanner.json
+          python -u cpr_swing_scanner.py --mode "$SCAN_MODE" --out data/cpr_swing_scanner.json
+          ls -la data/cpr_swing_scanner.json
 
       - name: Commit updated scanner JSON
         run: |
+          set -e
+          if [ ! -f data/cpr_swing_scanner.json ]; then
+            echo "Scanner output missing; aborting commit."
+            exit 1
+          fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/cpr_swing_scanner.json
+          git add -f data/cpr_swing_scanner.json
           if git diff --staged --quiet; then
             echo "No scanner changes to commit."
           else
