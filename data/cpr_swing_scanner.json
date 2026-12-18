@@ -1,9 +1,9 @@
 {
-  "generated_at_utc": "2026-12-18T04:57:44.566872+00:00",
+  "generated_at_utc": "2026-12-18T05:12:14.114409+00:00",
   "mode": "intraday",
   "data_source": "dhan_live",
   "holding_window_days": "1-3",
-  "max_positions": 2,
+  "max_positions": "ALL",
   "candidates": [
     {
       "symbol": "RELIANCE",
