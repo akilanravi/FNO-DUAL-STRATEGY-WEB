@@ -61,3 +61,8 @@ No historical option premiums exist, so premium = Black-Scholes, realised-vol IV
 - Grade A only: -0.83L (PF 0.85); Grade B: -1.86L. CE and PE both negative. Early half -2.87L, late half +0.18L (PF 1.03) - not stable.
 - "Multi-day exits are profitable" is selection by outcome (look-ahead), NOT a rule. Nothing adopted.
 Conclusion: CPR alone does not make money in the underlying or in modelled premium. Keep as watchlist/confirmation. S1/S2 numbers already use the engine's premium model.
+
+## CPR Swing converted to INTRADAY (exit 15:15, no overnight) - research/cpr_intraday_run.py, cpr_intraday_opt.py
+Underlying P&L, Rs 1L capital, 0.5% risk: swing 1-3d -19,818 (458 trades) | intraday entry<=15:05 -26,622 (950) | entry<=14:00 -16,669 (687) | entry<=14:00 1R/2R -20,492 | entry<=11:30 1R/2R -14,129 (599).
+Modelled option premium (Rs 20k/trade): swing ATM -2.69L | intraday entry<=15:05 -3.62L | entry<=14:00 -1.86L | entry<=11:30 1R/2R -1.55L (PF 0.86). Every variant negative; the late half (Jul-Dec) is worse than the early half for intraday.
+Conclusion: intraday does not fix CPR Swing. Live scanner left as 1-3 day swing watchlist. Knobs INTRADAY_EXIT_MIN / ENTRY_LAST_MIN / T1R / T2R in cpr_swing_backtest.py default to the live swing rules.

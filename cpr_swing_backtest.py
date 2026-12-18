@@ -23,6 +23,7 @@ from cpr_swing_scanner import SECTOR_OF, ema, rsi, adx, supertrend, wilder, true
 ROOT = mb.ROOT; CACHE = mb.CACHE
 CODE_VERSION = "bt-2-strict-level-stop"
 OUT = ROOT / "data" / "cpr_alone_1y.json"
+INTRADAY_EXIT_MIN, ENTRY_LAST_MIN, T1R, T2R = None, 15 * 60 + 5, 2, 3   # research knobs; None = normal 1-3 day swing
 CAP0, RISK_A, RISK_B, COST_SIDE, MAX_POS, MAX_DAYS, TOL = 100000.0, 0.005, 0.0025, 0.0005, 2, 3, 0.0015
 INDEX_FILES = {"NIFTY": "IDX_I_13", "BANKNIFTY": "IDX_I_25", "FINNIFTY": "IDX_I_27"}
 
@@ -114,7 +115,7 @@ def symbol_entries(sym, stem, mkt):
                 if sg_.get("done") or j < sg_["k"] or j > sg_["k"] + 3: continue
                 dr, k = sg_["dr"], sg_["k"]; ce = dr == "CE"; s_ = 1 if ce else -1
                 if sg_["lvl"] is not None and j > k and ((c[j] < sg_["lvl"]) if ce else (c[j] > sg_["lvl"])): sg_["done"] = True; continue
-                if mins[k] < 9 * 60 + 40 or mins[j] > 15 * 60 + 5: continue
+                if mins[k] < 9 * 60 + 40 or mins[j] > ENTRY_LAST_MIN: continue
                 if (mb_ == "BEARISH" and ce) or (mb_ == "BULLISH" and not ce): continue
                 px = c[j]
                 if not (trend[dr]): continue
@@ -142,7 +143,7 @@ def symbol_entries(sym, stem, mkt):
 
 
 def simulate(sym, dr, grade, sg, j, entry, sl, risk, o, h, l, c, dd, mins, day_last, L, ts):
-    ce = dr == "CE"; s = 1 if ce else -1; t1, t2 = entry + s * 2 * risk, entry + s * 3 * risk; n = len(c)
+    ce = dr == "CE"; s = 1 if ce else -1; t1, t2 = entry + s * T1R * risk, entry + s * T2R * risk; n = len(c)
     fills = []; rem = 1.0; t1done = False; sessions = 1; cur = dd[j]; exit_j = None; reason = None
     for q in range(j + 1, n):
         if dd[q] != cur: sessions += 1; cur = dd[q]
@@ -151,6 +152,8 @@ def simulate(sym, dr, grade, sg, j, entry, sl, risk, o, h, l, c, dd, mins, day_l
             fills.append((rem, o[q] if gap_sl else sl)); rem = 0; exit_j = q; reason = "STOP LOSS" if not t1done else "T1 + STOP"; break
         if not t1done and ((h[q] >= t1) if ce else (l[q] <= t1)): fills.append((0.5, t1)); rem -= 0.5; t1done = True
         if t1done and ((h[q] >= t2) if ce else (l[q] <= t2)): fills.append((rem, t2)); rem = 0; exit_j = q; reason = "T1 + T2"; break
+        if INTRADAY_EXIT_MIN is not None and (mins[q] >= INTRADAY_EXIT_MIN or day_last[q]):
+            fills.append((rem, c[q])); exit_j = q; reason = "INTRADAY EXIT" if not t1done else "T1 + INTRADAY EXIT"; rem = 0; break
         lv = L.at(cur); wfail = lv is not None and ((c[q] < lv[2]) if ce else (c[q] > lv[3]))
         if wfail: fills.append((rem, c[q])); exit_j = q; reason = "WEEKLY CPR FAIL" if not t1done else "T1 + WEEKLY FAIL"; rem = 0; break
         if day_last[q] and sessions >= MAX_DAYS: fills.append((rem, c[q])); exit_j = q; reason = "MAX 3 DAYS" if not t1done else "T1 + MAX 3 DAYS"; rem = 0; break
