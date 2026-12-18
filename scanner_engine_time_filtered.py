@@ -15,6 +15,8 @@ from datetime import datetime, timedelta
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 
+import s2_alerts
+
 # ==========================================
 # 1. CONFIGURATION & SECRETS
 # ==========================================
@@ -23,6 +25,7 @@ DHAN_ACCESS_TOKEN  = os.environ.get("DHAN_ACCESS_TOKEN", "").strip()
 TG_BOT_TOKEN       = os.environ.get("TG_BOT_TOKEN", "").strip()
 TG_CHAT_ID         = os.environ.get("TG_CHAT_ID", "").strip()
 RUN_MODE           = os.environ.get("RUN_MODE", "backtest1y").strip().lower()
+TG_ALERT_MODE      = os.environ.get("TG_ALERT_MODE", "all").strip().lower()     # "s2_strong" = only strong Strategy 2 entries, "all" = S1/S2/S3 entries + exits
 BACKTEST_DAYS      = int(os.environ.get("BACKTEST_DAYS", "365").strip() or "365")
 
 STRATEGY_COMBOS = {
@@ -2066,17 +2069,22 @@ def save_engine_state(state: dict):
     STATE_JSON_FILE.write_text(json.dumps(state, indent=2), encoding="utf-8")
 
 
-def send_telegram(msg: str):
+def send_telegram(msg: str) -> bool:
     if not TG_BOT_TOKEN or not TG_CHAT_ID:
-        return
+        print("[TELEGRAM] not sent: TG_BOT_TOKEN / TG_CHAT_ID secret is missing")
+        return False
     try:
-        requests.post(
+        r = requests.post(
             f"https://api.telegram.org/bot{TG_BOT_TOKEN}/sendMessage",
             json={"chat_id": TG_CHAT_ID, "text": msg, "parse_mode": "HTML"},
             timeout=10,
         )
-    except Exception:
-        pass
+        if r.status_code != 200:
+            print(f"[TELEGRAM] failed HTTP {r.status_code}: {r.text[:200]}")
+        return r.status_code == 200
+    except Exception as e:
+        print(f"[TELEGRAM] failed: {type(e).__name__}")          # the exception text can contain the bot token
+        return False
 
 
 def main():
@@ -2222,7 +2230,12 @@ def main():
             }
             all_combo_trades.extend(c_trades)
 
-        if send_live_alerts:
+        if send_live_alerts and TG_ALERT_MODE == "s2_strong":
+            def _history(sym_, days_):
+                d_ = fetch_dhan_intraday_5m(inst_map[sym_], days_back=days_, drop_unclosed_bar=True)
+                return d_ if d_.empty else prepare_symbol_df(d_)
+            s2_alerts.send_strong_s2(s2_signals, datetime.now(IST), sent_set, _history, send_telegram, QF_S2_PREV_VOL_MAX if QF_ON else 0.0)
+        elif send_live_alerts:
             for s_lbl, b_map, t_list, r_meta in [
                 ("Strategy 1", s1_blocks_map, s1_trades_all, s1_risk),
                 ("Strategy 2 (Anti-SL)", s2_blocks_map, s2_trades_all, s2_risk),

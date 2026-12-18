@@ -13,7 +13,7 @@ on:
   workflow_dispatch:
     inputs:
       run_mode:
-        description: "Mode: backtest1y (1Y Calendar), seed60d (60D Calendar), live (1 Live Cycle), live_day (Full Day Loop)"
+        description: "Mode: backtest1y (1Y Calendar), seed60d (60D Calendar), live (1 Live Cycle), live_day (Full Day Loop), test (send 1 Telegram test message)"
         required: true
         default: "backtest1y"
       backtest_days:
@@ -36,7 +36,7 @@ concurrency:
 jobs:
   sync-live-and-calendar:
     runs-on: ubuntu-latest
-    timeout-minutes: 240
+    timeout-minutes: 355
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -58,6 +58,9 @@ jobs:
           DHAN_ACCESS_TOKEN: ${{ secrets.DHAN_ACCESS_TOKEN }}
           TG_BOT_TOKEN: ${{ secrets.TG_BOT_TOKEN }}
           TG_CHAT_ID: ${{ secrets.TG_CHAT_ID }}
+          # Telegram: only STRONG Strategy 2 entries (s2_alerts.py). "all" = old S1/S2/S3 entry + exit messages
+          TG_ALERT_MODE: "s2_strong"
+          S2_ALERT_NEED_CPR: "false"
           RUN_MODE: ${{ github.event.inputs.run_mode || (github.event_name == 'schedule' && 'live_day' || 'live') }}
           # entry start gates = Pine (S1/S2 first bar 09:20, S3 first bar 09:35)
           S1_START_MINS: "5"
@@ -74,7 +77,7 @@ jobs:
           QF_S2_MIN_ENTRY_MINS: "570"
           QF_S2_PREV_VOL_MAX: "1.17"
           LIVE_SCAN_OFFSET_SEC: "3"
-          LIVE_LOOP_MAX_MIN: "215"
+          LIVE_LOOP_MAX_MIN: "335"
           BACKTEST_DAYS: ${{ github.event.inputs.backtest_days || '365' }}
           S1_SL_MULT: "0.35"
           S1_BE_LOCK_PCT: "0.05"
