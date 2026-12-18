@@ -1764,7 +1764,7 @@ def gather_all_signals(blocks_by: dict, trades_all: list) -> list:
     return out
 
 
-def apply_strategy_daily_risk(raw_trades: list, blocks_map: dict, label_id: str, today_str: str) -> tuple:
+def apply_strategy_daily_risk(raw_trades: list, blocks_map: dict, label_id: str, today_str: str, year_of=None) -> tuple:      # year_of(date_str): backtest_multi_year.py counts the per-stock limit per year
     empty_meta = {
         "capital_cap": STRATEGY_CAPITAL_CAP,
         "day_start_capital": STRATEGY_CAPITAL_CAP,
@@ -1825,7 +1825,7 @@ def apply_strategy_daily_risk(raw_trades: list, blocks_map: dict, label_id: str,
 
         for ev in events_by_date.get(d_str, []):
             ent_t = ev["Entry_Time"]
-            sym_key = ev["Symbol"]
+            sym_key = ev["Symbol"] if year_of is None else (ev["Symbol"], year_of(d_str))
 
             still_open = []
             for ex_t, rel_cap, rel_pnl in pool["open_positions"]:

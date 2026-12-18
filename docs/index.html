@@ -265,9 +265,9 @@
     <button class="tab-btn" data-key="combo:S2_S3">Combo S2 + S3</button>
     <button class="tab-btn" data-key="combo:S3_S1">Combo S3 + S1</button>
     <button class="tab-btn" data-key="combo:S1_S2_S3">Combo S1 + S2 + S3</button>
-    <button class="tab-btn all1y-tab" data-key="all1y:strategy1">S1 All Entries (1Y)</button>
-    <button class="tab-btn all1y-tab" data-key="all1y:strategy2">S2 All Entries (1Y)</button>
-    <button class="tab-btn all1y-tab" data-key="all1y:strategy3">S3 All Entries (1Y)</button>
+    <button class="tab-btn all1y-tab" data-key="all1y:strategy1">S1 All Entries</button>
+    <button class="tab-btn all1y-tab" data-key="all1y:strategy2">S2 All Entries</button>
+    <button class="tab-btn all1y-tab" data-key="all1y:strategy3">S3 All Entries</button>
   </div>
 
   <!-- CPR SWING TAB (watchlist, confirmed entries, status; S1/S2 badges, no S3) -->
@@ -332,6 +332,13 @@
     </div>
   </div>
 
+  <!-- RANGE BUTTONS (docs/bt/, built by backtest_multi_year.py; "1" = the daily-updated 1-year result in data.json) -->
+  <div class="section-card" id="rangeBar" style="display:none;padding:12px 16px;">
+    <div class="toolbar-inline" id="rangeBtns"><b style="font-size:0.85rem;">Backtest: last</b></div>
+    <div id="rangeInfo" style="font-size:0.78rem;color:var(--muted);margin-top:8px;"></div>
+    <div id="rangeYears" class="table-wrap" style="display:none;margin-top:10px;"></div>
+  </div>
+
   <!-- REGULAR DASHBOARD VIEW (S1/S2/S3 & COMBOS) -->
   <div id="regularDashboard" style="display:none;">
     <div class="section-card" id="mixCompare" style="display:none;"></div>
@@ -346,7 +353,7 @@
       <div class="kpi-card"><div class="kpi-label">Charges &amp; Taxes</div><div class="kpi-val" id="kpiCharges">-</div></div>
       <div class="kpi-card"><div class="kpi-label">Total Trades</div><div class="kpi-val" id="kpiTrades">-</div></div>
       <div class="kpi-card"><div class="kpi-label">Win Rate</div><div class="kpi-val" id="kpiWinRate">-</div></div>
-      <div class="kpi-card"><div class="kpi-label">Today Status</div><div class="kpi-val" id="kpiToday" style="font-size:1rem;">-</div></div>
+      <div class="kpi-card"><div class="kpi-label" id="kpiTodayLbl">Today Status</div><div class="kpi-val" id="kpiToday" style="font-size:1rem;">-</div></div>
     </div>
 
     <div class="section-card" id="allSigSection" style="display:none;">
@@ -407,7 +414,7 @@
 
     <div class="section-card">
       <div class="section-header">
-        <h2>1-Year Date-Wise P&amp;L &amp; Compounding Calendar</h2>
+        <h2 id="calHeading">1-Year Date-Wise P&amp;L &amp; Compounding Calendar</h2>
         <div class="cal-controls">
           <button onclick="shiftMonth(-1)">&larr; Prev</button>
           <select id="monthSelect" onchange="renderCalendar()"></select>
@@ -466,10 +473,10 @@
   <!-- ALL 1-YEAR ENTRIES TABS -->
   <div id="all1ySection" style="display:none;">
     <div class="kpi-grid">
-      <div class="kpi-card"><div class="kpi-label">Total 1Y Entries</div><div class="kpi-val" id="all1yTotal">-</div></div>
-      <div class="kpi-card"><div class="kpi-label">Stocks Traded (Max 5 Each)</div><div class="kpi-val" id="all1yStocks">-</div></div>
-      <div class="kpi-card"><div class="kpi-label">Win Rate (1Y)</div><div class="kpi-val" id="all1yWinRate">-</div></div>
-      <div class="kpi-card"><div class="kpi-label">Net P&amp;L (1Y INR)</div><div class="kpi-val" id="all1yNet">-</div></div>
+      <div class="kpi-card"><div class="kpi-label" id="all1yTotalLbl">Total 1Y Entries</div><div class="kpi-val" id="all1yTotal">-</div></div>
+      <div class="kpi-card"><div class="kpi-label">Stocks Traded (Max 5 Each / Year)</div><div class="kpi-val" id="all1yStocks">-</div></div>
+      <div class="kpi-card"><div class="kpi-label">Win Rate</div><div class="kpi-val" id="all1yWinRate">-</div></div>
+      <div class="kpi-card"><div class="kpi-label">Net P&amp;L (INR)</div><div class="kpi-val" id="all1yNet">-</div></div>
     </div>
 
     <div class="section-card">
@@ -754,7 +761,55 @@ function renderGithubSignalsTab() {
   }).join("");
 }
 
+let btYears = 1, btIndex = null;
+const btCache = {};
+function btKey() { return activeKey.startsWith("all1y:") ? activeKey.slice(6) : activeKey; }
+function btDoc() { return btYears > 1 ? btCache[btKey() + "|" + btYears] : null; }
+function btUnpack(d) {          // compact file -> the same shape as the 1-year "paper" node
+  const rows = d.rows.map(r => Object.fromEntries(d.cols.map((c, i) => [c, r[i]]))), by = {}, cal = {};
+  rows.forEach(r => (by[r.Date] = by[r.Date] || []).push(r));
+  for (const [k, c] of Object.entries(d.cal)) cal[k] = { date: k, trades: c[0], wins: c[1], losses: c[0] - c[1], net_pnl: c[2], day_start_capital: c[3], day_end_capital: c[4], items: by[k] || [] };
+  return { ...d, all: rows, paper: { total_trades: d.stats.trades, wins: d.wins, losses: d.losses, win_rate: d.stats.win_rate, gross_pnl: d.gross, total_charges: d.charges, net_pnl: d.net, daily_calendar: cal, recent_trades: rows.slice(0, 300),
+    risk_status: { day_start_capital: 100000, day_end_capital: 100000 + d.net, available_capital: 100000 + d.net } } };
+}
+async function loadBt() {
+  const id = btKey() + "|" + btYears;
+  if (btYears === 1 || (btCache[id] && !btCache[id].error)) return;
+  try {
+    const r = await fetch(`bt/${btKey().replace(":", "_")}_${btYears}y.json?v=${encodeURIComponent((btIndex && btIndex.generated_ist) || "")}`);
+    if (!r.ok) throw new Error(r.status);
+    btCache[id] = btUnpack(await r.json());
+  } catch (e) { btCache[id] = { error: true }; }
+}
+async function setRange(n) { btYears = n; selectedDate = null; all1yPage = 1; renderRange(); await loadBt(); renderAll(); }
+function renderRange() {
+  const show = document.getElementById("regularDashboard").style.display !== "none" || document.getElementById("all1ySection").style.display !== "none";
+  document.getElementById("rangeBar").style.display = show ? "block" : "none";
+  document.getElementById("rangeBtns").innerHTML = `<b style="font-size:0.85rem;">Backtest: last</b>` + [1, 2, 3, 4, 5].map(n => `<button class="bo-tf ${n === btYears ? "on" : ""}" onclick="setRange(${n})">${n} year${n > 1 ? "s" : ""}</button>`).join("");
+  const d = btDoc(), info = document.getElementById("rangeInfo"), yt = document.getElementById("rangeYears"), swing = btKey() === "cpr_alone";
+  const base = swing ? "Starts with ₹1,00,000. Profit and loss carry forward every day." : "Starts with ₹1,00,000. Profit and loss carry forward every day. Max 5 trades a day, about ₹20,000 each (₹1 lakh a day).";
+  document.getElementById("calHeading").textContent = `${btYears}-Year Date-Wise P&L & Compounding Calendar`;
+  if (btYears === 1) { info.textContent = base; yt.style.display = "none"; return; }
+  if (!d) { info.textContent = "Loading..."; yt.style.display = "none"; return; }
+  if (d.error) { info.textContent = `The ${btYears}-year result is not ready yet. It appears after the "Multi-year backtest" job finishes.`; yt.style.display = "none"; return; }
+  info.textContent = `${d.first_trade || d.from} to ${d.to}. ${base} ${swing ? "Profit is on the stock price." : "Option prices are modelled, not real past premiums, and bid/ask spread is not included."} Uses today's F&O stock list. Updated every Saturday.`;
+  yt.innerHTML = `<table><thead><tr><th>Year by year</th><th class="num">Trades</th><th class="num">Win</th><th class="num">SL hit</th><th class="num">Net ₹</th><th class="num">Max drawdown ₹</th></tr></thead><tbody>${d.by_year.map(y => `<tr><td>${y.from} to ${y.to}</td><td class="num">${y.trades}</td><td class="num">${y.win_rate}%</td><td class="num">${y.sl_rate}%</td><td class="num ${y.net >= 0 ? "pos" : "neg"}">${fmtInr(y.net)}</td><td class="num">${fmtInr(y.max_dd).replace("+", "")}</td></tr>`).join("")}</tbody></table>`;
+  yt.style.display = "block";
+}
+function btCsv(d) {
+  const u = URL.createObjectURL(new Blob([[d.cols.join(",")].concat(d.rows.map(r => r.map(v => /[",]/.test(String(v)) ? `"${String(v).replace(/"/g, '""')}"` : v).join(","))).join("\n")], { type: "text/csv" }));
+  const a = document.createElement("a"); a.href = u; a.download = `${d.key.replace(":", "_")}_${d.years}y_trades.csv`; a.click(); setTimeout(() => URL.revokeObjectURL(u), 5000);
+}
+function btLink(id, href) {
+  const el = document.getElementById(id), d = btDoc(), ok = d && !d.error;
+  el.href = ok ? "#" : href; el.onclick = ok ? (ev => { ev.preventDefault(); btCsv(d); }) : null;
+}
 function getCurrentNode() {
+  const base = getLiveNode(), d = btDoc();
+  if (btYears === 1 || !base) return base;
+  return { ...base, compare: undefined, paper: d && !d.error ? d.paper : { total_trades: 0, wins: 0, losses: 0, daily_calendar: {}, recent_trades: [], risk_status: { day_start_capital: 100000, day_end_capital: 100000 } } };
+}
+function getLiveNode() {
   if (!rawData) return null;
   if (activeKey.startsWith("combo:")) {
     const cKey = activeKey.split(":")[1];
@@ -898,6 +953,7 @@ function renderBreakouts() {
 function renderAll() {
   const isBo = activeKey === "breakouts";
   document.getElementById("breakoutSection").style.display = isBo ? "block" : "none";
+  document.getElementById("rangeBar").style.display = "none";
   const isGhTab = activeKey === "github_signals";
   const isAll1y = activeKey.startsWith("all1y:");
   const isCpr = activeKey === "cpr_swing";
@@ -918,6 +974,8 @@ function renderAll() {
     return;
   }
 
+  renderRange();
+  if (btYears > 1 && !btDoc()) loadBt().then(renderAll);
   if (isAll1y) {
     renderAll1yTable();
     return;
@@ -949,7 +1007,11 @@ function renderAll() {
     ? `CLOSED (${r.trades_today}/${r.max_trades})`
     : `OPEN (${r.trades_today || 0}/${r.max_trades || 5} trades)`;
 
-  document.getElementById("csvDownloadLink").href = node.csv_url || "#";
+  const bt = btDoc();
+  document.getElementById("kpiTodayLbl").textContent = btYears > 1 ? "Max Drawdown" : "Today Status";
+  if (btYears > 1) document.getElementById("kpiToday").textContent = bt && !bt.error ? "₹ " + bt.stats.max_dd.toLocaleString("en-IN") : "-";
+  if (btYears > 1) document.getElementById("kpiCapSub").textContent = `Start: ${fmtPlainInr(100000)}`;
+  btLink("csvDownloadLink", node.csv_url || "#");
   document.getElementById("liveSection").style.display = (activeKey.startsWith("combo:") || activeKey === "cpr_alone") ? "none" : "block";
   renderAllSignals();
   renderMixCompare();
@@ -969,11 +1031,12 @@ function renderAll1yTable() {
   const rawList = Array.isArray(node.all_entries_1y) && node.all_entries_1y.length > 0
     ? node.all_entries_1y
     : ((node.paper && node.paper.recent_trades) || []);
-  const capped = capMax5PerStock(rawList);
+  const bt = btDoc(), capped = btYears > 1 ? (bt && !bt.error ? bt.all.map(r => ({ ...r, _stockNum: "-" })) : []) : capMax5PerStock(rawList);
 
   const label = stratKey === "strategy1" ? "Strategy 1" : (stratKey === "strategy2" ? "Strategy 2" : "Strategy 3");
-  document.getElementById("all1yHeading").textContent = `${label} — All 1-Year Entries (Max ${MAX_PER_STOCK_1Y} Trades / Stock)`;
-  document.getElementById("all1yCsvLink").href = node.csv_url || "#";
+  document.getElementById("all1yHeading").textContent = `${label} — All ${btYears}-Year Entries (Max ${MAX_PER_STOCK_1Y} Trades / Stock / Year)`;
+  document.getElementById("all1yTotalLbl").textContent = `Total ${btYears}Y Entries`;
+  btLink("all1yCsvLink", node.csv_url || "#");
 
   const wins = capped.filter(t => Number(t.Net_PnL_Rs || 0) > 0).length;
   const net = capped.reduce((s, t) => s + Number(t.Net_PnL_Rs || 0), 0);
@@ -1023,7 +1086,7 @@ function renderAll1yTable() {
       <td>${start + idx + 1}</td>
       <td>${t.Date || "-"}</td>
       <td><strong>${t.Symbol || "-"}</strong></td>
-      <td>${t._stockNum}/${MAX_PER_STOCK_1Y}</td>
+      <td>${t._stockNum === "-" ? "-" : t._stockNum + "/" + MAX_PER_STOCK_1Y}</td>
       <td>${t.Setup || "-"}</td>
       <td><span class="pill ${sideCls}">${t.Side || "-"}</span></td>
       <td>${t.Entry_Time || "-"}</td>
@@ -1239,6 +1302,7 @@ window.addEventListener("message", e => {
   if (e.data && e.data.cprH) document.getElementById("cprFrame").style.height = Math.max(600, e.data.cprH) + "px";
 });
 
+fetch("bt/index.json", { cache: "no-cache" }).then(r => r.ok ? r.json() : null).then(j => { btIndex = j; }).catch(() => {});
 loadDashboard(false);
 setInterval(() => loadDashboard(true), 60000);
 </script>

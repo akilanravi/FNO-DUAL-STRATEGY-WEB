@@ -1,0 +1,45 @@
+name: Multi-year backtest (2-5 years)
+# Fills docs/bt/ for the "Last 1 / 2 / 3 / 4 / 5 years" buttons. Candles are kept in the Actions cache, so later runs only fetch the new days.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "30 2 * * 6"          # every Saturday 08:00 IST
+permissions:
+  contents: write
+concurrency:
+  group: multi-year-backtest
+  cancel-in-progress: false
+jobs:
+  backtest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install -r requirements.txt pyarrow
+      - uses: actions/cache/restore@v4
+        with:
+          path: cache_5y
+          key: candles-5y-${{ github.run_id }}
+          restore-keys: candles-5y-
+      - name: Fetch candles and run the backtests
+        env:
+          DHAN_CLIENT_ID: ${{ secrets.DHAN_CLIENT_ID }}
+          DHAN_ACCESS_TOKEN: ${{ secrets.DHAN_ACCESS_TOKEN }}
+        run: python -u backtest_multi_year.py --cache cache_5y
+      - uses: actions/cache/save@v4
+        if: always()
+        with:
+          path: cache_5y
+          key: candles-5y-${{ github.run_id }}
+      - name: Publish docs/bt
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/bt
+          git diff --staged --quiet && exit 0
+          git commit -m "chore: multi-year backtest [skip ci]"
+          for i in 1 2 3; do git pull --rebase origin main && git push && exit 0; sleep 5; done
+          exit 1
