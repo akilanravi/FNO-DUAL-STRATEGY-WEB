@@ -1,0 +1,126 @@
+{
+  "generated_at_utc": "2026-12-18T04:57:44.566872+00:00",
+  "mode": "intraday",
+  "data_source": "dhan_live",
+  "holding_window_days": "1-3",
+  "max_positions": 2,
+  "candidates": [
+    {
+      "symbol": "RELIANCE",
+      "sector": "Energy",
+      "direction": "NEUTRAL",
+      "score": 30,
+      "status": "Reject",
+      "hard_reject_reasons": [
+        "Weekly/Daily trend or CPR conflict"
+      ],
+      "weekly_cpr": {
+        "pivot": 1300.83,
+        "tc": 1308.9,
+        "bc": 1292.77,
+        "width_pct": 1.256
+      },
+      "daily_cpr": {
+        "pivot": 1250.5,
+        "tc": 1255.75,
+        "bc": 1245.25,
+        "width_pct": 0.847
+      },
+      "entry_5m_ready": false,
+      "spot": 1244.0,
+      "suggested_sl": 1244.0,
+      "target_1_2r": 1244.0,
+      "target_1_3r": 1244.0,
+      "max_hold_days": 3,
+      "breakdown": {
+        "weekly_cpr": 0,
+        "daily_cpr": 0,
+        "daily_ema": 0,
+        "daily_rsi_adx": 0,
+        "sector": 0,
+        "relative_strength": 10,
+        "volume": 0,
+        "h1_structure": 10,
+        "option_liquidity": 10
+      }
+    },
+    {
+      "symbol": "ICICIBANK",
+      "sector": "Banking",
+      "direction": "NEUTRAL",
+      "score": 30,
+      "status": "Reject",
+      "hard_reject_reasons": [
+        "Weekly/Daily trend or CPR conflict"
+      ],
+      "weekly_cpr": {
+        "pivot": 1666.9,
+        "tc": 1670.45,
+        "bc": 1663.35,
+        "width_pct": 0.424
+      },
+      "daily_cpr": {
+        "pivot": 1641.8,
+        "tc": 1646.05,
+        "bc": 1637.55,
+        "width_pct": 0.52
+      },
+      "entry_5m_ready": false,
+      "spot": 1659.5,
+      "suggested_sl": 1659.5,
+      "target_1_2r": 1659.5,
+      "target_1_3r": 1659.5,
+      "max_hold_days": 3,
+      "breakdown": {
+        "weekly_cpr": 0,
+        "daily_cpr": 0,
+        "daily_ema": 0,
+        "daily_rsi_adx": 0,
+        "sector": 0,
+        "relative_strength": 10,
+        "volume": 0,
+        "h1_structure": 10,
+        "option_liquidity": 10
+      }
+    },
+    {
+      "symbol": "INFY",
+      "sector": "IT",
+      "direction": "NEUTRAL",
+      "score": 30,
+      "status": "Reject",
+      "hard_reject_reasons": [
+        "Weekly/Daily trend or CPR conflict"
+      ],
+      "weekly_cpr": {
+        "pivot": 1215.87,
+        "tc": 1221.8,
+        "bc": 1209.93,
+        "width_pct": 0.986
+      },
+      "daily_cpr": {
+        "pivot": 1133.47,
+        "tc": 1136.3,
+        "bc": 1130.63,
+        "width_pct": 0.502
+      },
+      "entry_5m_ready": false,
+      "spot": 1095.2,
+      "suggested_sl": 1095.2,
+      "target_1_2r": 1095.2,
+      "target_1_3r": 1095.2,
+      "max_hold_days": 3,
+      "breakdown": {
+        "weekly_cpr": 0,
+        "daily_cpr": 0,
+        "daily_ema": 0,
+        "daily_rsi_adx": 0,
+        "sector": 0,
+        "relative_strength": 10,
+        "volume": 0,
+        "h1_structure": 10,
+        "option_liquidity": 10
+      }
+    }
+  ]
+}
