@@ -5,6 +5,7 @@
     "DAY_CLOSED_2026-12-18_Strategy 1_Day closed at 09:45 after 2 consecutive losses",
     "DAY_CLOSED_2026-12-18_Strategy 2 (Anti-SL)_Completed max 5 trades/day",
     "DAY_CLOSED_2026-12-18_Strategy 2 (Anti-SL)_Day closed at 09:50 after 2 consecutive losses",
+    "DAY_CLOSED_2026-12-18_Strategy 3 (SMC)_Day closed at 10:00 after 2 consecutive losses",
     "ENTRY_2026-12-18_Strategy 1_COFORGE_CE_09:40",
     "ENTRY_2026-12-18_Strategy 1_DRREDDY_PE_09:40",
     "ENTRY_2026-12-18_Strategy 1_HDFCLIFE_PE_09:45",
@@ -43,6 +44,8 @@
     "EXIT_Strategy_2_S2_2026-12-18_DRREDDY_0940_09:55",
     "EXIT_Strategy_2_S2_2026-12-18_HDFCLIFE_0945_09:50",
     "EXIT_Strategy_2_S2_2026-12-18_HEROMOTOCO_0940_09:55",
-    "EXIT_Strategy_2_S2_2026-12-18_NESTLEIND_0935_09:45"
+    "EXIT_Strategy_2_S2_2026-12-18_NESTLEIND_0935_09:45",
+    "EXIT_Strategy_3_S3_2026-12-18_CROMPTON_1000_10:00",
+    "EXIT_Strategy_3_S3_2026-12-18_TECHM_1000_10:00"
   ]
 }
