@@ -79,7 +79,7 @@
     function render() {
       const { candidates, generated_at_utc, mode, data_source } = state.data;
       document.getElementById("meta").textContent =
-        `Mode: ${mode} | Source: ${data_source || "live"} | Updated (UTC): ${generated_at_utc} | Max Positions: 2`;
+        `Mode: ${mode} | Source: ${data_source || "live"} | Updated (UTC): ${generated_at_utc} | Showing: ${candidates.length} Signals`;
 
       const filtered = candidates.filter(c =>
         (state.dir === "ALL" || c.direction === state.dir) &&
@@ -110,7 +110,7 @@
 
     async function init() {
       try {
-        const res = await fetch("../data/cpr_swing_scanner.json", { cache: "no-store" });
+        const res = await fetch("./cpr_swing_scanner.json", { cache: "no-store" });
         if (res.ok) state.data = await res.json();
       } catch (_) {}
       render();
