@@ -30,6 +30,7 @@ SECTORS = {
 }
 SECTOR_OF = {s: k for k, v in SECTORS.items() for s in v.split()}
 UNIVERSE = sorted(SECTOR_OF)
+ROOM_ATR = float(os.environ.get("ROOM_ATR", "0.25"))      # min room (in daily ATR) to the next MAJOR weekly/monthly level
 MAXPTS = {"weekly_cpr": 15, "daily_cpr": 15, "daily_ema": 10, "daily_rsi_adx": 10, "sector": 10, "relative_strength": 10, "volume": 10, "h1_structure": 10, "option_liquidity": 10}
 
 
@@ -206,7 +207,7 @@ def m5_setup(m5, f, dr):
     trend = (f["last_close"] > f["e21"] > f["e50"] and f["st"] > 0) if ce else (f["last_close"] < f["e21"] < f["e50"] and f["st"] < 0)
     cond = [px > f["wk"]["tc"] if ce else px < f["wk"]["bc"], trend, px > f["dcpr"]["tc"] if ce else px < f["dcpr"]["bc"],
             (px > L["e9"] and px > L["e21"]) if ce else (px < L["e9"] and px < L["e21"]), (L["e9"] > L["e21"]) if ce else (L["e9"] < L["e21"]), (px > L["vwap"]) if ce else (px < L["vwap"]),
-            (L["rsi"] > 55) if ce else (L["rsi"] < 45), L["adx"] > 20 and L["adx"] > m["adx"].iloc[-2], (L["st"] > 0) if ce else (L["st"] < 0)]
+            (L["rsi"] > 55) if ce else (L["rsi"] < 45), L["adx"] > 20 and L["adx"] > m["adx"].iloc[-3], (L["st"] > 0) if ce else (L["st"] < 0)]
     labels = ["Price beyond Weekly TC/BC", "Daily trend aligned (EMA21/50 + Supertrend)", "Price beyond Daily TC/BC", "Price vs EMA 9 and EMA 21", "EMA 9 vs EMA 21", "Price vs session VWAP",
               "RSI above 55 / below 45", "ADX above 20 and rising", "5m Supertrend (10,3) aligned", "Breakout + retest (or continuation) confirmed"]
     o, h, l, c = (m[k].to_numpy() for k in ("open", "high", "low", "close")); tol = 0.0015; rank = {"CONFIRMED": 3, "AWAITING CONFIRMATION CANDLE": 2, "AWAITING RETEST": 1}
@@ -248,7 +249,7 @@ def next_level(f, dr, major=False):      # nearest opposing CPR level; major=Tru
     ce = dr == "CE"; px = f["px"]; lv = []
     for nm, c in (("Daily", f["dcpr"]), ("Weekly", f["wk"]), ("Prev-month", f["mo"])):
         if major and nm == "Daily": continue
-        lv += [(f"{nm} {k.upper()}", c[k]) for k in ("tc", "bc", "pivot", "r1" if ce else "s1", "high" if ce else "low")]
+        lv += [(f"{nm} {k.upper()}", c[k]) for k in ("tc", "bc", "pivot", "r1" if ce else "s1", "high" if ce else "low") if not (major and k == "pivot")]
     lv = sorted([x for x in lv if (x[1] > px if ce else x[1] < px)], key=lambda x: abs(x[1] - px)); return lv[0] if lv else (None, None)
 
 
@@ -282,7 +283,7 @@ def build(prov, uni, now, pos):
         if wide(g["dcpr"]) and g["dcpr"]["bc"] <= g["px"] <= g["dcpr"]["tc"]: rej.append("Trapped inside wide Daily CPR")
         if wide(g["wk"]) and g["wk"]["bc"] <= g["px"] <= g["wk"]["tc"]: rej.append("Trapped inside wide Weekly CPR")
         mn, mp = next_level(g, dr, True); nn, npz = next_level(g, dr)
-        if mp is not None and abs(mp - g["px"]) < 0.6 * g["atr"]: rej.append(f"No room: {mn} {mp:.2f} is within 0.6 daily ATR")
+        if mp is not None and abs(mp - g["px"]) < ROOM_ATR * g["atr"]: rej.append(f"No room: {mn} {mp:.2f} is within {ROOM_ATR} daily ATR")
         ev = events.get(s)
         if ev and 0 <= (datetime.strptime(ev, "%Y-%m-%d").date() - now.date()).days <= 4: rej.append(f"Event/results on {ev}")
         if rej: continue
@@ -302,7 +303,8 @@ def build(prov, uni, now, pos):
         if wide(f["dcpr"]) and f["dcpr"]["bc"] <= px <= f["dcpr"]["tc"]: rej.append("Trapped inside wide Daily CPR")
         if wide(f["wk"]) and f["wk"]["bc"] <= px <= f["wk"]["tc"]: rej.append("Trapped inside wide Weekly CPR")
         ln, lp = next_level(f, dr); mn, mp = next_level(f, dr, True)
-        if mp is not None and abs(mp - px) < 0.6 * f["atr"]: rej.append(f"No room: {mn} {mp:.2f} is within 0.6 daily ATR")
+        need = m5s["risk"] if (m5s and m5s.get("risk")) else ROOM_ATR * f["atr"]       # with a setup: room must cover at least 1R (the stop distance)
+        if mp is not None and abs(mp - px) < need: rej.append(f"No room: {mn} {mp:.2f} is only {abs(mp - px):.2f} away (need {need:.2f})")
         if not liq.get("ok") and not liq.get("unchecked"): rej.append(liq.get("why") or "Poor option liquidity")
         ev = events.get(s)
         if ev and 0 <= (datetime.strptime(ev, "%Y-%m-%d").date() - now.date()).days <= 4: rej.append(f"Event/results on {ev}")
