@@ -54,3 +54,10 @@ These filters were chosen after looking at this year's data, so expect smaller g
 - Break-even, T1-to-1R, ATR trailing, EMA21/Supertrend exits, shorter/longer holds: all worse or no better. NOT adopted.
 - 10:30-13:00 window gave +0.034R but neighbouring windows flip negative -> treated as noise, NOT adopted.
 - CPR Swing alone is still negative after costs: use as watchlist/confirmation, not a stand-alone live strategy. In-sample, not option-premium tested.
+
+## CPR Swing alone re-priced on MODELLED option premium (research/cpr_option_replay.py)
+No historical option premiums exist, so premium = Black-Scholes, realised-vol IV (engine formula), real monthly expiry (last Tuesday, rolled if <=3 days), 1% spread each side, engine's Indian charges, Rs 20,000 per trade. 458 strict-entry trades, Mar-Dec 2026.
+- ATM (delta .50): -Rs 2.69L, win 30%, PF 0.80. ITM .65: -2.41L. ITM .75: -2.24L. IV x0.8: -0.98L. IV x1.2: -3.72L. No spread: -0.89L.
+- Grade A only: -0.83L (PF 0.85); Grade B: -1.86L. CE and PE both negative. Early half -2.87L, late half +0.18L (PF 1.03) - not stable.
+- "Multi-day exits are profitable" is selection by outcome (look-ahead), NOT a rule. Nothing adopted.
+Conclusion: CPR alone does not make money in the underlying or in modelled premium. Keep as watchlist/confirmation. S1/S2 numbers already use the engine's premium model.
