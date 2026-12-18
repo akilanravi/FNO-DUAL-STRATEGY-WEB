@@ -1,0 +1,342 @@
+{
+ "strategy1": {
+  "base": {
+   "n": 921,
+   "win": 50.3,
+   "sl": 45.6,
+   "net": 308920,
+   "per": 335,
+   "dd": 62670
+  },
+  "A vol_ratio>=0.5": {
+   "kept": {
+    "n": 718,
+    "win": 51.5,
+    "sl": 43.7,
+    "net": 323600,
+    "per": 451,
+    "dd": 44477
+   },
+   "kept_vs_removed_per_trade_diff": 527,
+   "ci90": [
+    82,
+    955
+   ],
+   "p_better": 0.973,
+   "early_kept_per": 606,
+   "late_kept_per": 303,
+   "early_all_per": 437,
+   "late_all_per": 234
+  },
+  "B CPR aligned": {
+   "kept": {
+    "n": 570,
+    "win": 50.5,
+    "sl": 44.7,
+    "net": 305119,
+    "per": 535,
+    "dd": 42586
+   },
+   "kept_vs_removed_per_trade_diff": 532,
+   "ci90": [
+    145,
+    923
+   ],
+   "p_better": 0.989,
+   "early_kept_per": 578,
+   "late_kept_per": 493,
+   "early_all_per": 437,
+   "late_all_per": 234
+  },
+  "D no entry before 09:30": {
+   "kept": {
+    "n": 812,
+    "win": 51.2,
+    "sl": 45.0,
+    "net": 312935,
+    "per": 385,
+    "dd": 55359
+   },
+   "kept_vs_removed_per_trade_diff": 424,
+   "ci90": [
+    -245,
+    1074
+   ],
+   "p_better": 0.854,
+   "early_kept_per": 462,
+   "late_kept_per": 312,
+   "early_all_per": 437,
+   "late_all_per": 234
+  },
+  "E prev-day volume <=1.17x avg": {
+   "kept": {
+    "n": 733,
+    "win": 51.6,
+    "sl": 44.1,
+    "net": 311505,
+    "per": 425,
+    "dd": 44931
+   },
+   "kept_vs_removed_per_trade_diff": 433,
+   "ci90": [
+    -18,
+    858
+   ],
+   "p_better": 0.942,
+   "early_kept_per": 520,
+   "late_kept_per": 333,
+   "early_all_per": 437,
+   "late_all_per": 234
+  },
+  "A+D": {
+   "kept": {
+    "n": 614,
+    "win": 52.9,
+    "sl": 42.7,
+    "net": 322602,
+    "per": 525,
+    "dd": 39017
+   },
+   "kept_vs_removed_per_trade_diff": 572,
+   "ci90": [
+    148,
+    1015
+   ],
+   "p_better": 0.989,
+   "early_kept_per": 648,
+   "late_kept_per": 414,
+   "early_all_per": 437,
+   "late_all_per": 234
+  },
+  "A+E": {
+   "kept": {
+    "n": 587,
+    "win": 52.1,
+    "sl": 43.1,
+    "net": 290419,
+    "per": 495,
+    "dd": 42013
+   },
+   "kept_vs_removed_per_trade_diff": 439,
+   "ci90": [
+    51,
+    833
+   ],
+   "p_better": 0.968,
+   "early_kept_per": 651,
+   "late_kept_per": 349,
+   "early_all_per": 437,
+   "late_all_per": 234
+  },
+  "A+D+E": {
+   "kept": {
+    "n": 505,
+    "win": 53.3,
+    "sl": 42.4,
+    "net": 285833,
+    "per": 566,
+    "dd": 44203
+   },
+   "kept_vs_removed_per_trade_diff": 503,
+   "ci90": [
+    72,
+    925
+   ],
+   "p_better": 0.972,
+   "early_kept_per": 711,
+   "late_kept_per": 438,
+   "early_all_per": 437,
+   "late_all_per": 234
+  },
+  "A+B": {
+   "kept": {
+    "n": 457,
+    "win": 52.1,
+    "sl": 42.2,
+    "net": 293800,
+    "per": 643,
+    "dd": 31871
+   },
+   "kept_vs_removed_per_trade_diff": 623,
+   "ci90": [
+    229,
+    1009
+   ],
+   "p_better": 0.996,
+   "early_kept_per": 724,
+   "late_kept_per": 565,
+   "early_all_per": 437,
+   "late_all_per": 234
+  }
+ },
+ "strategy2": {
+  "base": {
+   "n": 941,
+   "win": 51.3,
+   "sl": 44.0,
+   "net": 359735,
+   "per": 382,
+   "dd": 80770
+  },
+  "A vol_ratio>=0.5": {
+   "kept": {
+    "n": 734,
+    "win": 53.3,
+    "sl": 41.8,
+    "net": 387318,
+    "per": 528,
+    "dd": 56401
+   },
+   "kept_vs_removed_per_trade_diff": 651,
+   "ci90": [
+    156,
+    1123
+   ],
+   "p_better": 0.982,
+   "early_kept_per": 355,
+   "late_kept_per": 679,
+   "early_all_per": 129,
+   "late_all_per": 633
+  },
+  "B CPR aligned": {
+   "kept": {
+    "n": 583,
+    "win": 50.9,
+    "sl": 44.1,
+    "net": 158293,
+    "per": 272,
+    "dd": 75280
+   },
+   "kept_vs_removed_per_trade_diff": -274,
+   "ci90": [
+    -882,
+    252
+   ],
+   "p_better": 0.222,
+   "early_kept_per": 33,
+   "late_kept_per": 492,
+   "early_all_per": 129,
+   "late_all_per": 633
+  },
+  "D no entry before 09:30": {
+   "kept": {
+    "n": 881,
+    "win": 52.0,
+    "sl": 43.5,
+    "net": 376242,
+    "per": 427,
+    "dd": 83866
+   },
+   "kept_vs_removed_per_trade_diff": 692,
+   "ci90": [
+    -401,
+    1652
+   ],
+   "p_better": 0.868,
+   "early_kept_per": 165,
+   "late_kept_per": 679,
+   "early_all_per": 129,
+   "late_all_per": 633
+  },
+  "E prev-day volume <=1.17x avg": {
+   "kept": {
+    "n": 756,
+    "win": 52.8,
+    "sl": 42.9,
+    "net": 396541,
+    "per": 525,
+    "dd": 60904
+   },
+   "kept_vs_removed_per_trade_diff": 735,
+   "ci90": [
+    279,
+    1190
+   ],
+   "p_better": 0.998,
+   "early_kept_per": 296,
+   "late_kept_per": 737,
+   "early_all_per": 129,
+   "late_all_per": 633
+  },
+  "A+D": {
+   "kept": {
+    "n": 677,
+    "win": 54.2,
+    "sl": 41.1,
+    "net": 399816,
+    "per": 591,
+    "dd": 59199
+   },
+   "kept_vs_removed_per_trade_diff": 742,
+   "ci90": [
+    280,
+    1231
+   ],
+   "p_better": 0.995,
+   "early_kept_per": 415,
+   "late_kept_per": 738,
+   "early_all_per": 129,
+   "late_all_per": 633
+  },
+  "A+E": {
+   "kept": {
+    "n": 603,
+    "win": 53.9,
+    "sl": 41.5,
+    "net": 383263,
+    "per": 636,
+    "dd": 45422
+   },
+   "kept_vs_removed_per_trade_diff": 701,
+   "ci90": [
+    256,
+    1139
+   ],
+   "p_better": 0.995,
+   "early_kept_per": 502,
+   "late_kept_per": 747,
+   "early_all_per": 129,
+   "late_all_per": 633
+  },
+  "A+D+E": {
+   "kept": {
+    "n": 556,
+    "win": 55.0,
+    "sl": 40.5,
+    "net": 402432,
+    "per": 724,
+    "dd": 46708
+   },
+   "kept_vs_removed_per_trade_diff": 843,
+   "ci90": [
+    346,
+    1349
+   ],
+   "p_better": 0.997,
+   "early_kept_per": 562,
+   "late_kept_per": 853,
+   "early_all_per": 129,
+   "late_all_per": 633
+  },
+  "A+B": {
+   "kept": {
+    "n": 470,
+    "win": 52.8,
+    "sl": 41.7,
+    "net": 171437,
+    "per": 365,
+    "dd": 63778
+   },
+   "kept_vs_removed_per_trade_diff": -21,
+   "ci90": [
+    -555,
+    476
+   ],
+   "p_better": 0.493,
+   "early_kept_per": 238,
+   "late_kept_per": 468,
+   "early_all_per": 129,
+   "late_all_per": 633
+  }
+ }
+}

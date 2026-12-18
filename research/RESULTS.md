@@ -1,0 +1,49 @@
+# Indicator add / remove backtests - results (2026-12-18)
+
+Data: your `data/cache_5m` 5-minute history (221 stocks + NIFTY/BANKNIFTY/FINNIFTY), 2025-12-18 to 2026-12-17, and the S1/S2 paper trades in `docs/data.json`.
+Not advice. Everything below is a historical replay with no look-ahead, but it is one year of one market.
+
+## 1. CPR Swing alone (371,440 logged candidates, 200 stocks, 2026-03 to 2026-12)
+Rules replayed: weekly+daily CPR breakout, retest, confirmation, 10-point 5m checklist, 3-bar validity, room >= 1R, max 2 positions, SL beyond retest swing, T1 2R / T2 3R half each, max 3 days.
+Results are in R (1R = the stop distance), costs 0.05% per side.
+
+| | Trades | Win | SL hit | Net R | Expectancy | Max drawdown |
+|---|---|---|---|---|---|---|
+| Current rules (Grade A + B) | 912 | 34.2% | 59.3% | -168 | -0.184R | 173R |
+| Grade A only | 746 | 35.0% | 58.0% | -127 | -0.171R | 148R |
+| Drop the RSI condition (keep ADX) | 756 | 35.8% | 56.7% | -104 | -0.138R | 124R |
+| Best exit set found (SL x1.0, T1 3R/T2 3R, 5 days) | 896 | 28.3% | 65.0% | -120 | -0.134R | 127R |
+
+- **Remove one rule at a time** (11 rules + RSI/ADX grades): every rule that I removed made the result worse in drawdown or expectancy, except "EMA9 above EMA21 order" (-0.168R), "Stop < 3%" (no change) and RSI (-0.138R). None of them turns the strategy positive. So the rules are not the problem; they are doing their job.
+- **Add one indicator on top** (29 indicators, 216 thresholds): 19 improved both halves of the year without worse drawdown or SL rate. Shuffling the indicator values gives about 3 per 96 tests (roughly 7 per 216), so most of those 19 are chance. Best ones: day return so far >= 2.7% (-0.07R), 5m candle range >= 1.2 ATR, daily ADX <= 34, EMA9-EMA21 gap. All still negative.
+- **Stops and targets** (145 combinations: stop 1x/1.5x/2x, T1/T2, 1/3/5 days, break-even on/off): 42 beat the current exits in both halves. The best is still -0.134R. No exit set makes it profitable.
+- **Walk-forward** (pick up to 3 filters on one half, score on the other): they looked great on the training half (+0.44R, +0.29R) and lost money on the test half (-0.27R, -0.62R). That is overfitting, so I did not adopt any of them.
+- **Why it loses:** before costs the strategy makes +0.07R per trade. Costs eat 0.26R per trade because the median stop is only 0.44% of price, so 0.1% round trip cost is a big share of 1R. At 0.02% per side it is -0.03R; at zero cost it is +0.07R (first half -0.12R, second half +0.12R). Option premiums cost differently, which I cannot model.
+
+**Verdict for CPR alone:** do not trade it live as it is, and no indicator I tried fixes it. Keep it as a watchlist / confirmation tool, which is how the page uses it.
+
+## 2. Strategy 1 and Strategy 2: does an extra indicator help?
+Measured on the last completed 5-minute bar before each real paper trade (S1 921 trades, S2 941; the first ~3 weeks lack daily history). Filters only drop trades. The engine's daily caps are not replayed. S1 and S2 take mostly the same stocks on the same days, so their results are not independent confirmation of each other.
+
+200 filters per strategy were tried. 20 (S1) and 14 (S2) passed "better in both halves, drawdown not worse, SL rate not worse". Shuffled indicators pass about 5 per 96 tests (about 10 per 202), so S2's list is mostly chance and S1's only slightly above chance. I then tested a short list that showed up in BOTH strategies, with a day-by-day bootstrap on kept-vs-removed trades:
+
+| Filter (applied to the trade bar) | S1 trades / net / SL / max DD | S2 trades / net / SL / max DD |
+|---|---|---|
+| None (current) | 921 / Rs 3,08,920 / 45.6% / Rs 62,670 | 941 / Rs 3,59,735 / 44.0% / Rs 80,770 |
+| A: bar volume >= 0.5x its 20-bar average | 718 / 3,23,600 / 43.7% / 44,477 | 734 / 3,87,318 / 41.8% / 56,401 |
+| A + D: also no entry before 09:30 | **614 / 3,22,602 / 42.7% / 39,017** | 677 / 3,99,816 / 41.1% / 59,199 |
+| A + D + E: also previous-day volume <= 1.17x average | 505 / 2,85,833 / 42.4% / 44,203 | **556 / 4,02,432 / 40.5% / 46,708** |
+| B: CPR aligned (the S1 + CPR tab) | 570 / 3,05,119 / 44.7% / 42,586 | 583 / 1,58,293 / 44.1% / 75,280 |
+| A + B | 457 / 2,93,800 / 42.2% / 31,871 | 470 / 1,71,437 / 41.7% / 63,778 |
+
+- **A (volume) helps both**: more profit, lower SL rate, lower drawdown; P(better) 0.97 for S1 and 0.98 for S2; better in both halves of the year for both.
+- **E (previous-day volume)** helps S2 clearly (P 1.00) and S1 a little (P 0.94, CI touches zero).
+- **D (09:30)** is weaker (CI includes zero) but adds to A in both.
+- **B (CPR aligned)** helps S1 (P 0.99), hurts S2 (P 0.22). That matches the S1 + CPR / S2 + CPR tabs.
+- **Walk-forward combos** (3 filters picked on half the year): in all four runs the test half had a higher profit per trade and lower drawdown than the unfiltered test half, but total profit fell because the combos kept only about 15% of trades and the chosen filters differed between folds. So I only trust the simple, repeated ones above, not the specific combos.
+
+**Verdict for S1 / S2:** add A (volume) to both. Add D to S1 and D + E to S2 if you want fewer stop-outs and a smaller drawdown. For S1, CPR alignment (B) is also worth keeping; do not use it on S2.
+These filters were chosen after looking at this year's data, so expect smaller gains going forward than shown. Paper trade them for 3-4 weeks (the page can show them as new tabs) before using real money.
+
+## Files
+`cpr_research_gen.py` (candidate log), `cpr_research_run.py` (remove rule / add filter), `cpr_research_exits.py` (stops and targets), `cpr_research_wf.py` (walk-forward), `s12_research.py` and `s12_confirm.py` (S1/S2), `results/` (all tables and logs). `candidates.parquet` is not committed (large; recreate with `python3 research/cpr_research_gen.py`).

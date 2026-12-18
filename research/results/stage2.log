@@ -1,0 +1,38 @@
+split 2026-05-11 | rows 371440
+BASELINE (current rules)                             n= 912 win= 34.2% SL= 59.3% netR= -168.2 exp=-0.184 PF=0.77 DD=172.9R | early exp=-0.329 DD= 56.7 | late exp=-0.152 DD=122.2
+REMOVE Weekly CPR side                               n=1033 win= 32.0% SL= 51.9% netR= -216.6 exp=-0.210 PF=0.73 DD=221.2R | early exp=-0.298 DD= 54.1 | late exp=-0.191 DD=170.3
+REMOVE Daily CPR side                                n= 919 win= 33.3% SL= 58.3% netR= -196.7 exp=-0.214 PF=0.74 DD=202.7R | early exp=-0.335 DD= 58.0 | late exp=-0.187 DD=146.5
+REMOVE Price beyond EMA9 & EMA21                     n= 924 win= 34.2% SL= 59.3% netR= -179.6 exp=-0.194 PF=0.76 DD=184.0R | early exp=-0.362 DD= 62.7 | late exp=-0.157 DD=125.7
+REMOVE EMA9 vs EMA21 order                           n= 920 win= 34.9% SL= 59.0% netR= -154.1 exp=-0.168 PF=0.79 DD=160.2R | early exp=-0.282 DD= 54.6 | late exp=-0.142 DD=115.7
+REMOVE VWAP side                                     n= 962 win= 33.6% SL= 60.3% netR= -217.1 exp=-0.226 PF=0.73 DD=219.3R | early exp=-0.369 DD= 73.1 | late exp=-0.192 DD=158.1
+REMOVE 5m Supertrend                                 n= 921 win= 34.4% SL= 59.7% netR= -176.6 exp=-0.192 PF=0.77 DD=193.5R | early exp=-0.298 DD= 55.4 | late exp=-0.167 DD=142.2
+REMOVE Daily trend (EMA21/50 + Supertrend)           n= 991 win= 31.7% SL= 59.6% netR= -258.1 exp=-0.260 PF=0.69 DD=269.7R | early exp=-0.414 DD= 74.1 | late exp=-0.219 DD=194.7
+REMOVE Market filter (NIFTY/BANKNIFTY/FINNIFTY)      n= 932 win= 32.9% SL= 60.5% netR= -211.0 exp=-0.226 PF=0.73 DD=214.7R | early exp=-0.427 DD= 74.9 | late exp=-0.180 DD=147.6
+REMOVE Room to next weekly/monthly level >= 1R       n= 874 win= 34.0% SL= 60.0% netR= -184.5 exp=-0.211 PF=0.74 DD=186.0R | early exp=-0.188 DD= 42.9 | late exp=-0.216 DD=158.9
+REMOVE Don't chase (>1R)                             n= 901 win= 33.5% SL= 59.8% netR= -179.5 exp=-0.199 PF=0.76 DD=185.8R | early exp=-0.358 DD= 62.8 | late exp=-0.162 DD=126.2
+REMOVE Stop < 3%                                     n= 912 win= 34.2% SL= 59.3% netR= -168.2 exp=-0.184 PF=0.77 DD=172.9R | early exp=-0.329 DD= 56.7 | late exp=-0.152 DD=122.2
+REMOVE RSI/ADX grade (any strength)                  n=1001 win= 32.0% SL= 62.0% netR= -291.2 exp=-0.291 PF=0.66 DD=301.9R | early exp=-0.370 DD= 75.8 | late exp=-0.271 DD=231.7
+GRADE A ONLY                                         n= 746 win= 35.0% SL= 58.0% netR= -127.4 exp=-0.171 PF=0.79 DD=147.5R | early exp=-0.354 DD= 54.6 | late exp=-0.128 DD= 94.2
+GRADE B ONLY                                         n= 975 win= 32.1% SL= 61.9% netR= -289.4 exp=-0.297 PF=0.66 DD=290.7R | early exp=-0.314 DD= 61.0 | late exp=-0.293 DD=241.3
+REMOVE ADX only (RSI grade kept)                     n=1008 win= 31.7% SL= 62.1% netR= -292.2 exp=-0.290 PF=0.66 DD=302.6R | early exp=-0.373 DD= 75.6 | late exp=-0.269 DD=232.5
+REMOVE RSI only (ADX grade kept)                     n= 756 win= 35.8% SL= 56.7% netR= -104.3 exp=-0.138 PF=0.82 DD=124.1R | early exp=-0.347 DD= 54.7 | late exp=-0.088 DD= 70.6
+
+ADD-ONE FILTER: tried 216 | improved BOTH halves and DD/SL not worse: 19
+   feature op      thr  all_n  all_win  all_sl  all_netR  all_expR  all_dd  early_expR  late_expR
+   day_ret >=   2.6669    597     37.5    57.5     -41.4    -0.069    60.6      -0.072     -0.069
+   range_x >=   1.2163    712     36.1    55.9     -64.9    -0.091    96.9      -0.272     -0.048
+     d_adx <=  34.3338    848     35.0    56.7    -100.9    -0.119   108.1      -0.240     -0.092
+   ema_gap >=   0.2809    580     34.7    58.4     -71.3    -0.123    82.4      -0.161     -0.112
+       gap >=  -0.2147    808     36.1    55.9    -100.9    -0.125   103.3      -0.200     -0.108
+      rsi5 >=   9.5008    798     35.6    57.1    -101.1    -0.127   125.9      -0.186     -0.114
+       gap <=   0.7615    901     34.9    58.5    -116.8    -0.130   130.9      -0.138     -0.128
+ nifty_ret <=   0.5580    785     35.7    56.8    -108.3    -0.138   113.0      -0.124     -0.141
+      mins <= 770.0000    657     34.9    58.3     -93.2    -0.142    97.7      -0.265     -0.116
+   range_x >=   0.9393    786     35.1    57.1    -115.9    -0.147   128.0      -0.185     -0.139
+      rsi5 >=  15.1981    666     34.1    58.4     -99.4    -0.149   126.5      -0.201     -0.138
+      mins <= 840.0000    784     34.7    58.7    -118.6    -0.151   123.2      -0.230     -0.134
+      mins <= 710.0000    576     34.2    58.3     -87.9    -0.153    95.3      -0.304     -0.118
+      rsi5 >=  18.8229    565     36.1    55.6     -86.3    -0.153    97.5      -0.257     -0.134
+lvl_weekly <=   0.0000    887     35.2    57.7    -137.0    -0.154   142.8      -0.320     -0.119
+
+PURE-NOISE check: filters passing the same test per 96 shuffled-feature tests: [4, 1, 3, 4, 3, 4]

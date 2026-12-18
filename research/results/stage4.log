@@ -1,0 +1,44 @@
+
+=== strategy1  trades 921  split 2026-07-08  BASE all {'n': 921, 'win': 50.3, 'sl': 45.6, 'net': 308920, 'per': 335, 'dd': 62670}  early 437/trade  late 234/trade
+tried 202 filters, passed both-halves rule: 20 | pure-noise passes per 96 tests: [7, 2, 7, 4, 6]
+                  filter  all_n  all_win  all_sl  all_net  all_per  all_dd  early_per  late_per
+           gap <= 0.6093    736     50.8    45.9   347660      472   47290        615       340
+     nifty_ret <= 0.7081    737     50.9    44.8   339892      461   58516        695       249
+        dcpr_w >= 0.0688    737     50.9    45.3   336173      456   61702        622       292
+              dow != Mon    761     51.6    45.1   333374      438   56543        506       373
+       d_rsi >= -11.6619    737     50.9    45.2   321771      437   53435        536       338
+      vol_ratio >= 0.476    736     51.5    43.9   319514      434   44477        598       277
+    adx_slope >= -1.0626    737     52.5    43.1   314790      427   51646        480       376
+           mins >= 570.0    812     51.2    45.0   312935      385   55359        462       312
+ prev_vol_ratio <= 1.182    736     51.6    43.9   312011      424   44931        519       332
+prev_vol_ratio <= 0.8494    552     52.4    43.7   309468      561   41891        836       312
+     vol_ratio >= 0.8124    553     52.3    42.7   308832      558   39791        702       421
+            aligned == 1    570     50.5    44.7   305119      535   42586        578       493
+WALK-FORWARD train early -> test late: chosen ['gap <= -0.2354', 'mins >= 575.0']
+   train {'n': 62, 'win': 69.4, 'sl': 27.4, 'net': 125804, 'per': 2029, 'dd': 14322}
+   TEST  {'n': 71, 'win': 54.9, 'sl': 43.7, 'net': 43053, 'per': 606, 'dd': 30688}   vs unfiltered test {'n': 461, 'win': 50.8, 'sl': 46.0, 'net': 107778, 'per': 234, 'dd': 62670}
+WALK-FORWARD train late -> test early: chosen ['prev_ret >= 1.1079', 'dcpr_w <= 0.2802']
+   train {'n': 64, 'win': 60.9, 'sl': 37.5, 'net': 81129, 'per': 1268, 'dd': 8696}
+   TEST  {'n': 70, 'win': 54.3, 'sl': 38.6, 'net': 83948, 'per': 1199, 'dd': 25609}   vs unfiltered test {'n': 460, 'win': 49.8, 'sl': 45.2, 'net': 201142, 'per': 437, 'dd': 52701}
+
+=== strategy2  trades 941  split 2026-07-10  BASE all {'n': 941, 'win': 51.3, 'sl': 44.0, 'net': 359735, 'per': 382, 'dd': 80770}  early 129/trade  late 633/trade
+tried 202 filters, passed both-halves rule: 14 | pure-noise passes per 96 tests: [5, 12, 12, 7, 8]
+                  filter  all_n  all_win  all_sl  all_net  all_per  all_dd  early_per  late_per
+prev_vol_ratio <= 1.1647    753     52.9    42.8   401303      533   60904        296       754
+     vol_ratio >= 0.4728    754     53.2    42.0   389928      517   47928        369       650
+           mins >= 575.0    818     52.0    43.4   382739      468   69851        215       708
+        d_adx >= 16.1934    737     52.0    43.1   376037      510   53020        266       745
+       range_x >= 0.9958    752     53.1    41.9   375211      499   53437        241       738
+       ema_gap <= 0.3148    753     51.4    44.1   372243      494   51926        310       669
+     nifty_ret <= 0.7728    753     51.4    43.7   366941      487   56395        253       696
+             tier >= 2.0    810     52.3    42.6   366809      453   59335        237       655
+              dow != Mon    762     52.6    42.9   362433      476   59913        223       727
+                st5 == 1    868     52.1    43.4   361687      417   73517        136       688
+prev_vol_ratio <= 0.8258    565     53.5    42.3   359325      636   56267        392       849
+     adx_slope <= 2.9123    753     51.8    43.7   344759      458   72202        198       706
+WALK-FORWARD train early -> test late: chosen ['adx5 >= 34.7992', 'vol_ratio >= 0.8877', 'range_x >= 0.9958']
+   train {'n': 61, 'win': 59.0, 'sl': 37.7, 'net': 77876, 'per': 1277, 'dd': 12370}
+   TEST  {'n': 85, 'win': 68.2, 'sl': 28.2, 'net': 110571, 'per': 1301, 'dd': 13233}   vs unfiltered test {'n': 473, 'win': 55.6, 'sl': 41.0, 'net': 299376, 'per': 633, 'dd': 36484}
+WALK-FORWARD train late -> test early: chosen ['dist_e21 <= -3.5305', 'nifty_ret <= 0.7728', 'st5 == 1']
+   train {'n': 61, 'win': 62.3, 'sl': 32.8, 'net': 141926, 'per': 2327, 'dd': 11790}
+   TEST  {'n': 56, 'win': 48.2, 'sl': 42.9, 'net': 8737, 'per': 156, 'dd': 22182}   vs unfiltered test {'n': 468, 'win': 47.0, 'sl': 47.0, 'net': 60358, 'per': 129, 'dd': 77651}
