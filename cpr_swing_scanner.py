@@ -349,6 +349,7 @@ def main() -> None:
     parser.add_argument("--out", default="data/cpr_swing_scanner.json")
     args = parser.parse_args()
 
+    # Add more NSE F&O instruments here with valid Dhan securityId values
     instruments = [
         {"symbol": "RELIANCE", "sector": "Energy", "securityId": "2885", "exchangeSegment": "NSE_EQ", "instrument": "EQUITY"},
         {"symbol": "ICICIBANK", "sector": "Banking", "securityId": "4963", "exchangeSegment": "NSE_EQ", "instrument": "EQUITY"},
@@ -393,7 +394,7 @@ def main() -> None:
         "mode": args.mode,
         "data_source": data_source,
         "holding_window_days": "1-3",
-        "max_positions": 2,
+        "max_positions": "ALL",
         "candidates": results,
     }
 
