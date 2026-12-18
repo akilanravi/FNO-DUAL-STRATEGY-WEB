@@ -274,6 +274,22 @@ def build(prov, uni, now, pos):
     pre = sorted(((sum(bd.values()), s, dr, why, bd) for s in fd if s not in INDICES for dr, why, bd in [stage2_prelim(fd[s], sect.get(SECTOR_OF.get(s, ""), {}).get("bias"), nret)]), key=lambda x: (-x[0], x[1]))
     held = {x["symbol"] for x in pos["open"]}; short = [p for p in pre if p[0] >= 45][:SHORTLIST]; short += [p for p in pre if p[1] in held and p not in short]
     events = json.loads(Path("data/events.json").read_text()) if Path("data/events.json").exists() else {}    # {"SYMBOL": "YYYY-MM-DD"} results/events you maintain
+    wl = []      # pre-market watchlist: previous completed day's close vs TODAY's CPR (built from yesterday's H/L/C) + weekly CPR, no 5m confirmation needed
+    for s, f in fd.items():
+        if s in INDICES: continue
+        g = {**f, "px": f["last_close"]}; dr, why, bd = stage2_prelim(g, sect.get(SECTOR_OF.get(s, ""), {}).get("bias"), nret); ce = dr == "CE"
+        sc = round(sum(bd.values()) / 80 * 100); rej = [why] if why else []        # 80 = max without 1-hour and option-liquidity points
+        if wide(g["dcpr"]) and g["dcpr"]["bc"] <= g["px"] <= g["dcpr"]["tc"]: rej.append("Trapped inside wide Daily CPR")
+        if wide(g["wk"]) and g["wk"]["bc"] <= g["px"] <= g["wk"]["tc"]: rej.append("Trapped inside wide Weekly CPR")
+        mn, mp = next_level(g, dr, True); nn, npz = next_level(g, dr)
+        if mp is not None and abs(mp - g["px"]) < 0.6 * g["atr"]: rej.append(f"No room: {mn} {mp:.2f} is within 0.6 daily ATR")
+        ev = events.get(s)
+        if ev and 0 <= (datetime.strptime(ev, "%Y-%m-%d").date() - now.date()).days <= 4: rej.append(f"Event/results on {ev}")
+        if rej: continue
+        wl.append({"symbol": s, "sector": SECTOR_OF.get(s, "Other"), "direction": dr, "score": sc, "status": "Strong" if sc >= 80 else ("Watch" if sc >= 70 else "Low"), "prev_close": round(g["px"], 2),
+                   "trigger": g["dcpr"]["tc" if ce else "bc"], "weekly_level": g["wk"]["tc" if ce else "bc"], "daily_cpr": g["dcpr"], "weekly_cpr": g["wk"], "cpr_type": "narrow" if g["dcpr"]["width_pct"] <= 0.35 else ("wide" if wide(g["dcpr"]) else "normal"),
+                   "next_level": {"name": nn, "price": npz}, "breakdown": {k: v for k, v in bd.items() if k not in ("h1_structure", "option_liquidity")}})
+    wl = sorted([w for w in wl if w["status"] != "Low"], key=lambda w: -w["score"])[:40]
     def deep(p):
         if live: time.sleep(0.2)
         return p, prov.candles(uni[p[1]], "60"), prov.candles(uni[p[1]], "5")
@@ -294,6 +310,9 @@ def build(prov, uni, now, pos):
                     "hard_rejects": rej, "price": round(px, 2), "breakdown": {k: {"pts": v, "max": MAXPTS[k]} for k, v in bd.items()}, "weekly_cpr": f["wk"], "daily_cpr": f["dcpr"],
                     "monthly_cpr": f["mo"], "daily": {"ema21": round(f["e21"], 2), "ema50": round(f["e50"], 2), "rsi": round(f["rsi"], 1), "adx": round(f["adx"], 1), "adx_rising": f["adx_up"],
                     "supertrend": f["st"], "atr": round(f["atr"], 2)}, "h1": h1i, "m5": m5s, "option": liq, "next_level": {"name": ln, "price": lp}})
+    lv = {r["symbol"]: r for r in res}
+    for w in wl:
+        r = lv.get(w["symbol"]); m5s = r and r["m5"]; w["live_state"] = "Waiting for today's 5m bars" if (m5s and m5s["bar_time"][:10] != now.strftime("%Y-%m-%d")) else ((m5s["setup"] + (" - READY" if m5s["ready"] else "")) if m5s else "not deep-checked"); w["live_price"] = r["price"] if r else None
     res.sort(key=lambda r: ({"Strong": 0, "Watch": 1, "Reject": 2}[r["status"]], -r["score"]))
     pos = manage(pos, res, fd, prov, uni, now); slots = MAX_POS - len(pos["open"]); held = {x["symbol"] for x in pos["open"]}
     for r in res:
@@ -303,7 +322,7 @@ def build(prov, uni, now, pos):
             if slots > 0 and now.hour * 60 + now.minute < 15 * 60 + 10:
                 pos["open"].append({"symbol": r["symbol"], "direction": r["direction"], "entry": m5s["entry"], "sl": m5s["sl"], "t1": m5s["t1"], "t2": m5s["t2"], "score": r["score"],
                                     "opened": now.strftime("%Y-%m-%d %H:%M"), "alerts": [], "price": r["price"], "pnl_pct": 0.0, "days": 1}); slots -= 1
-    return {"market": {"bias": mkt, "indices": market}, "sectors": sect, "universe": len(uni) - len(INDICES), "scanned": len(fd) - len(market), "shortlist": len(short), "candidates": res, "positions": pos}
+    return {"market": {"bias": mkt, "indices": market}, "sectors": sect, "universe": len(uni) - len(INDICES), "scanned": len(fd) - len(market), "shortlist": len(short), "candidates": res, "watchlist": wl, "positions": pos}
 
 def manage(pos, res, fd, prov, uni, now):          # Stage 4 exits from the PDF table
     by = {r["symbol"]: r for r in res}; keep = []
