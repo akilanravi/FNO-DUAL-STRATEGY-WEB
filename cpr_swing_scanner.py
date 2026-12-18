@@ -466,9 +466,19 @@ def update_log(out, now, state, tgt):
                     o = r["option"]; td["signals"].append({"time": now.strftime("%H:%M"), "symbol": r["symbol"], "direction": r["direction"], "grade": m.get("grade"), "score": r["score"], "status": r["status"],
                         "entry": m["entry"], "sl": m["sl"], "t1": m["t1"], "t2": m["t2"], "confirm_time": m["confirm_time"], "slot": r.get("slot"),
                         "option": {k: o.get(k) for k in ("expiry", "strike", "moneyness", "premium", "bid", "ask", "delta", "theta", "iv", "spread_pct", "oi", "volume", "rating", "prem_sl", "prem_t1", "prem_t2", "prem_risk_pct")} if o.get("ok") else None})
+            # every confirmation candle seen today among the deep-checked stocks - tradable or not - so the Daily report can count them morning to evening
+            cf = td.setdefault("confs", []); ck = {(x["symbol"], x["direction"], x["confirm_time"]): x for x in cf}; tag = now.strftime("%d %b")
+            for r in out["candidates"]:
+                m = r["m5"]
+                if not (m and m.get("confirm_time") and str(m["confirm_time"]).startswith(tag)): continue
+                key = (r["symbol"], r["direction"], m["confirm_time"]); tradable = bool(m.get("ready") and r["status"] != "Reject")
+                why = "" if tradable else (r["hard_rejects"][0] if r.get("hard_rejects") else (m.get("note") or m.get("setup") or ""))[:140]
+                if key in ck: ck[key]["tradable"] = ck[key]["tradable"] or tradable; ck[key]["state"] = m.get("setup"); ck[key]["why"] = "" if ck[key]["tradable"] else why; continue
+                cf.append({"time": now.strftime("%H:%M"), "symbol": r["symbol"], "direction": r["direction"], "confirm_time": m["confirm_time"], "grade": m.get("grade"), "passed": m.get("passed"),
+                           "state": m.get("setup"), "tradable": tradable, "why": why, "score": r["score"]})
         cl = [p for p in out["positions"]["closed"] if str(p.get("closed", "")).startswith(today)]
         td["summary"] = {"market": out["market"]["bias"], "scanned": out["scanned"], "signals": len(td["signals"]), "grade_a": sum(x["grade"] == "A" for x in td["signals"]), "grade_b": sum(x["grade"] == "B" for x in td["signals"]),
-                         "open_positions": len(out["positions"]["open"]), "closed_today": len(cl), "closed_pnl_pct": round(sum(p.get("pnl_pct", 0) for p in cl), 2), "updated": now.strftime("%H:%M"), "state": state}
+                         "open_positions": len(out["positions"]["open"]), "confirmations": len(td.get("confs", [])), "tradable": sum(bool(x["tradable"]) for x in td.get("confs", [])), "closed_today": len(cl), "closed_pnl_pct": round(sum(p.get("pnl_pct", 0) for p in cl), 2), "updated": now.strftime("%H:%M"), "state": state}
     for k in sorted(days)[:-20]: days.pop(k)
     LOGF.parent.mkdir(exist_ok=True); LOGF.write_text(json.dumps(log, default=str)); return {k: days[k] for k in sorted(days)[-12:]}
 
