@@ -3,7 +3,7 @@ name: CPR Swing Scanner (1-3D F&O) - Live
 on:
   schedule:
     # Live loop: re-scans right after every 5-minute bar closes and pushes docs/cpr_swing_scanner.json
-    # job 1 starts 08:40 IST (03:10 UTC) -> hands over ~12:30 IST; job 2 starts 12:30 IST (07:00 UTC) -> stops at 15:35 IST
+    # job 1 starts 08:40 IST (03:10 UTC) -> hands over ~12:30 IST; job 2 starts 12:30 IST (07:00 UTC) -> runs to 15:35 IST, then builds the next-day watchlist until ~16:05 IST
     - cron: "10 3 * * 1-5"
     - cron: "0 7 * * 1-5"
   workflow_dispatch:
@@ -45,7 +45,7 @@ jobs:
           if [ "$RUN_MODE" = "once" ]; then
             python -u cpr_swing_scanner.py --mode once --out data/cpr_swing_scanner.json
             git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add -f data/cpr_swing_scanner.json data/cpr_swing_positions.json docs/cpr_swing_scanner.json
+            git add -f data/cpr_swing_scanner.json data/cpr_swing_positions.json data/cpr_swing_day_log.json docs/cpr_swing_scanner.json
             git diff --staged --quiet || (git commit -m "chore(cpr-swing): manual scan" && git pull --rebase -X theirs && git push)
           else
             python -u cpr_swing_scanner.py --mode live --loop --max-min 230 --out data/cpr_swing_scanner.json
