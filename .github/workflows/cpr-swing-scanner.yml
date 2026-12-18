@@ -1,0 +1,59 @@
+name: CPR Swing Scanner (1-3D F&O)
+
+on:
+  schedule:
+    # 03:15 UTC = 08:45 IST (pre-market scan)
+    - cron: "15 3 * * 1-5"
+    # 04:00 UTC = 09:30 IST (post-open confirmation)
+    - cron: "0 4 * * 1-5"
+    # 09:45 UTC = 15:15 IST (EOD swing hold/exit check)
+    - cron: "45 9 * * 1-5"
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "Scan mode (premarket | intraday | eod)"
+        required: false
+        default: "intraday"
+
+permissions:
+  contents: write
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          if [ -f requirements.txt ]; then pip install -r requirements.txt; fi
+          pip install pandas numpy
+
+      - name: Run CPR Swing Scanner
+        env:
+          SCAN_MODE: ${{ github.event.inputs.mode || 'intraday' }}
+          DHAN_CLIENT_ID: ${{ secrets.DHAN_CLIENT_ID }}
+          DHAN_ACCESS_TOKEN: ${{ secrets.DHAN_ACCESS_TOKEN }}
+        run: |
+          mkdir -p data
+          python cpr_swing_scanner.py --mode "$SCAN_MODE" --out data/cpr_swing_scanner.json
+
+      - name: Commit updated scanner JSON
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/cpr_swing_scanner.json
+          if git diff --staged --quiet; then
+            echo "No scanner changes to commit."
+          else
+            git commit -m "chore(cpr-swing): update scanner output (${SCAN_MODE:-auto})"
+            git push
+          fi
