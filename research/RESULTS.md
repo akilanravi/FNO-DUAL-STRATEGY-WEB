@@ -66,3 +66,9 @@ Conclusion: CPR alone does not make money in the underlying or in modelled premi
 Underlying P&L, Rs 1L capital, 0.5% risk: swing 1-3d -19,818 (458 trades) | intraday entry<=15:05 -26,622 (950) | entry<=14:00 -16,669 (687) | entry<=14:00 1R/2R -20,492 | entry<=11:30 1R/2R -14,129 (599).
 Modelled option premium (Rs 20k/trade): swing ATM -2.69L | intraday entry<=15:05 -3.62L | entry<=14:00 -1.86L | entry<=11:30 1R/2R -1.55L (PF 0.86). Every variant negative; the late half (Jul-Dec) is worse than the early half for intraday.
 Conclusion: intraday does not fix CPR Swing. Live scanner left as 1-3 day swing watchlist. Knobs INTRADAY_EXIT_MIN / ENTRY_LAST_MIN / T1R / T2R in cpr_swing_backtest.py default to the live swing rules.
+
+## CPR Swing signals managed with Strategy 2's stop/target rules (research/cpr_s2_exits.py)
+S2 rules replicated from the engine: stop = 2-bar swing -/+ 0.55xATR tightened x0.75 and capped at 0.50% (VWAP/Supertrend caps not replicated), tier target 0.45/0.55/0.70/0.85%, 1:1 RR break-even + 1.2xATR trail, 0.30% pre-target trail, post-target lock 50% + 1xATR trail, EOD 15:15, entries until 14:15. Same CPR entry signals.
+- Underlying: 2,809 trades, win 26.6%, -Rs 79,125, DD Rs 79,400 (early -46.7k, late -32.5k). Entry<=11:30: -54,893. Fixed 0.70% target: -76,629. Entry<=15:05: -86,448.
+- Modelled ATM premium (Rs 20k/trade): -Rs 15.2L, PF 0.51 (many more trades, each paying spread + charges).
+Worse than CPR's own 1-3 day rules (-19.8k underlying). S2's exits work for S2's entries, not for CPR entries. Nothing adopted.
