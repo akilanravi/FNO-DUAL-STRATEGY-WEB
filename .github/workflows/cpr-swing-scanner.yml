@@ -45,7 +45,8 @@ jobs:
           if [ "$RUN_MODE" = "once" ]; then
             python -u cpr_swing_scanner.py --mode once --out data/cpr_swing_scanner.json
             git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add -f data/cpr_swing_scanner.json data/cpr_swing_positions.json data/cpr_swing_day_log.json docs/cpr_swing_scanner.json
+            python -c "import cpr_swing_scanner as s; s.refresh_mix(lambda *a: 0)" || true
+            git add -f data/cpr_swing_scanner.json data/cpr_swing_positions.json data/cpr_swing_day_log.json docs/cpr_swing_scanner.json docs/cpr_mix.json docs/mix_s1_cpr_trades.csv docs/mix_s2_cpr_trades.csv docs/cpr_alone_trades.csv data/cpr_alone_1y.json data/symbol_files.json
             git diff --staged --quiet || (git commit -m "chore(cpr-swing): manual scan" && git pull --rebase -X theirs && git push)
           else
             python -u cpr_swing_scanner.py --mode live --loop --max-min 230 --out data/cpr_swing_scanner.json

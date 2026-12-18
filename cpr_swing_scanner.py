@@ -57,8 +57,8 @@ def adx(df, n=14):
 def supertrend(df, n=10, mult=3.0):
     atr = wilder(true_range(df), n).to_numpy(); hl2 = ((df["high"] + df["low"]) / 2).to_numpy(); c = df["close"].to_numpy()
     ub, lb = hl2 + mult * atr, hl2 - mult * atr; d = np.ones(len(c)); fu, fl = ub.copy(), lb.copy()
-    for i in range(1, len(c)):
-        if np.isnan(atr[i]): continue
+    first = int(np.argmax(~np.isnan(atr))) if (~np.isnan(atr)).any() else len(c)       # bands start at the first bar that has an ATR (a NaN seed froze the trend at +1 forever)
+    for i in range(first + 1, len(c)):
         fu[i] = ub[i] if (ub[i] < fu[i - 1] or c[i - 1] > fu[i - 1]) else fu[i - 1]
         fl[i] = lb[i] if (lb[i] > fl[i - 1] or c[i - 1] < fl[i - 1]) else fl[i - 1]
         d[i] = 1 if c[i] > fu[i - 1] else (-1 if c[i] < fl[i - 1] else d[i - 1])
@@ -561,10 +561,23 @@ def manage(pos, res, fd, prov, uni, now):          # Stage 4 exits from the PDF 
     pos["open"], pos["closed"] = keep, pos["closed"][-60:]; return pos
 
 
+PUBLISH_FILES = ["data/cpr_swing_scanner.json", "data/cpr_swing_positions.json", "data/cpr_swing_day_log.json", "docs/cpr_swing_scanner.json",
+                 "docs/cpr_mix.json", "docs/mix_s1_cpr_trades.csv", "docs/mix_s2_cpr_trades.csv", "docs/cpr_alone_trades.csv", "data/cpr_alone_1y.json", "data/symbol_files.json"]
+
+
+def refresh_mix(run):
+    """Rebuild the S1+CPR / S2+CPR / CPR-alone paper tabs from the latest docs/data.json (the S1/S2 engine commits it every 5 minutes)."""
+    try:
+        run("git", "pull", "--rebase", "--autostash", "-X", "theirs")            # the checkout can be hours old in a long live loop
+        import cpr_mix_builder; cpr_mix_builder.build(verbose=False)
+    except Exception as e: print("[mix] skipped:", repr(e))
+
+
 def publish():
     run = lambda *a: subprocess.run(list(a), check=False).returncode
     run("git", "config", "user.name", "github-actions[bot]"); run("git", "config", "user.email", "41898282+github-actions[bot]@users.noreply.github.com")
-    run("git", "add", "-f", "data/cpr_swing_scanner.json", "data/cpr_swing_positions.json", "data/cpr_swing_day_log.json", "docs/cpr_swing_scanner.json")
+    refresh_mix(run)
+    run("git", "add", "-f", *PUBLISH_FILES)
     if run("git", "diff", "--staged", "--quiet"):
         run("git", "commit", "-m", "chore(cpr-swing): live update")
         for _ in range(3):
