@@ -68,6 +68,11 @@ jobs:
           # S1/S2 = exact copy of the Pine indicator logic; S3 enters at the next candle open (like Pine)
           S12_SIGNAL_MODEL: "pine"
           S3_NEXT_CANDLE_ENTRY: "true"
+          # quality filters (research/RESULTS.md): S1+S2 signal-bar volume >= 0.5x avg; S2 also no entry before 09:30 and previous-day volume <= 1.17x avg
+          QUALITY_FILTERS: "true"
+          QF_VOL_MIN: "0.5"
+          QF_S2_MIN_ENTRY_MINS: "570"
+          QF_S2_PREV_VOL_MAX: "1.17"
           LIVE_SCAN_OFFSET_SEC: "3"
           LIVE_LOOP_MAX_MIN: "215"
           BACKTEST_DAYS: ${{ github.event.inputs.backtest_days || '365' }}

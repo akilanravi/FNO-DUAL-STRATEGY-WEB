@@ -237,13 +237,13 @@
   </header>
 
   <div class="controls" id="strategyTabs">
-    <button class="tab-btn first-sig-tab active" data-key="github_signals">GitHub Signals (Live / Feed)</button>
+    <button class="tab-btn first-sig-tab active" data-key="strategy2">★ MAIN: Strategy 2 (Anti-SL) + Volume + 09:30 + Prev-day Vol</button>
+    <button class="tab-btn first-sig-tab" data-key="strategy1">2nd: Strategy 1 (Trend-Day) + Volume</button>
+    <button class="tab-btn" data-key="github_signals">GitHub Signals (Live / Feed)</button>
     <button class="tab-btn first-sig-tab" data-key="cpr_swing">CPR Swing (1-3D)</button>
     <button class="tab-btn mix-tab" data-key="cpr_alone">CPR Swing - 1Y Paper</button>
-    <button class="tab-btn" data-key="strategy1">Strategy 1 (Trend-Day)</button>
-    <button class="tab-btn" data-key="strategy2">Strategy 2 (Anti-SL)</button>
-    <button class="tab-btn mix-tab" data-key="mix_s1">S1 + CPR</button>
     <button class="tab-btn mix-tab" data-key="mix_s2">S2 + CPR</button>
+    <button class="tab-btn mix-tab" data-key="mix_s1">S1 + CPR</button>
     <button class="tab-btn" data-key="strategy3">Strategy 3 (SMC)</button>
     <button class="tab-btn" data-key="combo:S1_S2">Combo S1 + S2</button>
     <button class="tab-btn" data-key="combo:S2_S3">Combo S2 + S3</button>
@@ -492,7 +492,7 @@ const MAX_PER_STOCK_1Y = 5;
 const ALL1Y_PAGE_SIZE = 50;
 
 let rawData = null;
-let activeKey = "github_signals";
+let activeKey = "strategy2";
 let availableMonths = [];
 let selectedDate = null;
 let all1yPage = 1;

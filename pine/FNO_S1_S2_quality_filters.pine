@@ -1,0 +1,41 @@
+//@version=6
+// ============================================================================================
+// Quality filters for Strategy 1 and Strategy 2 - same rules as scanner_engine_time_filtered.py
+// (QUALITY_FILTERS=true). Paste the block below into your S1/S2 master strategy, then AND the
+// result into the signal conditions (the repo does not contain your S1/S2 Pine script, so I
+// could not edit it for you).
+//
+//   S1 : qfVolOk
+//   S2 : qfVolOk and qfTimeOkS2 and qfPrevVolOkS2
+//
+// Example (use your own variable names):
+//   sigCE_S1 = <your S1 CE condition> and qfOnS1 and qfVolOk
+//   sigCE_S2 = <your S2 CE condition> and qfVolOk and qfTimeOkS2 and qfPrevVolOkS2
+//   (the signal is evaluated on the CLOSED signal bar; the trade enters at the next bar's open)
+//
+// 1-year backtest of the real paper trades (research/RESULTS.md):
+//   S1 + volume                      : 718 of 921 trades kept, SL rate 45.6% -> 43.7%, max drawdown 62,670 -> 44,477
+//   S2 + volume + 09:30 + prev vol   : 556 of 941 trades kept, SL rate 44.0% -> 40.5%, max drawdown 80,770 -> 46,708
+// Chosen after looking at this year's data: expect smaller gains going forward. Paper trade first.
+// ============================================================================================
+indicator("S1/S2 quality filters (snippet)", overlay=true)
+
+useQF          = input.bool(true,  "Quality filters ON", group="Quality filters")
+qfVolMin       = input.float(0.5,  "Signal bar volume >= x * previous-20-bar average", minval=0, step=0.05, group="Quality filters")
+qfS2MinEntry   = input.int(570,    "S2: entry bar start >= minutes after midnight (570 = 09:30)", group="Quality filters")
+qfS2PrevVolMax = input.float(1.17, "S2: previous-day volume <= x * average of the 20 days before it", minval=0, step=0.01, group="Quality filters")
+
+// 1) volume of the signal bar vs the 20 bars BEFORE it (ignored when the feed has no volume)
+volPrevAvg = ta.sma(volume, 20)[1]
+qfVolOk    = not useQF or volume == 0 or na(volPrevAvg) or volPrevAvg <= 0 or volume >= qfVolMin * volPrevAvg
+
+// 2) S2 only: the ENTRY bar (= next bar) must start at or after 09:30 exchange time
+qfTimeOkS2 = not useQF or (hour * 60 + minute + timeframe.in_seconds() / 60) >= qfS2MinEntry
+
+// 3) S2 only: previous COMPLETED day's volume vs the average of the 20 days before that day
+[pdVol, pdAvg] = request.security(syminfo.tickerid, "D", [volume[1], ta.sma(volume, 20)[2]], lookahead=barmerge.lookahead_on)
+prevVolRatio     = not na(pdVol) and not na(pdAvg) ? pdVol / math.max(pdAvg, 1.0) : na
+qfPrevVolOkS2    = not useQF or na(prevVolRatio) or qfS2PrevVolMax <= 0 or prevVolRatio <= qfS2PrevVolMax
+
+// quick visual check: green = S2 filters pass, orange = only the S1 volume filter passes
+bgcolor(qfVolOk and qfTimeOkS2 and qfPrevVolOkS2 ? color.new(color.green, 92) : qfVolOk ? color.new(color.orange, 94) : na)

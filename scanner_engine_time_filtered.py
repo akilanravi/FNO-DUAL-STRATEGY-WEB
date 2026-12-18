@@ -135,6 +135,12 @@ USE_VOL            = _env_bool("USE_VOL", True)
 VOL_MULT           = _env_float("VOL_MULT", 1.1)
 USE_CPR            = _env_bool("USE_CPR", True)
 
+# Quality filters from the 2026-12-18 one-year backtests (research/RESULTS.md). They only drop signals; set QUALITY_FILTERS=false to switch them all off.
+QF_ON                = _env_bool("QUALITY_FILTERS", True)
+QF_VOL_MIN           = _env_float("QF_VOL_MIN", 0.5)              # S1 + S2: signal bar volume >= 0.5 x its previous-20-bar average
+QF_S2_MIN_ENTRY_MINS = _env_int("QF_S2_MIN_ENTRY_MINS", 570)      # S2: entry bar must start at or after 09:30 (570 minutes)
+QF_S2_PREV_VOL_MAX   = _env_float("QF_S2_PREV_VOL_MAX", 1.17)     # S2: previous day's volume <= 1.17 x the average of the 20 days before it
+
 SWING_LEN          = 5
 FVG_MIN_ATR        = 0.35
 PD_LOOKBACK        = 100
@@ -691,6 +697,15 @@ def prepare_symbol_df(df: pd.DataFrame) -> pd.DataFrame:
 
     has_vol = df["volume"].sum() > 0
     df["has_vol"] = has_vol
+
+    # quality-filter inputs (no look-ahead: bar volume vs the 20 bars BEFORE it, previous COMPLETED day vs the 20 days before that)
+    vma_prev = df["volume"].rolling(20, min_periods=5).mean().shift(1)
+    df["qf_vol_ratio"] = df["volume"] / vma_prev.where(vma_prev > 0)
+    _dv = df.groupby("date")["volume"].sum(); _dd, _vv = list(_dv.index), _dv.to_numpy(float); _pr = {}
+    for _k, _d in enumerate(_dd):
+        _base = _vv[max(0, _k - 21):_k - 1] if _k >= 6 else []
+        _pr[_d] = float(_vv[_k - 1] / max(np.mean(_base), 1.0)) if len(_base) else np.nan
+    df["qf_prev_vol_ratio"] = df["date"].map(_pr)
     if has_vol:
         df["vol_sma"] = df["volume"].rolling(20).mean()
         hlc3 = (df["high"] + df["low"] + df["close"]) / 3.0
@@ -1430,6 +1445,7 @@ def extract_pine_s12_events(sym: str, df_prep: pd.DataFrame, lot_size: int, stra
     rsis, ema9s, ema20s = df_prep["rsi"].to_numpy(), df_prep["ema9"].to_numpy(), df_prep["ema20"].to_numpy()
     vwaps, chops, bsf = df_prep["vwap"].to_numpy(), df_prep["chop"].to_numpy(), df_prep["bars_since_flip"].to_numpy()
     vsma = df_prep["vol_sma"].to_numpy()
+    qf_vr, qf_pv = df_prep["qf_vol_ratio"].to_numpy(float), df_prep["qf_prev_vol_ratio"].to_numpy(float)
     cpr_t, cpr_b = df_prep["cpr_top"].to_numpy(), df_prep["cpr_bot"].to_numpy()
     htf_d, htf_e, htf_c = df_prep["conf_st_dir"].to_numpy(), df_prep["conf_ema"].to_numpy(), df_prep["conf_close"].to_numpy()
     n_bull, n_bear = df_prep["nifty_bull"].fillna(False).to_numpy(), df_prep["nifty_bear"].fillna(False).to_numpy()
@@ -1511,6 +1527,17 @@ def extract_pine_s12_events(sym: str, df_prep: pd.DataFrame, lot_size: int, stra
             htf_bear = (not PINE_USE_HTF) or np.isnan(htf_c[i]) or (htf_d[i] > 0 and htf_c[i] < htf_e[i])
 
             time_ok = (hhmm <= PINE_LAST_ENTRY_HHMM) and (not is_eod) and (mins_open >= 5)                       and not (PINE_USE_BLOCKLIST and hm_str in blocked)
+
+            if QF_ON:
+                qv = qf_vr[i]
+                if QF_VOL_MIN > 0 and vols[i] > 0 and not np.isnan(qv) and qv < QF_VOL_MIN:
+                    time_ok = False
+                if not is_s1:
+                    if (dt.hour * 60 + dt.minute + 5) < QF_S2_MIN_ENTRY_MINS:        # entry bar = next bar
+                        time_ok = False
+                    pv = qf_pv[i]
+                    if QF_S2_PREV_VOL_MAX > 0 and not np.isnan(pv) and pv > QF_S2_PREV_VOL_MAX:
+                        time_ok = False
 
             shd_ce = shd_pe = True
             if not is_s1:
