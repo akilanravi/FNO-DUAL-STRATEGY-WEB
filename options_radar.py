@@ -1,5 +1,5 @@
 """Options Strategy Radar: reads the live Dhan option chain, works out the market view (bullish / bearish / neutral / volatile)
-and ranks the option strategies with real strikes, premiums, breakevens, max loss, POP and greeks. A guide, not an entry signal; not backtested.
+and ranks option BUYING strategies with real strikes, premiums, breakevens, max loss, POP and greeks. A guide, not an entry signal; not backtested.
 
 Output (folder radar_out/, force-pushed as ONE commit to the branch "radar-data", so main gets no extra commits and Pages does not rebuild):
   radar.json   one row per symbol (screener)      s/<SYMBOL>.json   full detail per symbol
@@ -206,28 +206,23 @@ def market_view(spot, hist, pcr, sup, res, iv, hv, term_iv, dte, pcr_base=None):
 
 
 # ---------------- strategies ----------------
-NAMES = {"long_call": ("Long Call", "bullish", "Only for a fast, strong rise. Time decay works against it."),
-         "covered_call": ("Covered Call", "bullish", "For shares you already hold: earn premium, upside is capped."), "long_put": ("Long Put", "bearish", "Only for a fast, strong fall. Time decay works against it."),
-         "bear_call": ("Bear Call Spread", "bearish", "Earns if price stays below the sold call. Loss is limited."), "protective_put": ("Protective Put", "bearish", "Insurance for shares you already hold."),
-         "iron_condor": ("Iron Condor", "neutral", "Earns if price stays between the two sold strikes. Loss is limited."), "iron_fly": ("Iron Butterfly", "neutral", "Earns most if price stays near ATM. Loss is limited."),
-         "short_strangle": ("Short Strangle", "neutral", "Big credit, but the loss has NO limit."), "short_straddle": ("Short Straddle", "neutral", "Biggest credit, but the loss has NO limit."),
-         "long_straddle": ("Long Straddle", "volatile", "Earns on a big move either way. Best when IV is low."), "long_strangle": ("Long Strangle", "volatile", "Cheaper than a straddle, needs a bigger move.")}
+# Option BUYER only (user's rule, 2026-12-19): no strategy here sells an option, so the most you can lose is the premium paid.
+NAMES = {"long_call": ("Buy ATM Call", "bullish", "For a fast rise. You can lose only the premium."), "itm_call": ("Buy ITM Call", "bullish", "Costs more, but moves more with the stock and loses less to time."),
+         "long_put": ("Buy ATM Put", "bearish", "For a fast fall. You can lose only the premium."), "itm_put": ("Buy ITM Put", "bearish", "Costs more, but moves more with the stock and loses less to time."),
+         "long_straddle": ("Buy Straddle (CE + PE)", "volatile", "Earns on a big move either way. Best when IV is low."), "long_strangle": ("Buy Strangle (OTM CE + PE)", "volatile", "Cheaper than a straddle, needs a bigger move.")}
 RANK = {"recommended": 0, "viable": 1, "caution": 2, "avoid": 3}
 
 
-def fit(key, grp, v, reg):
-    if key in ("short_straddle", "short_strangle"):
-        if v != "neutral": return "avoid", "Unlimited loss and the view is not neutral"
-        return "caution", "Unlimited loss: use Iron Condor / Butterfly instead"
+def fit(key, grp, v, reg, days):
     if grp == v:
-        if key in ("covered_call", "protective_put"): return "viable", "Only if you hold the shares"
-        if key in ("long_call", "long_put") and reg == "rich": return "viable", "Premium is expensive: only for a fast move"
-        if grp == "neutral" and reg == "cheap": return "caution", "Premium is too low to sell"
-        return "recommended", f"Fits the {v} view"
-    if {grp, v} == {"bullish", "bearish"}: return ("viable", "Insurance for shares you hold") if key == "protective_put" else ("avoid", "Against the current view")
-    if grp == "neutral": return ("avoid", "A big move is possible") if v == "volatile" else (("viable", "Backup if the move stalls") if reg == "rich" else ("caution", "Needs a sideways market"))
-    if grp == "volatile": return ("viable", "Premium is cheap") if reg == "cheap" else ("caution", "Needs a big move to cover the premium")
-    return "caution", "No clear direction yet"
+        if days < 1.5: return "caution", "Expiry is too near: the premium can go to zero fast"
+        if key == "long_strangle": return "viable", "Needs a bigger move than the straddle"
+        itm = key.startswith("itm")
+        if reg == "rich": return ("recommended", f"Fits the {v} view; premium is expensive, so ITM is safer") if itm else ("caution", "Premium is expensive: ITM is safer")
+        return ("viable", "Safer choice with the same view") if itm else ("recommended", f"Fits the {v} view")
+    if {grp, v} == {"bullish", "bearish"}: return "avoid", "Against the current view"
+    if grp == "volatile": return ("viable", "Premium is cheap") if reg == "cheap" and days >= 1.5 else ("caution", "Needs a big move to cover the premium")
+    return ("avoid", "Sideways market: time decay hurts the buyer") if v == "neutral" else ("caution", "No clear direction yet")
 
 
 def strategies(spot, grid, t, atm_iv, v, reg):
@@ -235,14 +230,9 @@ def strategies(spot, grid, t, atm_iv, v, reg):
     sigma = atm_iv / 100 * math.sqrt(t); em = spot * sigma                              # one standard deviation to expiry
     near = lambda x, pool: min(pool, key=lambda k: abs(k - x)) if pool else None
     up, dn = [k for k in ks if k > atm], [k for k in ks if k < atm]
-    width = max(.6 * em, .0075 * spot)                                                   # spread width grows with volatility and time
-    cs, ps = near(atm + width, up), near(atm - width, dn)                                # wings of the iron butterfly
-    ce1, pe1 = near(spot + .8 * em, up), near(spot - .8 * em, dn)                        # sold strikes about 0.8 sigma away
-    ce2 = near(ce1 + .4 * em, [k for k in up if k > ce1]) if ce1 else None; pe2 = near(pe1 - .4 * em, [k for k in dn if k < pe1]) if pe1 else None
-    eq = ("BUY", "EQ", spot); B, S = "BUY", "SELL"
-    plan = {"long_call": [(B, "CE", atm)], "covered_call": [eq, (S, "CE", ce1)], "long_put": [(B, "PE", atm)], "bear_call": [(S, "CE", ce1), (B, "CE", ce2)],
-            "protective_put": [eq, (B, "PE", pe1)], "iron_condor": [(B, "PE", pe2), (S, "PE", pe1), (S, "CE", ce1), (B, "CE", ce2)], "iron_fly": [(B, "PE", ps), (S, "PE", atm), (S, "CE", atm), (B, "CE", cs)],
-            "short_strangle": [(S, "PE", pe1), (S, "CE", ce1)], "short_straddle": [(S, "PE", atm), (S, "CE", atm)], "long_straddle": [(B, "PE", atm), (B, "CE", atm)], "long_strangle": [(B, "PE", pe1), (B, "CE", ce1)]}
+    ce1, pe1 = near(spot + .5 * em, up), near(spot - .5 * em, dn)                        # OTM strikes of the strangle
+    ic, ip = near(spot - .6 * em, dn), near(spot + .6 * em, up); B, S = "BUY", "SELL"     # ITM strikes, delta about 0.7
+    plan = {"long_call": [(B, "CE", atm)], "itm_call": [(B, "CE", ic)], "long_put": [(B, "PE", atm)], "itm_put": [(B, "PE", ip)], "long_straddle": [(B, "PE", atm), (B, "CE", atm)], "long_strangle": [(B, "PE", pe1), (B, "CE", ce1)]}
     out = []
     for key, spec in plan.items():
         if any(k is None for _, _, k in spec): continue
@@ -259,13 +249,12 @@ def strategies(spot, grid, t, atm_iv, v, reg):
         if any(l["price"] <= 0 for l in legs): continue
         r = evaluate(legs, spot, sigma)
         if (r["max_profit"] is not None and r["max_profit"] <= 0) or (r["max_loss"] is not None and r["max_loss"] <= 0): continue      # old / crossed quotes: not a real price
-        name, grp, why = NAMES[key]; f, note = fit(key, grp, v, reg)
+        name, grp, why = NAMES[key]; f, note = fit(key, grp, v, reg, t * 365)
         if wide and f in ("recommended", "viable"): f, note = "caution", "Wide bid/ask spread: hard to fill at this price"
         net = sum((1 if l["action"] == S else -1) * l["price"] for l in legs if l["type"] != "EQ")
         out.append(dict(key=key, name=name, group=grp, why=why, fit=f, note=note, legs=legs, net=round(net, 2), stale=stale, wide=wide,
                         greeks=dict(delta=round(g[0], 3), gamma=round(g[1], 5), theta=round(g[2], 3), vega=round(g[3], 3)), **r))
-    prefer = {"bullish": "long_call", "bearish": "long_put", "neutral": "iron_condor", "volatile": "long_straddle"}[v]
-    return sorted(out, key=lambda s: (RANK[s["fit"]], s["key"] != prefer, s["group"] != v))
+    return sorted(out, key=lambda s: (RANK[s["fit"]], s["group"] != v))
 
 
 def analyze(inst, expiry, spot, grid, hist, term_iv, now, pcr_base=None):
