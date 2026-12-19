@@ -13,6 +13,7 @@ import argparse, io, json, math, os, re, subprocess, tempfile, time
 from datetime import datetime, timedelta
 from pathlib import Path
 import pytz, requests
+import option_gap
 
 IST = pytz.timezone("Asia/Kolkata")
 BASE = "https://api.dhan.co/v2"
@@ -353,6 +354,8 @@ class Radar:
         f = OUT / "radar.json"
         try: self.rows = {r["symbol"]: r for r in json.loads(f.read_text())["rows"]}
         except Exception: self.rows = {}
+        try: self.gap = json.loads((OUT / "gap.json").read_text())
+        except Exception: self.gap = {}
         self.logs, self.live = {f.stem: json.loads(f.read_text()) for f in sorted(LOG.glob("*.json"))}, False
 
     def new_day(self, now):
@@ -394,6 +397,8 @@ class Radar:
         if not self.closes(inst, now): return False                                                  # no trend data: keep the previous result instead of guessing
         x = sorted(r["pcr"] for r in self.rows.values() if not r["index"] and r["pcr"]); base = None if inst["ins"] == "INDEX" else (x[len(x) // 2] if len(x) >= 10 else .55)
         got = [(e, *chain_of(inst, e)) for e in ex]; term = atm_iv_of(*got[-1][1:]) if len(got) > 1 else None
+        m_ = now.hour * 60 + now.minute
+        if self.loop and 570 <= m_ <= 915: option_gap.record(self.gap, str(now.date()), s, got[-1][2] if got[-1][1] else {}, got[-1][1])      # real bid/ask gap for Strategy 1 and 2
         res = [r for e, sp, g in got if (r := analyze(inst, e, sp, g, self.hist[s], term if e != ex[-1] else None, now, base))]
         if not res: return False
         if s == "NIFTY": self.live = self.live or abs(res[0]["spot"] / self.hist[s][-1] - 1) > 1e-6              # price equals the last close = exchange holiday: record nothing
@@ -423,6 +428,7 @@ class Radar:
         (OUT / "track.json").write_text(json.dumps(scoreboard(self.logs), separators=(",", ":")))
         (OUT / "hist.json").write_text(json.dumps({"key": self.hkey, "hist": {s: h for s, h in self.hist.items() if h}}, separators=(",", ":")))
         print(f"[{at:%H:%M:%S}] refreshed={n} failed={len(bad)} {bad[:8]} total={len(self.rows)}/{len(self.uni)} api={STATS}", flush=True)
+        if self.loop and self.live and self.gap: (OUT / "gap.json").write_text(json.dumps(option_gap.shrink(self.gap, str(at.date())), separators=(",", ":")))
         if push: publish()
 
 

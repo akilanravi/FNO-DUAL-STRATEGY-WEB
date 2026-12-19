@@ -570,6 +570,7 @@ def calc_indian_option_charges(buy_val: float, sell_val: float) -> dict:
 #  - buy at the ask, sell at the bid: OPT_SPREAD_PCT of the premium for buy + sell together
 OPT_DTE        = _env_float("OPT_DTE", 15.0)
 OPT_SPREAD_PCT = _env_float("OPT_SPREAD_PCT", 1.0)
+USE_SMALL_GAP  = _env_bool("USE_SMALL_GAP", True)
 
 
 def calc_atm_option_leg(
@@ -1767,14 +1768,15 @@ def extract_events_for_strategy(sym: str, df_prep: pd.DataFrame, lot_size: int, 
     return extract_symbol_raw_events(sym, df_prep, lot_size, strat_id)
 
 
-def gather_all_signals(blocks_by: dict, trades_all: list) -> list:
+def gather_all_signals(blocks_by: dict, trades_all: list, gaps=None) -> list:
     """Every S1/S2 signal of the last sessions (no quality filters, no daily cap), newest first, flagged with what the paper strategy did with it."""
     approved = {(str(t.get("Date")), t.get("Symbol"), t.get("Entry_Time")) for t in (trades_all or [])}
     out = []
     for sym, blk in (blocks_by or {}).items():
         for sg in blk.get("_sigs", []) or []:
             sg = dict(sg); sg["paper"] = (sg["date"], sym, sg["entry_time"]) in approved
-            sg["skipped_by"] = [] if sg["paper"] else (list(sg.get("qf_fail") or []) or ["daily trade limit / loss rule / capital"])
+            if gaps is not None: sg["gap_ok"] = gaps.ok(sym, sg["date"])
+            sg["skipped_by"] = [] if sg["paper"] else ["option bid/ask gap too wide"] if sg.get("gap_ok") is False else (list(sg.get("qf_fail") or []) or ["daily trade limit / loss rule / capital"])
             out.append(sg)
     out.sort(key=lambda x: (x["date"], x["entry_time"], x["symbol"]), reverse=True)
     return out
@@ -2228,6 +2230,15 @@ def main():
 
         print(f"[DATA] {sum(1 for b in blocks_by_strat[2].values() if b.get('ltp'))}/{len(inst_map)} stocks loaded, scan took {(datetime.now(IST) - cycle_now).total_seconds():.0f}s, {FETCH_STATS}", flush=True)
         FETCH_STATS.update(http429=0, failed=0)
+        gaps = None
+        if USE_SMALL_GAP:                                             # Strategy 1 and 2: only stocks with a small option bid/ask gap
+            import option_gap
+            gaps = option_gap.load()
+            for sid_ in (1, 2):
+                raw_by_strat[sid_] = [x for x in raw_by_strat[sid_] if gaps.ok(x["Symbol"], x["Date"])]
+                for s_, b_ in blocks_by_strat[sid_].items():
+                    if not gaps.ok(s_, cycle_today) and str(b_.get("status", "")).startswith("ACTIVE"): b_.update(status="IDLE", side="-", setup="-", entry_px=None, sl_px=None, tp_px=None, entry_time="-", live_pnl_pct=0.0)
+            gaps.write(cycle_today); print(f"[GAP] {len(gaps.allowed(cycle_today))} small-gap stocks today, source: {gaps.table(cycle_today)[1]}")
         s1_trades_all, s1_blocks_map, s1_risk = apply_strategy_daily_risk(raw_by_strat[1], blocks_by_strat[1], "Strategy_1", cycle_today)
         s2_trades_all, s2_blocks_map, s2_risk = apply_strategy_daily_risk(raw_by_strat[2], blocks_by_strat[2], "Strategy_2", cycle_today)
         s3_trades_all, s3_blocks_map, s3_risk = apply_strategy_daily_risk(raw_by_strat[3], blocks_by_strat[3], "Strategy_3", cycle_today)
@@ -2239,8 +2250,8 @@ def main():
             except Exception as le:
                 print(f"[WARN] live setups not saved: {le!r}")
 
-        s1_signals = gather_all_signals(blocks_by_strat[1], s1_trades_all)
-        s2_signals = gather_all_signals(blocks_by_strat[2], s2_trades_all)
+        s1_signals = gather_all_signals(blocks_by_strat[1], s1_trades_all, gaps)
+        s2_signals = gather_all_signals(blocks_by_strat[2], s2_trades_all, gaps)
         if light_frames:
             try:
                 import trend_live

@@ -153,12 +153,13 @@ def main():
     index["stocks_full_history"] = sum(f <= str(back(end, max(years)) + timedelta(days=15)) for f in first.values())
     yr = lambda d: next(k for k in range(99) if d > str(back(end, k + 1)))                                   # 0 = latest year
     sets = {"strategy1": [1], "strategy2": [2], "strategy3": [3], **{f"combo:{k}": v for k, v in e.STRATEGY_COMBOS.items() if len(v) > 1}}
+    import option_gap; tight = option_gap.load().allowed(str(end + timedelta(days=1)))      # S1 / S2: today's small-gap stocks (past quotes do not exist)
     for n in sorted({1, *years}):
         lo = str(back(end, n)); ev = [x for x in raw[2] if lo < x["Date"] <= str(end) and gd.get((x["Symbol"], x["Date"])) == x["Side"]]
         tr, _, risk = e.apply_strategy_daily_risk(ev, {}, "S2_Good", str(end), year_of=yr); index["results"][f"s2_good|{n}"] = write("s2_good", n, tr, e.build_strategy_summary(pd.DataFrame(tr), risk), end)
         if n not in years: continue                                      # the other tabs use data.json for the last year
         for key, ids in sets.items():
-            ev = [x if len(ids) == 1 else {**x, "Setup": f"S{s}:{x['Setup']}"} for s in ids for x in raw[s] if lo < x["Date"] <= str(end)]
+            ev = [x if len(ids) == 1 else {**x, "Setup": f"S{s}:{x['Setup']}"} for s in ids for x in raw[s] if lo < x["Date"] <= str(end) and (s == 3 or not e.USE_SMALL_GAP or x["Symbol"] in tight)]
             label = f"Strategy_{ids[0]}" if len(ids) == 1 else key[6:]
             tr, _, risk = e.apply_strategy_daily_risk(ev, {}, label, str(end), year_of=yr); df = pd.DataFrame(tr); paper = e.build_strategy_summary(df, risk)
             index["results"][f"{key}|{n}"] = write(key, n, tr, paper, end)

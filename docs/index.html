@@ -793,11 +793,11 @@ function renderRange() {
   const d = btDoc(), info = document.getElementById("rangeInfo"), yt = document.getElementById("rangeYears"), swing = btKey() === "cpr_alone";
   const base = swing ? "Starts with ₹1,00,000. Profit and loss carry forward every day." : "Starts with ₹1,00,000. Profit and loss carry forward every day. Max 5 trades a day, about ₹20,000 each (₹1 lakh a day).";
   document.getElementById("calHeading").textContent = `${btYears}-Year Date-Wise P&L & Compounding Calendar`;
-  if (!btOn()) { info.innerHTML = base + spreadNote(); yt.style.display = "none"; return; }
+  if (!btOn()) { info.innerHTML = gapNote() + base + spreadNote(); yt.style.display = "none"; return; }
   if (!d) { info.textContent = "Loading..."; yt.style.display = "none"; return; }
   if (d.error) { info.textContent = `The ${btYears}-year result is not ready yet. It appears after the "Multi-year backtest" job finishes.`; yt.style.display = "none"; return; }
   const rule = activeKey === "s2_good" ? "Only S2 signals where 70%+ of the sector is on the same side and the stock's daily ATR is under 3%. This rule was chosen after looking at these same 5 years, so expect less in live trading. " : "";
-  info.innerHTML = `${rule}${d.first_trade || d.from} to ${d.to}. ${base} ${swing ? "Profit is on the stock price." : "Option prices are modelled, not real past premiums. Time decay and a 1% bid/ask cost are included."} Uses today's F&O stock list. Updated every Saturday.${spreadNote()}`;
+  info.innerHTML = `${gapNote()}${rule}${d.first_trade || d.from} to ${d.to}. ${base} ${swing ? "Profit is on the stock price." : "Option prices are modelled, not real past premiums. Time decay and a 1% bid/ask cost are included."} Uses today's F&O stock list. Updated every Saturday.${spreadNote()}`;
   yt.innerHTML = `<table><thead><tr><th>Year by year</th><th class="num">Trades</th><th class="num">Win</th><th class="num">SL hit</th><th class="num">Net ₹</th><th class="num">Max drawdown ₹</th></tr></thead><tbody>${d.by_year.map(y => `<tr><td>${y.from} to ${y.to}</td><td class="num">${y.trades}</td><td class="num">${y.win_rate}%</td><td class="num">${y.sl_rate}%</td><td class="num ${y.net >= 0 ? "pos" : "neg"}">${fmtInr(y.net)}</td><td class="num">${fmtInr(y.max_dd).replace("+", "")}</td></tr>`).join("")}</tbody></table>`;
   yt.style.display = "block";
 }
@@ -819,6 +819,17 @@ function getLiveNode() {
   if (activeKey === "s2_good") return { name: "S2 Good Stocks", blocks: [], paper: {} };
   return rawData[activeKey] || null;
 }
+let gapList = null;
+fetch(`option_gap.json?v=${Date.now()}`).then(r => r.ok ? r.json() : null).then(g => { gapList = g; if (g) renderRange(); }).catch(() => {});
+const GAP_TEST = { strategy1: [["All 221 stocks", 922, -61582, -428623], ["Small-gap stocks", 195, -44455, -66350]], strategy2: [["All 221 stocks", 908, -24604, -403969], ["Small-gap stocks", 195, -1016, -5106]] };
+function gapNote() {          // Strategy 1 and 2 trade only stocks whose option bid/ask gap is small (option_gap.py)
+  const t = GAP_TEST[btKey()]; if (!t || !gapList) return "";
+  const m = v => `<td class="num ${v >= 0 ? "pos" : "neg"}">${fmtInr(v)}</td>`;
+  return `<div style="margin-bottom:8px;color:var(--text)"><b>Only ${gapList.stocks.length} stocks with a small option bid/ask gap</b> (live too). ${gapList.source === "live" ? `Measured in market hours, gap up to ${gapList.limit}%.` : "Chosen from Friday 18 Dec closing quotes. From the second market day the list uses gaps measured in market hours, up to 1%."}
+   <details style="margin-top:4px"><summary style="cursor:pointer">See the stocks and the 5-year test</summary><div style="margin:6px 0;line-height:1.7">${gapList.stocks.map(x => `${x[0]} <span style="color:var(--muted)">${x[1]}%</span>`).join(", ")}</div>
+   <div style="overflow-x:auto"><table><thead><tr><th></th><th class="num">Trades, last year</th><th class="num">Net ₹, last year</th><th class="num">Net ₹, 5 years</th></tr></thead><tbody>${t.map(r => `<tr><td>${r[0]}</td><td class="num">${r[1]}</td>${m(r[2])}${m(r[3])}</tr>`).join("")}</tbody></table></div>
+   <div style="color:var(--muted);margin-top:4px">1% bid/ask cost, every year starts again with ₹1,00,000. Today's list is used on the past, because old bid/ask quotes do not exist. Most of the smaller loss comes from fewer trades.</div></details></div>`;
+}
 function spreadNote() {          // the result already holds a 1% bid/ask cost (OPT_SPREAD_PCT in the engine); this line shows 0% and 2% next to it
   if (btKey() === "cpr_alone") return "";
   const d = btDoc(), live = rawData && getLiveNode();
@@ -826,7 +837,7 @@ function spreadNote() {          // the result already holds a 1% bid/ask cost (
   if (!rows.length) return "";
   const net = rows.reduce((a, t) => a + Number(t.Net_PnL_Rs || 0), 0), buy = rows.reduce((a, t) => a + (Number(t["Net_ROI_%"]) ? Math.abs(t.Net_PnL_Rs / t["Net_ROI_%"] * 100) : 18000), 0);
   const f = v => `<b class="${v >= 0 ? "pos" : "neg"}">₹${Math.round(v).toLocaleString("en-IN")}</b>`;
-  return `<div style="margin-top:6px;color:var(--text)">Net by option bid/ask cost: 0% ${f(net + 0.01 * buy)} | 1% (used here) ${f(net)} | 2% ${f(net - 0.01 * buy)}</div>`;
+  return `<div style="margin-top:6px;color:var(--text)">Net by option bid/ask cost: 0% ${f(net + 0.01 * buy)} | 0.5% ${f(net + 0.005 * buy)} | 1% (used here) ${f(net)} | 2% ${f(net - 0.01 * buy)}</div>`;
 }
 
 function capMax5PerStock(rows) {

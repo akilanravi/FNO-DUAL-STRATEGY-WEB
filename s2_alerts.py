@@ -26,7 +26,7 @@ def fresh_candidates(signals: list, now_ist, sent: set) -> list:
     """Today's open, recent signals that pass the filters the live scan can check and were not sent before (oldest first)."""
     today, out = now_ist.strftime("%Y-%m-%d"), []
     for sg in signals:
-        if sg["date"] != today or sg.get("qf_fail") or sg.get("status") != "OPEN" or signal_key(sg) in sent:
+        if sg["date"] != today or sg.get("qf_fail") or sg.get("gap_ok") is False or sg.get("status") != "OPEN" or signal_key(sg) in sent:
             continue
         hh, mm = map(int, sg["entry_time"].split(":"))
         age = now_ist - now_ist.replace(hour=hh, minute=mm, second=0, microsecond=0)

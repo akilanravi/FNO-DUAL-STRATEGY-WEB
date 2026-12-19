@@ -15,9 +15,22 @@ def raws(cache, inst):
             for k in raw: raw[k] += r[k]
     return raw, end
 
+def apply_page(raw, end):
+    """Rebuild the 1-year S1 / S2 view (docs/data.json and the CSV files) with the small-gap stocks only."""
+    import option_gap; day = str(end + b.timedelta(days=1)); G = option_gap.load(); ok = G.allowed(day); G.write(day); J = json.loads(e.WEB_DATA_JSON.read_text())
+    for s, f in ((1, e.CSV_S1_FILE), (2, e.CSV_S2_FILE)):
+        ev = [x for x in raw[s] if str(b.back(end, 1)) < x["Date"] <= str(end) and x["Symbol"] in ok]; t, _, risk = e.apply_strategy_daily_risk(ev, {}, f"Strategy_{s}", day); df = e.merge_and_save_csv(t, f, overwrite_mode=True)
+        N = J[f"strategy{s}"]; old = N["paper"]["net_pnl"], N["paper"]["total_trades"]; N["paper"] = e.build_strategy_summary(df, risk); N["all_entries_1y"] = df.to_dict(orient="records"); ap = {(str(x["Date"]), x["Symbol"], x["Entry_Time"]) for x in t}
+        for g in N.get("signals_recent", []):
+            g["gap_ok"] = G.ok(g["symbol"], g["date"]); g["paper"] = (g["date"], g["symbol"], g["entry_time"]) in ap; g["skipped_by"] = [] if g["paper"] else ["option bid/ask gap too wide"] if not g["gap_ok"] else (list(g.get("qf_fail") or []) or ["daily trade limit / loss rule / capital"])
+        print(f"APPLIED S{s}: {len(ok)} stocks, trades {old[1]} -> {N['paper']['total_trades']}, net {old[0]} -> {N['paper']['net_pnl']}, win {N['paper']['win_rate']}%")
+    e.WEB_DATA_JSON.write_text(json.dumps(J, separators=(",", ":")), encoding="utf-8")
+
 def main():
-    a = argparse.ArgumentParser(); a.add_argument("--cache", default="cache_5y"); a.add_argument("--inst"); a = a.parse_args(); cache = Path(a.cache)
-    inst = json.loads(Path(a.inst).read_text()) if a.inst else e.load_dhan_instrument_map(e.WATCHLIST); raw, end = raws(cache, inst); Q = json.loads(Path("research/option_gap_close.json").read_text())["stocks"]; Q = {k: v for k, v in Q.items() if k in inst}
+    a = argparse.ArgumentParser(); a.add_argument("--cache", default="cache_5y"); a.add_argument("--inst"); a.add_argument("--apply", action="store_true"); a = a.parse_args(); cache = Path(a.cache)
+    inst = json.loads(Path(a.inst).read_text()) if a.inst else e.load_dhan_instrument_map(e.WATCHLIST); raw, end = raws(cache, inst)
+    if a.apply: apply_page(raw, end); return
+    Q = json.loads(Path("research/option_gap_close.json").read_text())["stocks"]; Q = {k: v for k, v in Q.items() if k in inst}
     by = lambda f: sorted(Q, key=f); gap, oi = by(lambda s: Q[s]["gap"]), by(lambda s: -Q[s]["oi_cr"]); U = {"all stocks": set(inst), **{f"gap <= {t}%": {s for s in Q if Q[s]["gap"] <= t} for t in (2, 3, 4, 5, 7)}, "gap > 7%": {s for s in Q if Q[s]["gap"] > 7}, "top 50 by OI value": set(oi[:50]), "top 100 by OI value": set(oi[:100]), "gap <= 5% and top 100 OI": {s for s in Q if Q[s]["gap"] <= 5} & set(oi[:100])}
     yr = lambda d: next(k for k in range(99) if d > str(b.back(end, k + 1))); out = []; rng = np.random.default_rng(1)
     for s in (1, 2):
