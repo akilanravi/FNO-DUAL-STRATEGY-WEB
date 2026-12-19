@@ -56,11 +56,16 @@ def fetch(sym, info, folder, days):
         cur = nx
     if gaps: return sym, 0, gaps                                         # keep the old file: next run retries this stock from scratch / from its last good candle
     if not parts: return sym, 0, []
-    d = pd.concat(parts, ignore_index=True).drop_duplicates("datetime", keep="last").sort_values("datetime").reset_index(drop=True); d.to_parquet(f, index=False)
+    d = pd.concat(parts, ignore_index=True).drop_duplicates("datetime", keep="last").sort_values("datetime").reset_index(drop=True); d = real_days(d); d.to_parquet(f, index=False)
     return sym, len(d), []
 
 
 # ---------------- signals (once per stock over the full history) ----------------
+BUDGET = {"2025-02-01", "2026-02-01"}                                    # the only real full weekend sessions; all other Saturday / Sunday candles are exchange mock tests
+def real_days(d):
+    t = d["datetime"]; return d[(t.dt.dayofweek < 5) | t.dt.strftime("%Y-%m-%d").isin(BUDGET)].reset_index(drop=True)
+
+
 G = {}
 def signals(sym):
     info = G["inst"][sym]; f = G["cache"] / f"{info['exchangeSegment']}_{info['securityId']}_5m.parquet"

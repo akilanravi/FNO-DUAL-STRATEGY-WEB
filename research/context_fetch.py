@@ -19,4 +19,8 @@ for i, s in enumerate(sorted(SECTOR_OF)):
         if i < 3: print(s, repr(e)[:200])
     time.sleep(.4)
 print(len(out["results"]), "stocks with result dates, failed", len(out["failed"]), out["failed"][:10]); print({k: v[-6:] for k, v in list(out["results"].items())[:4]})
-Path("research/results/context.json").write_text(json.dumps(out, separators=(",", ":")))
+p = Path("research/results/context.json")
+if p.exists():                                               # keep what Yahoo did not answer this time
+    old = json.loads(p.read_text()); out["results"] = {**old["results"], **{k: sorted({tuple(x) for x in v} | {tuple(x) for x in old["results"].get(k, []) if x[0] < str(pd.Timestamp.now().date())}) for k, v in out["results"].items()}}; out["daily"] = {**old["daily"], **{k: {**old["daily"].get(k, {}), **v} for k, v in out["daily"].items()}}
+p.write_text(json.dumps(out, separators=(",", ":"))); t = pd.Timestamp.now().normalize(); a, b = str((t - pd.Timedelta(days=10)).date()), str((t + pd.Timedelta(days=120)).date())
+Path("docs/results_days.json").write_text(json.dumps({k: [d for d, _ in v if a <= d <= b] for k, v in out["results"].items() if any(a <= d <= b for d, _ in v)}, separators=(",", ":")))

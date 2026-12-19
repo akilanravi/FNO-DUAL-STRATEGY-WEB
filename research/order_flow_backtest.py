@@ -1,5 +1,5 @@
 """Does the order-flow score pick winners? Snapshots at 10:30, 12:00, 13:30 and 14:25 on every day of 5 years; stocks ranked per side like the page. STRICT pricing, entry 5 minutes after the snapshot. -> research/results/order_flow.json"""
-import argparse, json, multiprocessing as mp, sys, time
+import argparse, faulthandler, json, multiprocessing as mp, sys, time
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent)); sys.path.insert(0, str(Path(__file__).resolve().parent))
 import numpy as np, pandas as pd
@@ -9,7 +9,7 @@ G = dd.G; TIMES = (625, 715, 805, 860); EX = [("same day, 3 ATR stop", 0, 0., 1)
 def one(sym):
     f = dd.path(sym)
     if sym in dd.ls_idx or not f.exists(): return None
-    d = pd.read_parquet(f)
+    faulthandler.dump_traceback_later(60, repeat=True); d = pd.read_parquet(f, use_threads=False)
     if len(d) < 75 * 60: return None
     o, h, l, c, v = (d[k].to_numpy(float) for k in ("open", "high", "low", "close", "volume")); m = (d["datetime"].dt.hour * 60 + d["datetime"].dt.minute).to_numpy(np.int64); dates = d["datetime"].dt.date; dc = pd.factorize(dates)[0].astype(np.int64); st = np.r_[0, np.flatnonzero(dc[1:] != dc[:-1]) + 1]
     p = np.r_[np.nan, c[:-1]]; atr = pd.Series(np.fmax(h - l, np.fmax(abs(h - p), abs(l - p)))).ewm(alpha=1 / 14, adjust=False).mean().to_numpy(); iv5 = (pd.Series(np.log(c / p)).rolling(75).std() * np.sqrt(75 * 252)).fillna(.24).to_numpy(); g = d.groupby(dates).agg(h=("high", "max"), l=("low", "min"), c=("close", "last")); pc = g.c.shift(1); tr = pd.concat([g.h - g.l, (g.h - pc).abs(), (g.l - pc).abs()], axis=1).max(axis=1); D = tr.ewm(alpha=1 / 14, adjust=False).mean().shift(1).to_numpy(); lr = np.log(g.c / pc); h20, h5 = (lr.rolling(20).std() * np.sqrt(252)).shift(1).to_numpy(), (np.sqrt((lr ** 2).rolling(5).mean()) * np.sqrt(252)).shift(1).to_numpy(); tn = np.sign(g.c - g.c.ewm(span=20, adjust=False).mean()).shift(1).to_numpy()
@@ -28,7 +28,12 @@ def one(sym):
 
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("--cache", default="cache_5y"); ap.add_argument("--inst"); ap = ap.parse_args(); t0 = time.time(); inst = json.loads(Path(ap.inst).read_text()) if ap.inst else e.load_dhan_instrument_map(e.WATCHLIST); G.update(inst=inst, cache=Path(ap.cache)); n = pd.read_parquet(G["cache"] / "IDX_I_13_5m.parquet"); dd_ = n["datetime"].dt.date; nd = n.groupby(dd_)["close"].last(); n["n_move"] = (n["close"] / dd_.map(nd.shift(1)) - 1) * 100; G["nifty"] = n[["datetime", "n_move"]]
-    with mp.Pool() as p: T = pd.concat([x for x in p.imap_unordered(one, list(inst), chunksize=2) if x is not None], ignore_index=True)
+    with mp.Pool() as p:
+        L_ = []
+        for x in p.imap_unordered(one, list(inst), chunksize=2):
+            if x is not None: L_.append(x)
+            if len(L_) % 25 == 0: print(len(L_), "stocks", round(time.time() - t0), "s", flush=True)
+    T = pd.concat(L_, ignore_index=True)
     end = pd.Timestamp(str(T.d.max())); T = T[T.d > int((end - pd.Timedelta(days=1825)).strftime("%Y%m%d"))].reset_index(drop=True); D, di = np.unique(T.d, return_inverse=True); nD = len(D); yr = np.array([4 - min(4, (end - pd.Timestamp(str(x))).days // 365) for x in D]); NEW, OLD = np.flatnonzero(yr >= 3), np.flatnonzero(yr < 3); rng = np.random.default_rng(4); BA = rng.integers(0, nD, (500, nD)); BN = NEW[rng.integers(0, len(NEW), (500, len(NEW)))]; T["rank"] = T.groupby(["d", "t", "side"])["score"].rank(ascending=False, method="first"); cf = (T.nm > .3) & (T.tr > 0); print(len(T), "snapshots", round(time.time() - t0), "s")
     sets = {"all snapshots": T.lean >= 0, "4 of 4 checks": T.lean == 4, "4/4 + untested zone": (T.lean == 4) & (T.stat == 1), "4/4 + zone held": (T.lean == 4) & (T.stat == 2), "4/4, no zone": (T.lean == 4) & (T.stat == 0), "4/4, at the zone (0.3%)": (T.lean == 4) & (T.stat > 0) & (T.dist <= .3), "score 60-74": T.score.between(60, 74.99), "score 75-84": T.score.between(75, 84.99), "score 85+": T.score >= 85, "top 20 per side": T["rank"] <= 20, "top 3 per side": T["rank"] <= 3}; sets.update({k + " + NIFTY + trend": s & cf for k, s in list(sets.items())}); sets.update({f"top 3 at {t // 60}:{(t % 60) + 5:02d}": (T["rank"] <= 3) & (T.t == t) for t in TIMES}); out = []
     for k, s in sets.items():

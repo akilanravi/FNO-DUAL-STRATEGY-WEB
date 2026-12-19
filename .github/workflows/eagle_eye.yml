@@ -1,6 +1,8 @@
 name: Eagle eye (2 years, every trade)
 on:
   workflow_dispatch:
+  schedule:
+    - cron: "0 14 * * 6"          # Saturday 19:30 IST, after the multi-year backtest
 permissions:
   contents: write
 jobs:
@@ -19,7 +21,7 @@ jobs:
           key: candles-5y-none
           restore-keys: candles-5y-
           fail-on-cache-miss: true
-      - run: test -s research/results/context.json || python -u research/context_fetch.py
+      - run: python -u research/context_fetch.py || test -s research/results/context.json
       - run: if [ -f research/eagle_eye.py ]; then python -u research/eagle_eye.py --cache cache_5y; fi
       - name: Publish
         run: |
