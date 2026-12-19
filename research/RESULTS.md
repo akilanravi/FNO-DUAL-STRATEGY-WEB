@@ -100,3 +100,11 @@ All 7 intraday / scalping setups lost: -1.1% to -1.5% per trade, 95% range below
 Swing: EMA 20 pullback +3.9% (range 0.2 to 7.8; last year -0.2%) = best of nine, not proven; 20-day breakout 0.0%. Swing option results depend on the IV guess (IV = past 20-day movement).
 
 **Option model warning.** `calc_atm_option_leg` in the engine uses clock time for decay but IV from market hours only, so decay is about 5x too small for intraday trades. Random prices show about +2% to +3% per trade with it. With decay on market time the 25,731 Strategy 2 signals average +0.1% before spread and -0.9% after a 1% spread, not +1.66%. Corrected in `scanner_engine_time_filtered.py` on 2026-12-19 (market-time decay, 15 DTE, 1% spread); rupee results in the sections above were made with the old model.
+
+### Confirmations and the Strategy 2 stop shield on the live setups (2026-12-19, `live_setups_improve.py`)
+10 versions of each setup: volume / Supertrend / RSI / pivot alone, all four, Strategy 2's break-even + trail, Strategy 2's full stop and target rules, and combinations. Picked on the oldest 3 years, confirmed on the latest 2.
+Adopted: momentum -1.25% -> -0.97% (stop hit 56.6% -> 40.3%, win 41.7% -> 53.9%) and scalping -1.50% -> -1.26%, both with all four confirmations + full Strategy 2 stop rules. Still losing after costs.
+Not adopted: ORB, ORB retest, EMA 9/15, pivot retest, yesterday high/low retest and both swing setups (better only in one period, or worse). The shield made EMA 9/15 and the EMA 20 pullback worse.
+
+### S1 / S2 / S3 with the corrected option model (1 year to 2026-12-18, caps and entry-time blocklist as on the page)
+S1 Rs -20,388 (926 trades), S2 Rs -21,992 (917), S3 Rs -95,198 (252). Before the correction: +4,36,851 / +5,27,043 / -1,28,421.

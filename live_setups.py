@@ -22,7 +22,7 @@ SETUPS = {
 #  confirmations: v = volume >= 1.2x normal, s = Supertrend same side, r = RSI >= 55 (CE) / <= 45 (PE), p = price above (CE) / below (PE) the day's pivot point
 #  stop management: own = fixed stop and target | be = Strategy 2's shield on the setup's own stop: break-even at 1R, then a 1.2 ATR trail
 #                   s2 = Strategy 2's complete stop and target rules (2-bar swing stop, max 0.50%, tier target, 50% lock and trail after the target)
-RULES = {}
+RULES = {"momentum": ("vsrp", "s2"), "scalp": ("vsrp", "s2")}
 SWING = {"sw_brk": "Swing: 20-day breakout", "sw_pull": "Swing: EMA 20 pullback"}
 SW_T, SW_DAYS = 2.0, 5
 EXIT_MIN, MAX_DAY, FRESH_MIN = 915, 2, 10
