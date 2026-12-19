@@ -2189,7 +2189,7 @@ def main():
             if not use_chunked_1y and sym not in ("NIFTY", "BANKNIFTY", "FINNIFTY"):
                 try:
                     import live_setups
-                    setups_today[sym] = live_setups.symbol_trades(live_setups.arrays(df_prep), only_last=True); setups_ltp[sym] = float(df_prep["close"].iloc[-1])
+                    setups_today[sym] = live_setups.symbol_trades(live_setups.arrays(df_prep), only_last=True, tgt=get_symbol_tier_info(sym)[1]); setups_ltp[sym] = float(df_prep["close"].iloc[-1])
                 except Exception as le:
                     print(f"[WARN] live setups {sym}: {le!r}")
             lot_sz = int(info.get("lotSize", 1))
