@@ -1,0 +1,31 @@
+name: Agreement check (5 years)
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install -r requirements.txt pyarrow numba scikit-learn
+      - uses: actions/cache/restore@v4
+        with:
+          path: cache_5y
+          key: candles-5y-none
+          restore-keys: candles-5y-
+          fail-on-cache-miss: true
+      - run: python -u research/agree_check.py --cache cache_5y
+      - name: Publish
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add research/results/agree.json
+          git diff --staged --quiet && exit 0
+          git commit -m "chore: agreement check [skip ci]"
+          for i in 1 2 3; do git pull --rebase origin main && git push && exit 0; sleep 5; done
+          exit 1
