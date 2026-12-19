@@ -401,6 +401,16 @@ def _parse_intraday_response(data: dict) -> pd.DataFrame:
     return df[(mins >= 9 * 60 + 15) & (mins <= 15 * 60 + 29)].reset_index(drop=True)
 
 
+_DHAN_GATE, _DHAN_NEXT, FETCH_STATS = threading.Lock(), [0.0], {"http429": 0, "failed": 0}
+def _dhan_wait(gap: float = 0.24, pause: float = 0.0):
+    """One queue for all worker threads: about 4 candle requests per second. After a 429 every thread waits, not only the one that was refused."""
+    with _DHAN_GATE:
+        now_m = time.time()
+        if pause: _DHAN_NEXT[0] = max(_DHAN_NEXT[0], now_m + pause); return
+        slot = max(now_m, _DHAN_NEXT[0]); _DHAN_NEXT[0] = slot + gap
+    if slot > now_m: time.sleep(slot - now_m)
+
+
 def fetch_dhan_intraday_5m(inst_info: dict, days_back: int = 5, drop_unclosed_bar: bool = True) -> pd.DataFrame:
     now_ist = datetime.now(IST)
     from_dt = (now_ist - timedelta(days=days_back)).strftime("%Y-%m-%d")
@@ -416,13 +426,19 @@ def fetch_dhan_intraday_5m(inst_info: dict, days_back: int = 5, drop_unclosed_ba
     }
     try:
         r = None
-        for attempt in range(4):
-            r = requests.post(f"{DHAN_BASE_URL}/charts/intraday", headers=dhan_headers(), json=payload, timeout=20)
+        for attempt in range(8):
+            _dhan_wait()
+            try:
+                r = requests.post(f"{DHAN_BASE_URL}/charts/intraday", headers=dhan_headers(), json=payload, timeout=20)
+            except requests.RequestException:
+                continue
             if r.status_code == 429:
-                time.sleep(1.2 * (attempt + 1))
+                FETCH_STATS["http429"] += 1
+                _dhan_wait(pause=min(1.0 + 0.5 * attempt, 3.0))
                 continue
             break
         if r is None or r.status_code != 200:
+            FETCH_STATS["failed"] += 1
             return pd.DataFrame()
         df = _parse_intraday_response(r.json())
         df["is_forming"] = False
@@ -2150,7 +2166,6 @@ def main():
 
         def _process_symbol(item):
             sym, info = item
-            time.sleep(0.15)
             df_raw = fetch_dhan_intraday_chunked(info, total_days=days_back) if use_chunked_1y else fetch_dhan_intraday_5m(info, days_back=days_back, drop_unclosed_bar=True)
             idle_b = {"symbol": sym, "tier": get_symbol_tier_info(sym)[0], "ltp": 0.0, "status": "IDLE", "side": "-", "setup": "-", "entry_px": None, "sl_px": None, "tp_px": None, "entry_time": "-", "live_pnl_pct": 0.0}
             if df_raw.empty or len(df_raw) < 35:
@@ -2201,6 +2216,8 @@ def main():
                 if done % 40 == 0 or done == len(inst_map):
                     print(f"[PROGRESS] Processed {done}/{len(inst_map)} symbols...")
 
+        print(f"[DATA] {sum(1 for b in blocks_by_strat[2].values() if b.get('ltp'))}/{len(inst_map)} stocks loaded, scan took {(datetime.now(IST) - cycle_now).total_seconds():.0f}s, {FETCH_STATS}", flush=True)
+        FETCH_STATS.update(http429=0, failed=0)
         s1_trades_all, s1_blocks_map, s1_risk = apply_strategy_daily_risk(raw_by_strat[1], blocks_by_strat[1], "Strategy_1", cycle_today)
         s2_trades_all, s2_blocks_map, s2_risk = apply_strategy_daily_risk(raw_by_strat[2], blocks_by_strat[2], "Strategy_2", cycle_today)
         s3_trades_all, s3_blocks_map, s3_risk = apply_strategy_daily_risk(raw_by_strat[3], blocks_by_strat[3], "Strategy_3", cycle_today)

@@ -6,8 +6,8 @@ Output (folder radar_out/, force-pushed as ONE commit to the branch "radar-data"
   log/<date>.json   the recorded views of each day       track.json        score of those views against the market
 The page docs/options-radar.html reads both from raw.githubusercontent.com.
 
-Rate limits: option chain calls are spaced CHAIN_GAP s apart, and a loop cycle starts 90 s after the 5-minute bar, when the CPR swing
-scanner (same Dhan account) has finished its own option chain calls."""
+Rate limits: option chain calls are spaced CHAIN_GAP s apart, and a loop cycle starts 2 minutes after the 5-minute bar and stops before the
+next one: the S1/S2/S3 engine and the CPR swing scanner use the same Dhan account and come first."""
 from __future__ import annotations
 import argparse, io, json, math, os, re, subprocess, tempfile, time
 from datetime import datetime, timedelta
@@ -374,7 +374,7 @@ class Radar:
         self.new_day(datetime.now(IST))
         for i in self.uni.values():
             n = datetime.now(IST)
-            if n.hour * 60 + n.minute >= 9 * 60 + 16: break
+            if n.hour * 60 + n.minute >= 9 * 60 + 14: break
             self.closes(i, n)
 
     def expiries(self, inst, now):
@@ -463,13 +463,13 @@ def main():
         n = datetime.now(IST); mins = n.hour * 60 + n.minute
         if n.weekday() > 4 or mins > 15 * 60 + 40: print("Market closed - exiting"); break
         if mins >= 9 * 60 + 16:
-            try: rd.cycle(185, not a.no_push)
+            try: rd.cycle(150, not a.no_push)
             except SystemExit as e: print("[ERR]", e)
             except Exception as e: print("[ERR]", repr(e))
         else:
             try: rd.warm_up()
             except Exception as e: print("[ERR] warm up:", repr(e))
-        n = datetime.now(IST); slot = n.replace(second=0, microsecond=0) - timedelta(minutes=n.minute % 5) + timedelta(seconds=90)
+        n = datetime.now(IST); slot = n.replace(second=0, microsecond=0) - timedelta(minutes=n.minute % 5) + timedelta(seconds=120)
         while slot <= n: slot += timedelta(minutes=5)
         time.sleep((slot - n).total_seconds())
 
