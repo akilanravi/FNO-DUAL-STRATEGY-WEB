@@ -1015,6 +1015,11 @@ function renderAll() {
   capEl.textContent = fmtPlainInr(endCap);
   capEl.className = "kpi-val " + (endCap >= 100000 ? "pos" : "neg");
   document.getElementById("kpiCapSub").textContent = `Start: ${fmtPlainInr(startCap)} • Avail: ${fmtPlainInr(availCap)}`;
+  if (!btOn() && /^strategy[123]$/.test(activeKey)) {      // 1-year view: same base as Net P&L (the live engine's own capital restarts at 1 lakh when a new feed begins)
+    const yr = Math.max(0, 100000 + Number(p.net_pnl || 0));
+    capEl.textContent = fmtPlainInr(yr); capEl.className = "kpi-val " + (yr >= 100000 ? "pos" : "neg");
+    document.getElementById("kpiCapSub").textContent = `Start 1 year ago: ${fmtPlainInr(100000)} • For today's trades: ${fmtPlainInr(availCap)}`;
+  }
 
   document.getElementById("kpiGross").textContent = "₹ " + fmtInr(p.gross_pnl);
   document.getElementById("kpiCharges").textContent = "₹ " + Number(p.total_charges || 0).toLocaleString("en-IN", { minimumFractionDigits: 2 });
