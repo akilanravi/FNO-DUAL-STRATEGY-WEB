@@ -1068,7 +1068,7 @@ function renderAll1yTable() {
   const bt = btDoc(), capped = btYears > 1 ? (bt && !bt.error ? bt.all.map(r => ({ ...r, _stockNum: "-" })) : []) : GAP_TEST[btKey()] ? rawList.map(r => ({ ...r, _stockNum: "-" })) : capMax5PerStock(rawList);
 
   const label = stratKey === "strategy1" ? "Strategy 1" : (stratKey === "strategy2" ? "Strategy 2" : "Strategy 3");
-  document.getElementById("all1yHeading").textContent = `${label} — All ${btYears}-Year Entries (Max ${MAX_PER_STOCK_1Y} Trades / Stock / Year)`;
+  document.getElementById("all1yHeading").textContent = `${label} — All ${btYears}-Year Entries${GAP_TEST[stratKey] ? " (small-gap stocks, max 2 a day)" : ` (Max ${MAX_PER_STOCK_1Y} Trades / Stock / Year)`}`;
   document.getElementById("all1yTotalLbl").textContent = `Total ${btYears}Y Entries`;
   btLink("all1yCsvLink", node.csv_url || "#");
 
