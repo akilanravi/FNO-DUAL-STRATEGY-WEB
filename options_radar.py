@@ -408,7 +408,9 @@ def main():
             try: rd.cycle(185, not a.no_push)
             except SystemExit as e: print("[ERR]", e)
             except Exception as e: print("[ERR]", repr(e))
-        else: rd.warm_up()
+        else:
+            try: rd.warm_up()
+            except Exception as e: print("[ERR] warm up:", repr(e))
         n = datetime.now(IST); slot = n.replace(second=0, microsecond=0) - timedelta(minutes=n.minute % 5) + timedelta(seconds=90)
         while slot <= n: slot += timedelta(minutes=5)
         time.sleep((slot - n).total_seconds())
