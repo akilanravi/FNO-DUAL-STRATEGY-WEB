@@ -1,0 +1,35 @@
+name: Options Strategy Radar - Live
+# Reads the Dhan option chain and publishes to the branch "radar-data" (one commit, replaced every time). main is never touched.
+on:
+  schedule:
+    - cron: "25 3 * * 1-5"        # 08:55 IST: job 1, hands over about 12:40 IST
+    - cron: "0 7 * * 1-5"         # 12:30 IST: job 2 waits for job 1, then runs to 15:40 IST
+  workflow_dispatch:
+    inputs:
+      minutes:
+        description: "Single scan: how many minutes to spend (25 = all F&O stocks)"
+        default: "25"
+permissions:
+  contents: write
+concurrency:
+  group: options-radar
+  cancel-in-progress: false
+jobs:
+  radar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 250
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+      - run: pip install -r requirements.txt
+      - name: Run the radar
+        env:
+          DHAN_CLIENT_ID: ${{ secrets.DHAN_CLIENT_ID }}
+          DHAN_ACCESS_TOKEN: ${{ secrets.DHAN_ACCESS_TOKEN }}
+          MINUTES: ${{ github.event.inputs.minutes }}
+        run: |
+          if [ "${{ github.event_name }}" = "schedule" ]; then python -u options_radar.py --loop --max-min 225
+          else python -u options_radar.py --budget-min "${MINUTES:-25}"; fi

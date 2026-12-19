@@ -254,6 +254,7 @@
   <div class="controls" id="strategyTabs">
     <button class="tab-btn first-sig-tab active" data-key="strategy2">★ MAIN: Strategy 2 (Anti-SL) + Volume + 09:30 + Prev-day Vol</button>
     <button class="tab-btn first-sig-tab" data-key="breakouts">Good Stocks + Breakouts</button>
+    <button class="tab-btn first-sig-tab" data-key="options_radar">Options Radar</button>
     <button class="tab-btn first-sig-tab" data-key="s2_good">S2 Good Stocks (Backtest)</button>
     <button class="tab-btn first-sig-tab" data-key="strategy1">2nd: Strategy 1 (Trend-Day) + Volume</button>
     <button class="tab-btn" data-key="github_signals">GitHub Signals (Live / Feed)</button>
@@ -270,6 +271,9 @@
   <div id="loadMsg" class="section-card" style="text-align:center;font-size:0.95rem;">Loading data, please wait...</div>
   <!-- CPR SWING TAB (watchlist, confirmed entries, status; S1/S2 badges, no S3) -->
   <div id="cprSwingSection" style="display:none;"><iframe id="cprFrame" title="CPR Swing" style="width:100%;height:1400px;border:0;background:transparent"></iframe></div>
+
+  <!-- OPTIONS RADAR TAB (docs/options-radar.html, data from the radar-data branch, built by options_radar.py) -->
+  <div id="radarSection" style="display:none;"><iframe id="radarFrame" title="Options Strategy Radar" style="width:100%;height:1400px;border:0;background:transparent"></iframe></div>
 
   <!-- BREAKOUTS TAB (docs/cpr_swing_scanner.json -> breakouts, built by breakout_scanner.py) -->
   <div id="breakoutSection" style="display:none;"></div>
@@ -964,12 +968,19 @@ function renderAll() {
   const isGhTab = activeKey === "github_signals";
   const isAll1y = activeKey.startsWith("all1y:");
   const isCpr = activeKey === "cpr_swing";
+  const isRadar = activeKey === "options_radar";
 
   document.getElementById("githubSignalsSection").style.display = isGhTab ? "block" : "none";
-  document.getElementById("regularDashboard").style.display = (!isGhTab && !isAll1y && !isCpr && !isBo) ? "block" : "none";
+  document.getElementById("regularDashboard").style.display = (!isGhTab && !isAll1y && !isCpr && !isBo && !isRadar) ? "block" : "none";
   document.getElementById("all1ySection").style.display = isAll1y ? "block" : "none";
   document.getElementById("cprSwingSection").style.display = isCpr ? "block" : "none";
+  document.getElementById("radarSection").style.display = isRadar ? "block" : "none";
   if (isBo) { renderBreakouts(); loadBreakouts(); return; }
+  if (isRadar) {
+    const fr = document.getElementById("radarFrame");
+    if (!fr.getAttribute("src")) fr.setAttribute("src", "options-radar.html?embed=1");
+    return;
+  }
   if (isCpr) {
     const fr = document.getElementById("cprFrame");
     if (!fr.getAttribute("src")) fr.setAttribute("src", "cpr-swing-dashboard.html?embed=1");
@@ -1307,6 +1318,7 @@ document.querySelectorAll(".tab-btn").forEach(btn => {
 
 window.addEventListener("message", e => {
   if (e.data && e.data.cprH) document.getElementById("cprFrame").style.height = Math.max(600, e.data.cprH) + "px";
+  if (e.data && e.data.radarH) document.getElementById("radarFrame").style.height = Math.max(600, e.data.radarH) + "px";
 });
 
 fetch("bt/index.json", { cache: "no-cache" }).then(r => r.ok ? r.json() : null).then(j => { btIndex = j; }).catch(() => {});

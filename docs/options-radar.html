@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Options Strategy Radar</title>
+<style>
+:root{--bg:#0f172a;--panel:#1e293b;--p2:#273549;--bd:#334155;--tx:#f8fafc;--mu:#a3b1c6;--ac:#38bdf8;--g:#4ade80;--r:#f87171;--y:#fbbf24}
+*{box-sizing:border-box;margin:0}body{background:var(--bg);color:var(--tx);font:15px/1.45 -apple-system,"Segoe UI",Roboto,sans-serif;padding:14px;max-width:1440px;margin:auto}
+body.embed{padding:2px 0}body.embed h1{display:none}h1{font-size:1.25rem;margin-bottom:10px}h2{font-size:1.02rem;margin-bottom:8px}h3{font-size:1rem}
+.mu{color:var(--mu);font-size:.84rem}.g{color:var(--g)}.r{color:var(--r)}.y{color:var(--y)}
+button,select,input{background:var(--panel);color:var(--tx);border:1px solid var(--bd);border-radius:8px;padding:9px 12px;font-size:.9rem;min-height:40px}button{cursor:pointer}
+button.on{background:var(--ac);color:#082f49;border-color:var(--ac);font-weight:700}:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px;align-items:center}.bar input[type=search]{width:170px}.bar label{display:flex;gap:6px;align-items:center;font-size:.86rem;color:var(--mu)}input[type=checkbox]{min-height:0;width:18px;height:18px;accent-color:var(--ac)}#lot{width:86px}
+.card{background:var(--panel);border:1px solid var(--bd);border-radius:12px;padding:14px;margin-bottom:12px}.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr))}.grid .card{margin:0;min-width:0}.mb{margin-bottom:12px}
+.pill{display:inline-block;border-radius:99px;padding:2px 10px;font-size:.78rem;font-weight:700;white-space:nowrap}
+.bullish,.recommended{background:#14532d;color:#bbf7d0}.bearish,.avoid{background:#7f1d1d;color:#fecaca}.neutral,.viable{background:#1e3a5f;color:#bfdbfe}.volatile,.caution{background:#713f12;color:#fde68a}
+.big{font-size:1.5rem;font-weight:800;text-transform:capitalize;margin-right:8px}.gauge{height:12px;border-radius:8px;background:linear-gradient(90deg,#ef4444,#475569 50%,#22c55e);position:relative;margin:14px 0 4px}.gauge i{position:absolute;top:-5px;width:4px;height:22px;background:#fff;border-radius:2px;margin-left:-2px}
+.sc{display:flex;justify-content:space-between}.k{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:8px}.k div{background:var(--p2);border-radius:8px;padding:8px 10px;min-width:0}.k b{display:block;font-size:1rem}.k div>span{font-size:.76rem;color:var(--mu)}
+ul{list-style:none;padding:0}li{padding:4px 0;font-size:.88rem;display:flex;gap:8px}li b{flex:0 0 42px;text-align:right}
+table{width:100%;border-collapse:collapse;font-size:.88rem}th{text-align:left;color:var(--mu);font-weight:500;font-size:.78rem}td,th{padding:6px 8px 6px 0;border-bottom:1px solid var(--bd)}.scroll{overflow-x:auto}.nw{white-space:nowrap}
+tr[data-s]{cursor:pointer}tr[data-s]:hover{background:var(--p2)}canvas{width:100%;height:120px;display:block;margin:8px 0}
+.top{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}details{border-top:1px solid var(--bd);padding:4px 0}summary{cursor:pointer;padding:10px 0;display:flex;gap:8px;justify-content:space-between;align-items:center}summary::-webkit-details-marker{display:none}
+.oi{display:grid;grid-template-columns:1fr 78px 1fr;gap:6px;align-items:center;font-size:.76rem;margin:3px 0}.oi>div{display:flex;align-items:center;gap:5px;color:var(--mu);min-width:0}.oi>div:first-child{justify-content:flex-end}.oi i{height:12px;border-radius:3px;display:block;min-width:2px;flex:none}.oi b{text-align:center}.atm{color:var(--y)}
+.note{border-left:3px solid var(--y);padding:8px 12px;background:var(--panel);border-radius:0 8px 8px 0;margin-bottom:12px;font-size:.88rem}.note:empty{display:none}
+#toast{position:fixed;left:12px;right:12px;top:12px;background:var(--y);color:#1c1300;border-radius:10px;padding:12px;font-weight:700;display:none;z-index:9}
+@media print{:root{--bg:#fff;--panel:#fff;--p2:#f1f5f9;--bd:#cbd5e1;--tx:#000;--mu:#334155;--g:#15803d;--r:#b91c1c}.bar,button{display:none!important}.card{break-inside:avoid}}
+</style></head><body>
+<h1>Options Strategy Radar</h1><div id="toast" role="alert"></div>
+<div class="bar" id="tabs"><button data-t="radar" class="on">Radar</button><button data-t="scr">Screener (all F&amp;O)</button><button data-t="pos">Paper positions</button></div>
+<div id="note" class="note"></div>
+<main id="v"><div class="card">Loading...</div></main>
+<script>
+const host=location.hostname.match(/^([\w-]+)\.github\.io$/),OWNER=host?host[1]:"akilanravi",REPO=host?(location.pathname.split("/")[1]||"FNO-DUAL-STRATEGY-WEB"):"FNO-DUAL-STRATEGY-WEB";
+const SRC=new URLSearchParams(location.search).get("src")==="local"?"radar_out/":`https://raw.githubusercontent.com/${OWNER}/${REPO}/radar-data/`;
+const $=i=>document.getElementById(i),esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const num=(v,d=2)=>v==null?"-":Number(v).toLocaleString("en-IN",{maximumFractionDigits:d}),rs=v=>(v<0?"-":"")+"₹"+Math.abs(Math.round(v)).toLocaleString("en-IN"),sg=v=>v>0?"g":v<0?"r":"";
+const ls={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(_){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(_){}}};
+const OILAB={LB:"Long buildup",SB:"Short buildup",SC:"Short covering",LU:"Long unwinding"};
+const S={t:"radar",sym:ls.get("radar_sym","NIFTY"),exp:null,all:null,d:null,lot:null,q:"",f:"all",seen:{},det:{}};
+if(location.search.includes("embed=1"))document.body.classList.add("embed");
+const get=async p=>{const r=await fetch(SRC+p+"?t="+Date.now(),{cache:"no-store"});if(!r.ok)throw new Error(r.status);return r.json()};
+const E=()=>S.d&&(S.d.expiries.find(e=>e.expiry===S.exp)||S.d.expiries[0]);
+const lotOf=()=>S.lot||(S.d&&S.d.lot)||1;
+const day=e=>new Date(e+"T00:00").toLocaleDateString("en-IN",{day:"2-digit",month:"short"});
+const istNow=()=>new Date(Date.now()+198e5),ageMin=at=>(istNow()-new Date(at.replace(" ","T")+"Z"))/6e4;
+const marketOpen=()=>{const n=istNow(),m=n.getUTCHours()*60+n.getUTCMinutes();return n.getUTCDay()%6&&m>=560&&m<=930};
+
+async function load(){
+ try{S.all=await get("radar.json");if(!S.all.rows.some(r=>r.symbol===S.sym)&&S.all.rows[0])S.sym=S.all.rows[0].symbol;await loadSym();alerts()}
+ catch(e){if(!S.all){$("v").innerHTML='<div class="card">Radar data is not ready yet. It appears after the first scan.</div>';size();return}}
+ render()}
+async function loadSym(){const r=S.all.rows.find(r=>r.symbol===S.sym);if(!r)return;const d=await get("s/"+r.file+".json");if(d.symbol===S.sym){S.d=d;S.det[d.symbol]=d}}
+async function pick(s){if(S.sym!==s)S.exp=null;S.sym=s;S.lot=null;S.t="radar";ls.set("radar_sym",s);try{await loadSym()}catch(_){}render();try{(parent!==window?parent:window).scrollTo({top:0})}catch(_){}}
+
+function alerts(){for(const r of S.all.rows){const o=S.seen[r.symbol];S.seen[r.symbol]=r.view;if(o&&o!==r.view&&r.symbol===S.sym&&ls.get("radar_al",false)){const m=`${r.symbol}: view changed ${o} to ${r.view}`;$("toast").textContent=m;$("toast").style.display="block";setTimeout(()=>$("toast").style.display="none",15000);try{if(window.Notification&&Notification.permission==="granted")new Notification(m)}catch(_){}}}}
+
+function render(){
+ document.querySelectorAll("#tabs button").forEach(b=>b.classList.toggle("on",b.dataset.t===S.t));
+ const at=S.t==="radar"&&S.d?S.d.at:S.all.generated_at_ist.slice(0,16),old=ageMin(at),open=marketOpen();
+ $("note").textContent=open?(old>45?`Old data: last scan ${at} IST. Do not trade on these prices.`:""):`Market closed. Prices are from the last scan: ${at} IST.`;
+ const a=document.activeElement,keep=a&&a.id==="q"?a.selectionStart:null;
+ ({radar:vRadar,scr:vScr,pos:vPos})[S.t]();
+ if(keep!=null&&$("q")){$("q").focus();$("q").setSelectionRange(keep,keep)}
+ size()}
+function size(){if(parent!==window)requestAnimationFrame(()=>parent.postMessage({radarH:document.body.scrollHeight+20},"*"))}
+
+const legTxt=l=>l.type==="EQ"?`Shares @ ${num(l.price)}`:`${num(l.strike)} ${l.type}`;
+function money(s){const n=lotOf();return{mp:s.max_profit==null?"No limit":rs(s.max_profit*n),ml:s.max_loss==null?"NO LIMIT":rs(s.max_loss*n),net:(s.net>=0?"Get ":"Pay ")+rs(Math.abs(s.net*n))}}
+function body(s,i){const m=money(s),n=lotOf(),g=s.greeks;return`<div class="mu" style="margin:6px 0">${esc(s.why)} <b>${esc(s.note)}.</b>${s.stale?' <span class="y">Uses last traded price (no live bid/ask).</span>':""}</div>
+ <table><tr><th>Action</th><th>Strike</th><th>Premium</th><th>OI / IV</th></tr>${s.legs.map(l=>`<tr><td class="${l.action==="BUY"?"g":"r"}"><b>${l.action}</b></td><td class="nw">${legTxt(l)}</td><td>${num(l.price)}</td><td class="mu">${l.type==="EQ"?"-":num(l.oi,0)+" / "+l.iv}</td></tr>`).join("")}</table>
+ <canvas data-p="${i}" role="img" aria-label="Profit and loss at expiry for ${esc(s.name)}"></canvas>
+ <div class="k"><div><span>Premium</span><b>${m.net}</b></div><div><span>Max profit</span><b class="g">${m.mp}</b></div><div><span>Max loss${s.legs[0].type==="EQ"?" (shares included)":""}</span><b class="r">${m.ml}</b></div><div><span>Chance of profit</span><b>${s.pop}%</b></div></div>
+ <div class="mu" style="margin:8px 0">Breakeven ${s.breakevens.map(b=>num(b)).join(" and ")||"-"} | Delta ${g.delta} | Gamma ${g.gamma} | Theta ${rs(g.theta*n)}/day | Vega ${rs(g.vega*n)}</div><button data-track="${i}">Add to paper positions</button>`}
+function vRadar(){
+ const e=E();if(!e){$("v").innerHTML='<div class="card">No data for this symbol yet.</div>';return}
+ const rec=e.strategies.filter(s=>s.fit==="recommended"),rest=e.strategies.filter(s=>s.fit!=="recommended"),idx=s=>e.strategies.indexOf(s);
+ const syms=S.all.rows.map(r=>r.symbol),ix=S.all.rows.filter(r=>r.index).map(r=>r.symbol),max=Math.max(1,...e.oi.flatMap(o=>[o[1],o[2]])),kl=v=>v>=1e7?(v/1e7).toFixed(1)+"Cr":v>=1e5?(v/1e5).toFixed(1)+"L":(v/1e3).toFixed(0)+"k";
+ $("v").innerHTML=`<div class="bar"><select id="sym" aria-label="Symbol"><optgroup label="Index">${ix.map(s=>`<option ${s===S.sym?"selected":""}>${esc(s)}</option>`).join("")}</optgroup><optgroup label="Stocks">${syms.filter(s=>!ix.includes(s)).sort().map(s=>`<option ${s===S.sym?"selected":""}>${esc(s)}</option>`).join("")}</optgroup></select>
+ <select id="exp" aria-label="Expiry">${S.d.expiries.map(x=>`<option value="${x.expiry}" ${x===e?"selected":""}>${day(x.expiry)} (${x.dte}d)</option>`).join("")}</select><label>Qty <input id="lot" type="number" min="1" value="${lotOf()}"></label><label><input type="checkbox" id="al" ${ls.get("radar_al",false)?"checked":""}> Alert on view change</label><button id="pdf">Save PDF</button></div>
+ <div class="grid mb"><div class="card"><div class="mu">${esc(S.sym)} market view | ${esc(S.d.at)} IST</div><div style="margin-top:4px"><span class="big">${e.view}</span>${e.event?'<span class="pill volatile">Expiry / event risk</span>':""}</div>
+ <div class="gauge"><i style="left:${50+Math.max(-1,Math.min(1,e.score/5))*47}%"></i></div><div class="mu sc"><span>Bear</span><span>Neutral</span><span>Bull</span></div>
+ <div style="margin-top:8px">Signal strength <b>${e.strength}%</b> | Premium is <b>${e.regime}</b></div>
+ <div class="k" style="margin-top:10px"><div><span>Support (put OI)</span><b class="g">${e.supports.map(x=>num(x)).join(", ")||"-"}</b></div><div><span>Resistance (call OI)</span><b class="r">${e.resistances.map(x=>num(x)).join(", ")||"-"}</b></div></div></div>
+ <div class="card"><h2>Live signals</h2><div class="k">${[["Spot",num(e.spot)],["Last session",`<span class="${sg(e.chg_pct)}" style="font-size:inherit">${e.chg_pct==null?"-":(e.chg_pct>0?"+":"")+e.chg_pct+"%"}</span>`],["PCR",e.pcr??"-"],["ATM IV",e.atm_iv+"%"],["Actual movement (20d)",e.hv20?e.hv20+"%":"-"],["Expected move",`±${e.em_pct}% (${num(e.straddle,0)})`],["RSI 14",e.rsi??"-"],["EMA 20 / 50",e.ema20?num(e.ema20,0)+" / "+num(e.ema50,0):"-"]].map(x=>`<div><span>${x[0]}</span><b>${x[1]}</b></div>`).join("")}</div></div>
+ <div class="card"><h2>Why this view</h2><ul>${e.why.map(w=>`<li><b class="${sg(w.p)}">${w.p?(w.p>0?"+":"")+w.p:"info"}</b><span>${esc(w.t)}</span></li>`).join("")}</ul></div></div>
+ <h2>Recommended strategies</h2>${rec.length?`<div class="grid mb">${rec.map(s=>`<div class="card"><div class="top"><h3>${s.name}</h3><span class="pill recommended">recommended</span></div>${body(s,idx(s))}</div>`).join("")}</div>`:'<div class="card">No strategy fits well right now. Waiting is fine.</div>'}
+ <div class="card"><h2>Other strategies</h2>${rest.map(s=>{const m=money(s);return`<details data-k="${s.key}"><summary><span><b>${s.name}</b><br><span class="mu">${m.net} | max loss ${m.ml}</span></span><span class="pill ${s.fit}">${s.fit}</span></summary>${body(s,idx(s))}</details>`}).join("")}</div>
+ <div class="card"><h2>Open interest near ATM</h2><div class="oi mu"><div>Call OI (resistance)</div><b>Strike</b><div>Put OI (support)</div></div>${e.oi.map(o=>`<div class="oi"><div><span title="${OILAB[o[3]]||""}">${kl(o[1])} ${o[3]}</span><i style="width:${o[1]/max*55}%;background:#ef4444"></i></div><b class="${o[0]===e.atm?"atm":""}">${num(o[0])}</b><div><i style="width:${o[2]/max*55}%;background:#22c55e"></i><span title="${OILAB[o[4]]||""}">${kl(o[2])} ${o[4]}</span></div></div>`).join("")}<div class="mu" style="margin-top:8px">LB long buildup, SB short buildup, SC short covering, LU long unwinding (change since yesterday).</div></div>
+ <div class="mu">₹ amounts are for quantity ${num(lotOf(),0)}${S.d.lot&&!S.lot?" (1 lot)":""}, before brokerage and taxes. Chance of profit is a formula from option IV, not a past win rate. This radar has not been backtested. Educational use only, not investment advice.</div>`;
+ $("sym").onchange=x=>pick(x.target.value);$("exp").onchange=x=>{S.exp=x.target.value;render()};$("lot").onchange=x=>{S.lot=Math.max(1,+x.target.value||1);render()};$("pdf").onclick=()=>print();
+ $("al").onchange=x=>{ls.set("radar_al",x.target.checked);try{if(x.target.checked&&window.Notification)Notification.requestPermission()}catch(_){}};
+ document.querySelectorAll("[data-track]").forEach(b=>b.onclick=()=>{const s=e.strategies[+b.dataset.track];ls.set("radar_pos",[...ls.get("radar_pos",[]),{id:Date.now(),symbol:S.sym,expiry:e.expiry,name:s.name,qty:lotOf(),legs:s.legs,at:S.d.at}]);b.textContent="Added";b.disabled=true});
+ document.querySelectorAll("details").forEach(d=>{const k="o_"+d.dataset.k;d.open=!!S[k];d.ontoggle=()=>{S[k]=d.open;d.querySelectorAll("canvas").forEach(draw);size()}});
+ document.querySelectorAll("canvas").forEach(draw)}
+
+const pay=(legs,x)=>legs.reduce((t,l)=>t+(l.action==="BUY"?1:-1)*((l.type==="EQ"?x:l.type==="CE"?Math.max(x-l.strike,0):Math.max(l.strike-x,0))-l.price),0);
+function draw(c){const W=c.clientWidth;if(!W)return;const e=E(),s=e.strategies[+c.dataset.p],H=120,r=devicePixelRatio||1;c.width=W*r;c.height=H*r;const x=c.getContext("2d");x.scale(r,r);
+ const ks=s.legs.map(l=>l.strike),span=Math.max(e.spot*e.em_pct/100*2.2,...ks.map(k=>Math.abs(k-e.spot)*1.5)),lo=e.spot-span,hi=e.spot+span,P=[];for(let i=0;i<=200;i++){const v=lo+(hi-lo)*i/200;P.push([v,pay(s.legs,v)])}
+ const ys=P.map(p=>p[1]),mn=Math.min(0,...ys),mx=Math.max(0,...ys),X=v=>6+(v-lo)/(hi-lo)*(W-12),Y=v=>16+(mx-v)/((mx-mn)||1)*(H-34),z=Y(0);
+ [["#22c55e44",0,z],["#ef444444",z,H]].forEach(([f,a,b])=>{x.save();x.beginPath();x.rect(0,a,W,b-a);x.clip();x.beginPath();x.moveTo(X(lo),z);P.forEach(p=>x.lineTo(X(p[0]),Y(p[1])));x.lineTo(X(hi),z);x.fillStyle=f;x.fill();x.restore()});
+ x.strokeStyle="#64748b";x.setLineDash([4,4]);x.beginPath();x.moveTo(6,z);x.lineTo(W-6,z);x.stroke();x.strokeStyle="#fbbf24";x.beginPath();x.moveTo(X(e.spot),14);x.lineTo(X(e.spot),H-16);x.stroke();x.setLineDash([]);
+ x.strokeStyle="#38bdf8";x.lineWidth=2;x.beginPath();P.forEach((p,i)=>i?x.lineTo(X(p[0]),Y(p[1])):x.moveTo(X(p[0]),Y(p[1])));x.stroke();
+ x.font="11px sans-serif";x.fillStyle="#fbbf24";x.textAlign="center";x.fillText("Spot "+num(e.spot,0),X(e.spot),10);
+ x.fillStyle="#94a3b8";let last=-99;s.breakevens.forEach(b=>{if(b>lo&&b<hi){x.beginPath();x.arc(X(b),z,3.5,0,7);x.fill();const px=Math.min(W-28,Math.max(28,X(b)));if(px-last>54){x.fillText(num(b,0),px,H-3);last=px}}})}
+
+function vScr(){
+ const F={all:"All",bullish:"Bullish",bearish:"Bearish",neutral:"Neutral",volatile:"Volatile"},n=k=>k==="all"?S.all.rows.length:S.all.rows.filter(r=>r.view===k).length,q=S.q.toUpperCase();
+ const R=S.all.rows.filter(r=>(S.f==="all"||r.view===S.f)&&r.symbol.includes(q));
+ $("v").innerHTML=`<div class="bar"><input id="q" type="search" placeholder="Search stock" value="${esc(S.q)}">${Object.entries(F).map(([k,v])=>`<button data-f="${k}" class="${S.f===k?"on":""}">${v} ${n(k)}</button>`).join("")}</div>
+ <div class="card"><div class="mu" style="margin-bottom:6px">Strongest first. Tap a row for strikes. Indices refresh about every 5 minutes, each stock about every 30 to 45 minutes.</div><div class="scroll"><table><tr><th>Symbol</th><th>View</th><th>Strength</th><th>Top strategy</th><th>PCR</th><th>IV</th><th>Support / Resistance</th><th>Time</th></tr>
+ ${R.map(r=>`<tr data-s="${esc(r.symbol)}" tabindex="0"><td><b>${esc(r.symbol)}</b><br><span class="mu nw">${num(r.spot)} <span class="${sg(r.chg_pct)}">${r.chg_pct==null?"":(r.chg_pct>0?"+":"")+r.chg_pct+"%"}</span></span></td><td><span class="pill ${r.view}">${r.view}</span></td><td>${r.strength}%</td><td style="min-width:150px">${r.top?`${r.top.name}<br><span class="mu">${esc(r.top.legs)}</span>`:'<span class="mu">No good fit (or wide spread)</span>'}</td><td>${r.pcr??"-"}</td><td class="nw">${r.iv}% <span class="mu">${r.regime}</span></td><td class="nw"><span class="g">${num(r.sup)}</span> / <span class="r">${num(r.res)}</span></td><td class="mu nw">${esc(r.at.slice(5))}</td></tr>`).join("")||'<tr><td colspan="8">Nothing matches.</td></tr>'}</table></div></div>`;
+ $("q").oninput=e=>{S.q=e.target.value;render()};document.querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>{S.f=b.dataset.f;render()});
+ document.querySelectorAll("[data-s]").forEach(r=>{r.onclick=()=>pick(r.dataset.s);r.onkeydown=e=>{if(e.key==="Enter")pick(r.dataset.s)}})}
+
+async function vPos(){
+ const P=ls.get("radar_pos",[]);if(!P.length){$("v").innerHTML='<div class="card">No paper positions yet. Open the Radar and tap "Add to paper positions" on a strategy.</div>';return}
+ const need=[...new Set(P.map(p=>p.symbol))].filter(s=>!S.det[s]||S.det[s].at!==(S.all.rows.find(r=>r.symbol===s)||{}).at);
+ await Promise.all(need.map(async s=>{const r=S.all.rows.find(r=>r.symbol===s);if(r)try{S.det[s]=await get("s/"+r.file+".json")}catch(_){}}));if(S.t!=="pos")return;
+ const today=istNow().toISOString().slice(0,10);let tot=0;
+ const pnl=p=>{const d=S.det[p.symbol],e=d&&d.expiries.find(x=>x.expiry===p.expiry);if(!e)return null;let v=0;for(const l of p.legs){const c=l.type==="EQ"?e.spot:(e.prices.find(x=>x[0]===l.strike)||[])[l.type==="CE"?1:2];if(c==null)return null;v+=(l.action==="BUY"?1:-1)*(c-l.price)}return v*p.qty};
+ const rows=P.map(p=>{const v=pnl(p);if(v!=null)tot+=v;return`<div class="card"><div class="top"><div><b>${esc(p.symbol)}</b> ${esc(p.name)}<div class="mu">${day(p.expiry)} expiry | qty ${num(p.qty,0)} | added ${esc(p.at)}</div></div><b class="${sg(v)}">${v==null?(p.expiry<today?"Expired":"No price"):rs(v)}</b></div><div class="mu" style="margin:6px 0">${p.legs.map(l=>`${l.action} ${legTxt(l)}${l.type==="EQ"?"":" @ "+num(l.price)}`).join(" | ")}</div><button data-x="${p.id}">Remove</button></div>`}).join("");
+ $("v").innerHTML=`<div class="card">Total live P&amp;L <b class="${sg(tot)}">${rs(tot)}</b><div class="mu">Uses mid prices, before charges. Saved only in this browser.</div></div><div class="grid">${rows}</div>`;
+ document.querySelectorAll("[data-x]").forEach(b=>b.onclick=()=>{ls.set("radar_pos",ls.get("radar_pos",[]).filter(p=>p.id!=b.dataset.x));render()});size()}
+
+document.querySelectorAll("#tabs button").forEach(b=>b.onclick=()=>{S.t=b.dataset.t;if(S.all)render()});
+addEventListener("resize",()=>{document.querySelectorAll("canvas").forEach(draw);size()});
+load();setInterval(()=>{if(!document.hidden&&!(document.activeElement&&document.activeElement.id==="lot"))load()},60000);
+</script></body></html>
