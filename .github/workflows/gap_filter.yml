@@ -6,6 +6,10 @@ on:
         description: Rebuild the S1 / S2 pages with the small-gap stocks
         type: boolean
         default: false
+      dump:
+        description: Only save every S1 / S2 signal of 5 years
+        type: boolean
+        default: false
 permissions:
   contents: write
 jobs:
@@ -24,8 +28,10 @@ jobs:
           key: candles-5y-none
           restore-keys: candles-5y-
           fail-on-cache-miss: true
-      - if: ${{ !inputs.apply }}
+      - if: ${{ !inputs.apply && !inputs.dump }}
         run: python -u research/gap_filter.py --cache cache_5y
+      - if: ${{ inputs.dump }}
+        run: python -u research/gap_filter.py --cache cache_5y --dump
       - if: ${{ inputs.apply }}
         run: |
           python -u research/gap_filter.py --cache cache_5y --apply
@@ -35,7 +41,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          for f in research/results/gap_filter.json docs data/strategy1_unlimited_trades.csv data/strategy2_unlimited_trades.csv; do if [ -e $f ]; then git add -f $f; fi; done
+          for f in research/results/gap_filter.json research/results/s12_signals.csv.gz docs data/strategy1_unlimited_trades.csv data/strategy2_unlimited_trades.csv; do if [ -e $f ]; then git add -f $f; fi; done
           git diff --staged --quiet && exit 0
           git commit -m "chore: small bid/ask gap check [skip ci]"
           for i in 1 2 3; do git pull --rebase origin main && git push && exit 0; sleep 5; done

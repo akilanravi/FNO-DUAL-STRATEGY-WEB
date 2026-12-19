@@ -27,9 +27,10 @@ def apply_page(raw, end):
     e.WEB_DATA_JSON.write_text(json.dumps(J, separators=(",", ":")), encoding="utf-8")
 
 def main():
-    a = argparse.ArgumentParser(); a.add_argument("--cache", default="cache_5y"); a.add_argument("--inst"); a.add_argument("--apply", action="store_true"); a = a.parse_args(); cache = Path(a.cache)
+    a = argparse.ArgumentParser(); a.add_argument("--cache", default="cache_5y"); a.add_argument("--inst"); a.add_argument("--apply", action="store_true"); a.add_argument("--dump", action="store_true"); a = a.parse_args(); cache = Path(a.cache)
     inst = json.loads(Path(a.inst).read_text()) if a.inst else e.load_dhan_instrument_map(e.WATCHLIST); raw, end = raws(cache, inst)
     if a.apply: apply_page(raw, end); return
+    if a.dump: pd.concat([pd.DataFrame(v).assign(strat=k) for k, v in raw.items()])[["strat", "Date", "Symbol", "Side", "Entry_Time", "Exit_Time", "Spot_Entry", "Spot_Exit", "Hold_Mins", "IV", "Lot_Size", "Exit_Reason"]].to_csv("research/results/s12_signals.csv.gz", index=False); print("DUMPED", {k: len(v) for k, v in raw.items()}); return
     Q = json.loads(Path("research/option_gap_close.json").read_text())["stocks"]; Q = {k: v for k, v in Q.items() if k in inst}
     by = lambda f: sorted(Q, key=f); gap, oi = by(lambda s: Q[s]["gap"]), by(lambda s: -Q[s]["oi_cr"]); U = {"all stocks": set(inst), **{f"gap <= {t}%": {s for s in Q if Q[s]["gap"] <= t} for t in (2, 3, 4, 5, 7)}, "gap > 7%": {s for s in Q if Q[s]["gap"] > 7}, "top 50 by OI value": set(oi[:50]), "top 100 by OI value": set(oi[:100]), "gap <= 5% and top 100 OI": {s for s in Q if Q[s]["gap"] <= 5} & set(oi[:100])}
     yr = lambda d: next(k for k in range(99) if d > str(b.back(end, k + 1))); out = []; rng = np.random.default_rng(1)
