@@ -1,0 +1,34 @@
+name: Strategy deep dive (5 years, day-wise)
+# Day-wise results, best / worst price after entry, exits and filters. Uses the cached candles only.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 12 * * 6"          # Saturday 17:30 IST, after the multi-year backtest refreshed the candles
+permissions:
+  contents: write
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install -r requirements.txt pyarrow numba scikit-learn
+      - uses: actions/cache/restore@v4
+        with:
+          path: cache_5y
+          key: candles-5y-none
+          restore-keys: candles-5y-
+          fail-on-cache-miss: true
+      - run: python -u research/deep_dive.py --cache cache_5y
+      - name: Publish
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/day_report.json research/results/deep_dive.json
+          git diff --staged --quiet && exit 0
+          git commit -m "chore: strategy deep dive [skip ci]"
+          for i in 1 2 3; do git pull --rebase origin main && git push && exit 0; sleep 5; done
+          exit 1
