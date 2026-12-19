@@ -133,3 +133,7 @@ Top 3 scores per side -2.7% same day, -3.9% for 3 days. Best of 38 versions: 4 c
 - Mock Saturday sessions (2022-02-05, 2022-04-09 and others) were in the 5-minute cache. Removed on the next fetch; Budget days 2025-02-01 and 2026-02-01 stay.
 - Negative volumes (43 stocks, nearly all on 2022-04-09, IDEA also later: 4-byte overflow). Set to 0.
 - Price history not adjusted: SIEMENS 2025-04-07, TMPV 2025-10-14 (demergers), BSE 2022-03-21 (looks like a bonus issue).
+
+## Why Strategy 2 fell from +5.27 lakh to -0.29 lakh (1 year; `s2_model_split.py`, needs days.csv from branch `eagle-data`)
+Same trades, one change at a time: 4.5 -> 15 days to expiry about -3.3 lakh (the old model always assumed a cheap, near-expiry option, which stock options only have in the last week of a month), market-time decay about -0.5 lakh, 1% bid/ask about -1.7 lakh.
+Decay is small for this strategy (average hold 29 minutes): per trade Rs 271 before costs, decay Rs 58, bid/ask Rs 164, charges Rs 78. With each date's real days to the monthly expiry the year is -25,000 to +58,000, depending on the bid/ask assumption: about break-even.
