@@ -598,6 +598,7 @@ function collectGithubSignals() {
   ];
 
   let latestDate = String(rawData.date || "").trim();
+  if ([0, 6].includes(new Date(latestDate + "T00:00:00").getDay())) latestDate = "";          // weekend run: show the last trading day instead of an empty list
   const dedupMap = new Map();
 
   for (const sd of stratDefs) {
