@@ -35,7 +35,7 @@ def post(path, body, kind="data"):
         try: r = requests.post(BASE + path, headers=HDR, json=body, timeout=25)
         except requests.RequestException as e: print("[WARN]", path, type(e).__name__); time.sleep(2); continue
         if r.status_code == 200: return r.json()
-        if r.status_code == 429: STATS["http429"] += 1; time.sleep(8 * (a + 1)); continue
+        if r.status_code == 429: STATS["http429"] += 1; print("[429]", path); time.sleep(8 * (a + 1)); continue
         print(f"[WARN] {path} {r.status_code} {r.text[:160]}"); break
     STATS["fail"] += 1; return None
 
@@ -162,7 +162,7 @@ def buildup(q):
 
 
 # ---------------- market view ----------------
-def market_view(spot, hist, pcr, sup, res, iv, hv, term_iv, dte):
+def market_view(spot, hist, pcr, sup, res, iv, hv, term_iv, dte, pcr_base=None):
     sc, why = 0.0, []
     def add(p, txt): nonlocal sc; sc += p; why.append({"t": txt, "p": p})
     t = {}
@@ -180,7 +180,10 @@ def market_view(spot, hist, pcr, sup, res, iv, hv, term_iv, dte):
         # size of today's move against the stock's own normal day
         day = (hv or 16) / math.sqrt(252); z = chg / day
         if abs(z) >= .5: add(math.copysign(1.5 if abs(z) >= 1.25 else 1, z), f"Last session {chg:+.2f}% (normal day is about {day:.1f}%)")
-    if pcr is not None:
+    if pcr is not None and pcr_base:             # stocks: PCR is normally about 0.5, so compare with the median of all F&O stocks
+        q = pcr / pcr_base; p = 1.5 if q >= 1.7 else .75 if q >= 1.3 else -1.5 if q <= .5 else -.75 if q <= .7 else 0
+        if p: add(p, f"PCR {pcr} is {'high' if p > 0 else 'low'} (normal for stocks is about {pcr_base:.2f}): {'put' if p > 0 else 'call'} writers are stronger")
+    elif pcr is not None:
         if pcr >= 1.3: add(1.5, f"PCR {pcr}: heavy put writing (support)")
         elif pcr >= 1.1: add(.75, f"PCR {pcr}: mildly bullish")
         elif pcr <= .6: add(-1.5, f"PCR {pcr}: heavy call writing (resistance)")
@@ -265,7 +268,7 @@ def strategies(spot, grid, t, atm_iv, v, reg):
     return sorted(out, key=lambda s: (RANK[s["fit"]], s["key"] != prefer, s["group"] != v))
 
 
-def analyze(inst, expiry, spot, grid, hist, term_iv, now):
+def analyze(inst, expiry, spot, grid, hist, term_iv, now, pcr_base=None):
     """One symbol + expiry -> dict for the page, or None when the chain is unusable."""
     ks = sorted(k for k in grid if mid(grid[k]["CE"]) > 0 and mid(grid[k]["PE"]) > 0)
     if spot <= 0 or len(ks) < 5: return None
@@ -279,7 +282,7 @@ def analyze(inst, expiry, spot, grid, hist, term_iv, now):
     band = [k for k in ks if abs(k / spot - 1) <= max(.06, 2.5 * iv / 100 * math.sqrt(t))]                  # ignore old OI parked far away
     puts = sorted((k for k in band if k <= spot), key=lambda k: -grid[k]["PE"]["oi"])[:2]; calls = sorted((k for k in band if k >= spot), key=lambda k: -grid[k]["CE"]["oi"])[:2]
     sup, res = (puts or [ks[0]])[0], (calls or [ks[-1]])[0]
-    m = market_view(spot, hist, pcr, sup, res, iv, hv, term_iv, dte)
+    m = market_view(spot, hist, pcr, sup, res, iv, hv, term_iv, dte, pcr_base)
     i = ks.index(atm); view = ks[max(0, i - 8): i + 9]
     strad = mid(a["CE"]) + mid(a["PE"])
     return dict(expiry=expiry, dte=dte, spot=round(spot, 2), atm=atm, atm_iv=round(iv, 1), hv20=round(hv, 1) if hv else None, term_iv=round(term_iv, 1) if term_iv else None, pcr=pcr, supports=puts, resistances=calls,
@@ -326,8 +329,10 @@ class Radar:
         if not ex: return False
         s = inst["sym"]
         if not self.hist.get(s): self.hist[s] = [c for _, c in closes_of(inst, now)]
+        if not self.hist[s]: return False                                                  # no trend data: keep the previous result instead of guessing
+        x = sorted(r["pcr"] for r in self.rows.values() if not r["index"] and r["pcr"]); base = None if inst["ins"] == "INDEX" else (x[len(x) // 2] if len(x) >= 10 else .55)
         got = [(e, *chain_of(inst, e)) for e in ex]; term = atm_iv_of(*got[-1][1:]) if len(got) > 1 else None
-        res = [r for e, sp, g in got if (r := analyze(inst, e, sp, g, self.hist[s], term if e != ex[-1] else None, now))]
+        res = [r for e, sp, g in got if (r := analyze(inst, e, sp, g, self.hist[s], term if e != ex[-1] else None, now, base))]
         if not res: return False
         at = datetime.now(IST).strftime("%Y-%m-%d %H:%M"); a = res[0]; top = next((x for x in a["strategies"] if x["fit"] == "recommended"), None)
         (OUT / "s").mkdir(parents=True, exist_ok=True)
