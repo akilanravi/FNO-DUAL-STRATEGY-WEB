@@ -137,3 +137,9 @@ Top 3 scores per side -2.7% same day, -3.9% for 3 days. Best of 38 versions: 4 c
 ## Why Strategy 2 fell from +5.27 lakh to -0.29 lakh (1 year; `s2_model_split.py`, needs days.csv from branch `eagle-data`)
 Same trades, one change at a time: 4.5 -> 15 days to expiry about -3.3 lakh (the old model always assumed a cheap, near-expiry option, which stock options only have in the last week of a month), market-time decay about -0.5 lakh, 1% bid/ask about -1.7 lakh.
 Decay is small for this strategy (average hold 29 minutes): per trade Rs 271 before costs, decay Rs 58, bid/ask Rs 164, charges Rs 78. With each date's real days to the monthly expiry the year is -25,000 to +58,000, depending on the bid/ask assumption: about break-even.
+
+## Strategy 1 and 2 on stocks with a small option bid/ask gap (`option_gap.py`, `gap_filter.py`, `gap_rules.py`, 2026-12-19)
+- Gap list: ATM CE + PE quotes of Fri 2026-12-18 after the close (14 stocks at 2% or less). Past quotes do not exist, so today's list is used on the past. From the second market day the radar's own market-hours measurements replace it: the 15 smallest gaps, never above 1%, using earlier days only.
+- The signals are NOT better on these stocks at the same cost (S1 every signal -145 vs -171 Rs per trade at 1%; S2 -74 vs -149, ranges overlap). The gain is the lower real cost and fewer trades.
+- The old cap "5 trades per stock a year" used up all trades in the first months on a short list, which made the result look better than it was (S2 -1,016). Replaced by at most 2 trades a day and no yearly cap.
+- Result at 1% gap cost, last year / 5 years: S1 -47,875 / -3.6 lakh (all stocks -56,281 / -6.3 lakh); S2 -2,004 / -0.81 lakh (all stocks -60,685 / -6.4 lakh). At 0.5%: S1 -15,658 / -1.9 lakh, S2 +22,259 / +0.37 lakh (per trade +26, range -66 to +131). S2 is about break-even at best, S1 still loses.

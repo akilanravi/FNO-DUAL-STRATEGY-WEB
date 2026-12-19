@@ -124,7 +124,7 @@ def write(key, n, rows, paper, end):
 
 
 def main():
-    a = argparse.ArgumentParser(); a.add_argument("--cache", default="cache_5y"); a.add_argument("--no-fetch", action="store_true"); a.add_argument("--inst"); a.add_argument("--years", default=",".join(map(str, YEARS))); a = a.parse_args()
+    a = argparse.ArgumentParser(); a.add_argument("--cache", default="cache_5y"); a.add_argument("--no-fetch", action="store_true"); a.add_argument("--page", action="store_true", help="also rebuild the 1-year S1 / S2 view in docs/data.json"); a.add_argument("--inst"); a.add_argument("--years", default=",".join(map(str, YEARS))); a = a.parse_args()
     t0 = time.time(); cache = Path(a.cache); cache.mkdir(exist_ok=True); years = [int(x) for x in a.years.split(",")]; gaps = {}
     inst = json.loads(Path(a.inst).read_text()) if a.inst else e.load_dhan_instrument_map(e.WATCHLIST)
     if not a.no_fetch:
@@ -143,6 +143,8 @@ def main():
             if f: first[s] = f
             for k in r: raw[k] += r[k]
     print(f"[SIGNALS] {len(first)} stocks, " + ", ".join(f"S{k}={len(v)}" for k, v in raw.items()) + f", {time.time() - t0:.0f}s", flush=True)
+    if a.page:
+        import sys; sys.path.insert(0, "research"); import gap_filter; gap_filter.apply_page(raw, end)
     # CPR swing alone + CPR levels for the S1/S2 + CPR tabs, on the long history
     mb.CACHE = cb.CACHE = cache; smap = {s: f"{i['exchangeSegment']}_{i['securityId']}" for s, i in inst.items() if s in first}
     levels = {s: mb.Levels(pd.read_parquet(cache / f"{f}_5m.parquet", columns=["datetime", "high", "low", "close"])) for s, f in smap.items()}

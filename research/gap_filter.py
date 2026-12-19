@@ -1,5 +1,5 @@
 """Strategy 1 and 2 only on stocks whose option bid/ask gap is small (research/option_gap_close.json). Same rules, caps and option model as the page. -> research/results/gap_filter.json
-The list is today's list used on the past: past bid/ask quotes do not exist. --apply writes the adopted version to the page files."""
+The list is today's list used on the past: past bid/ask quotes do not exist. --apply writes the adopted version to the page files (used by backtest_multi_year.py --page)."""
 import argparse, json, multiprocessing as mp, sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))

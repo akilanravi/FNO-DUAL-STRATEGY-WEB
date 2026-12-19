@@ -570,7 +570,8 @@ def calc_indian_option_charges(buy_val: float, sell_val: float) -> dict:
 #  - buy at the ask, sell at the bid: OPT_SPREAD_PCT of the premium for buy + sell together
 OPT_DTE        = _env_float("OPT_DTE", 15.0)
 OPT_SPREAD_PCT = _env_float("OPT_SPREAD_PCT", 1.0)
-USE_SMALL_GAP  = _env_bool("USE_SMALL_GAP", True)
+USE_SMALL_GAP  = _env_bool("USE_SMALL_GAP", True)          # Strategy 1 and 2: small option bid/ask gap stocks only (option_gap.py), at most SMALL_GAP_MAX_DAY trades a day each
+SMALL_GAP_MAX_DAY = _env_int("SMALL_GAP_MAX_DAY", 2)
 
 
 def calc_atm_option_leg(
@@ -1782,14 +1783,16 @@ def gather_all_signals(blocks_by: dict, trades_all: list, gaps=None) -> list:
     return out
 
 
-def apply_strategy_daily_risk(raw_trades: list, blocks_map: dict, label_id: str, today_str: str, year_of=None) -> tuple:      # year_of(date_str): backtest_multi_year.py counts the per-stock limit per year
+def apply_strategy_daily_risk(raw_trades: list, blocks_map: dict, label_id: str, today_str: str, year_of=None, max_day=None, max_sym_year=None) -> tuple:      # year_of(date_str): backtest_multi_year.py counts the per-stock limit per year
+    if max_day is None: max_day = SMALL_GAP_MAX_DAY if USE_SMALL_GAP and label_id in ("Strategy_1", "Strategy_2") else MAX_DAILY_TRADES_PER_STRAT
+    if max_sym_year is None: max_sym_year = 10 ** 6 if USE_SMALL_GAP and label_id in ("Strategy_1", "Strategy_2") else MAX_TRADES_PER_SYM_1Y      # 5 a year would be used up in the first months on 15 stocks
     empty_meta = {
         "capital_cap": STRATEGY_CAPITAL_CAP,
         "day_start_capital": STRATEGY_CAPITAL_CAP,
         "day_end_capital": STRATEGY_CAPITAL_CAP,
         "available_capital": STRATEGY_CAPITAL_CAP,
         "trades_today": 0,
-        "max_trades": MAX_DAILY_TRADES_PER_STRAT,
+        "max_trades": max_day,
         "consecutive_losses": 0,
         "day_closed": False,
         "close_reason": "",
@@ -1863,11 +1866,11 @@ def apply_strategy_daily_risk(raw_trades: list, blocks_map: dict, label_id: str,
 
             if pool["closed"] and ent_t >= pool["closed_at_time"]:
                 continue
-            if pool["trades_cnt"] >= MAX_DAILY_TRADES_PER_STRAT:
+            if pool["trades_cnt"] >= max_day:
                 pool["closed"] = True
-                pool["reason"] = f"Max {MAX_DAILY_TRADES_PER_STRAT} trades/day reached"
+                pool["reason"] = f"Max {max_day} trades/day reached"
                 continue
-            if sym_1y_counts.get(sym_key, 0) >= MAX_TRADES_PER_SYM_1Y:
+            if sym_1y_counts.get(sym_key, 0) >= max_sym_year:
                 continue
 
             opt_leg = calc_atm_option_leg(
@@ -1891,10 +1894,10 @@ def apply_strategy_daily_risk(raw_trades: list, blocks_map: dict, label_id: str,
             sym_1y_counts[sym_key] = sym_1y_counts.get(sym_key, 0) + 1
             pool["open_positions"].append((ev["Exit_Time"], cap_used, net_pnl))
 
-            if pool["trades_cnt"] >= MAX_DAILY_TRADES_PER_STRAT and not pool["closed"]:
+            if pool["trades_cnt"] >= max_day and not pool["closed"]:
                 pool["closed"] = True
                 pool["closed_at_time"] = ent_t
-                pool["reason"] = f"Completed max {MAX_DAILY_TRADES_PER_STRAT} trades/day"
+                pool["reason"] = f"Completed max {max_day} trades/day"
 
             trade_rec = {
                 "Trade_ID": f"{label_id}_{ev['Trade_ID']}",
@@ -1959,7 +1962,7 @@ def apply_strategy_daily_risk(raw_trades: list, blocks_map: dict, label_id: str,
             "day_end_capital": p["end_cap"],
             "available_capital": round(p["avail_cap"], 2),
             "trades_today": p["trades_cnt"],
-            "max_trades": MAX_DAILY_TRADES_PER_STRAT,
+            "max_trades": max_day,
             "consecutive_losses": p["consec_losses"],
             "day_closed": p["closed"],
             "close_reason": p["reason"],
@@ -1981,7 +1984,7 @@ def apply_strategy_daily_risk(raw_trades: list, blocks_map: dict, label_id: str,
             elif (
                 b_copy.get("status") in ("ACTIVE_CE", "ACTIVE_PE")
                 and not today_meta["day_closed"]
-                and today_meta["trades_today"] < MAX_DAILY_TRADES_PER_STRAT
+                and today_meta["trades_today"] < max_day
             ):
                 pass
             else:

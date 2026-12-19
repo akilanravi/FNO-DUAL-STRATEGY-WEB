@@ -8,7 +8,7 @@ from pathlib import Path
 
 URL = "https://raw.githubusercontent.com/akilanravi/FNO-DUAL-STRATEGY-WEB/radar-data/gap.json"
 SEED = Path(__file__).resolve().parent / "research" / "option_gap_close.json"; OUT = Path("docs/option_gap.json")
-SEED_MAX, LIVE_MAX, KEEP, DAYS, MIN_STOCKS, MIN_SAMPLES = 3.0, 1.0, 40, 5, 150, 3
+SEED_MAX, LIVE_MAX, KEEP, DAYS, MIN_STOCKS, MIN_SAMPLES = 2.0, 1.0, 15, 5, 150, 3
 
 
 def gap_pct(q):

@@ -476,14 +476,14 @@
   <div id="all1ySection" style="display:none;">
     <div class="kpi-grid">
       <div class="kpi-card"><div class="kpi-label" id="all1yTotalLbl">Total 1Y Entries</div><div class="kpi-val" id="all1yTotal">-</div></div>
-      <div class="kpi-card"><div class="kpi-label">Stocks Traded (Max 5 Each / Year)</div><div class="kpi-val" id="all1yStocks">-</div></div>
+      <div class="kpi-card"><div class="kpi-label">Stocks Traded</div><div class="kpi-val" id="all1yStocks">-</div></div>
       <div class="kpi-card"><div class="kpi-label">Win Rate</div><div class="kpi-val" id="all1yWinRate">-</div></div>
       <div class="kpi-card"><div class="kpi-label">Net P&amp;L (INR)</div><div class="kpi-val" id="all1yNet">-</div></div>
     </div>
 
     <div class="section-card">
       <div class="section-header">
-        <h2 id="all1yHeading">All 1-Year Entries (Max 5 Trades / Stock)</h2>
+        <h2 id="all1yHeading">All 1-Year Entries</h2>
         <div class="toolbar-inline">
           <input id="all1ySearch" type="text" placeholder="Search stock (e.g. ICICIBANK)..." oninput="all1yPage=1; renderAll1yTable();" />
           <select id="all1ySide" onchange="all1yPage=1; renderAll1yTable();">
@@ -510,7 +510,7 @@
               <th>#</th>
               <th>Date</th>
               <th>Symbol</th>
-              <th>Stock # (Max 5)</th>
+              <th>Stock #</th>
               <th>Setup</th>
               <th>Side</th>
               <th>Entry</th>
@@ -791,7 +791,7 @@ function renderRange() {
   document.getElementById("rangeBar").style.display = show ? "block" : "none";
   document.getElementById("rangeBtns").innerHTML = `<b style="font-size:0.85rem;">Backtest: last</b>` + [1, 2, 3, 4, 5].map(n => `<button class="bo-tf ${n === btYears ? "on" : ""}" onclick="setRange(${n})">${n} year${n > 1 ? "s" : ""}</button>`).join("");
   const d = btDoc(), info = document.getElementById("rangeInfo"), yt = document.getElementById("rangeYears"), swing = btKey() === "cpr_alone";
-  const base = swing ? "Starts with ₹1,00,000. Profit and loss carry forward every day." : "Starts with ₹1,00,000. Profit and loss carry forward every day. Max 5 trades a day, about ₹20,000 each (₹1 lakh a day).";
+  const base = swing ? "Starts with ₹1,00,000. Profit and loss carry forward every day." : `Starts with ₹1,00,000. Profit and loss carry forward every day. Max ${GAP_TEST[btKey()] ? 2 : 5} trades a day, about ₹20,000 each.`;
   document.getElementById("calHeading").textContent = `${btYears}-Year Date-Wise P&L & Compounding Calendar`;
   if (!btOn()) { info.innerHTML = gapNote() + base + spreadNote(); yt.style.display = "none"; return; }
   if (!d) { info.textContent = "Loading..."; yt.style.display = "none"; return; }
@@ -821,14 +821,14 @@ function getLiveNode() {
 }
 let gapList = null;
 fetch(`option_gap.json?v=${Date.now()}`).then(r => r.ok ? r.json() : null).then(g => { gapList = g; if (g) renderRange(); }).catch(() => {});
-const GAP_TEST = { strategy1: [["All 221 stocks", 922, -61582, -428623], ["Small-gap stocks", 195, -44455, -66350]], strategy2: [["All 221 stocks", 908, -24604, -403969], ["Small-gap stocks", 195, -1016, -5106]] };
+const GAP_TEST = { strategy1: [["All 221 stocks, 5 a day", 943, -56281, -625990, 22542, -244476], ["14 small-gap stocks, 2 a day", 394, -47875, -359576, -15658, -190424]], strategy2: [["All 221 stocks, 5 a day", 927, -60685, -635131, 13612, -269401], ["14 small-gap stocks, 2 a day", 282, -2004, -80784, 22259, 37109]] };
 function gapNote() {          // Strategy 1 and 2 trade only stocks whose option bid/ask gap is small (option_gap.py)
   const t = GAP_TEST[btKey()]; if (!t || !gapList) return "";
   const m = v => `<td class="num ${v >= 0 ? "pos" : "neg"}">${fmtInr(v)}</td>`;
-  return `<div style="margin-bottom:8px;color:var(--text)"><b>Only ${gapList.stocks.length} stocks with a small option bid/ask gap</b> (live too). ${gapList.source === "live" ? `Measured in market hours, gap up to ${gapList.limit}%.` : "Chosen from Friday 18 Dec closing quotes. From the second market day the list uses gaps measured in market hours, up to 1%."}
+  return `<div style="margin-bottom:8px;color:var(--text)"><b>Only ${gapList.stocks.length} stocks with a small option bid/ask gap</b> (live too), at most 2 trades a day. ${gapList.source === "live" ? `Measured in market hours, gap up to ${gapList.limit}%.` : "Chosen from Friday 18 Dec closing quotes. From the second market day the list uses gaps measured in market hours, up to 1%."}
    <details style="margin-top:4px"><summary style="cursor:pointer">See the stocks and the 5-year test</summary><div style="margin:6px 0;line-height:1.7">${gapList.stocks.map(x => `${x[0]} <span style="color:var(--muted)">${x[1]}%</span>`).join(", ")}</div>
-   <div style="overflow-x:auto"><table><thead><tr><th></th><th class="num">Trades, last year</th><th class="num">Net ₹, last year</th><th class="num">Net ₹, 5 years</th></tr></thead><tbody>${t.map(r => `<tr><td>${r[0]}</td><td class="num">${r[1]}</td>${m(r[2])}${m(r[3])}</tr>`).join("")}</tbody></table></div>
-   <div style="color:var(--muted);margin-top:4px">1% bid/ask cost, every year starts again with ₹1,00,000. Today's list is used on the past, because old bid/ask quotes do not exist. Most of the smaller loss comes from fewer trades.</div></details></div>`;
+   <div style="overflow-x:auto"><table><thead><tr><th></th><th class="num">Trades, last year</th><th class="num">Last year ₹, gap cost 1%</th><th class="num">5 years ₹, gap cost 1%</th><th class="num">Last year ₹, gap cost 0.5%</th><th class="num">5 years ₹, gap cost 0.5%</th></tr></thead><tbody>${t.map(r => `<tr><td>${r[0]}</td><td class="num">${r[1]}</td>${m(r[2])}${m(r[3])}${m(r[4])}${m(r[5])}</tr>`).join("")}</tbody></table></div>
+   <div style="color:var(--muted);margin-top:4px">₹20,000 per trade. Today's list is used on the past, because old bid/ask quotes do not exist. Most of the smaller loss comes from fewer trades and lower cost, not from better signals. Not proven: paper trade first.</div></details></div>`;
 }
 function spreadNote() {          // the result already holds a 1% bid/ask cost (OPT_SPREAD_PCT in the engine); this line shows 0% and 2% next to it
   if (btKey() === "cpr_alone") return "";
@@ -1065,7 +1065,7 @@ function renderAll1yTable() {
   const rawList = Array.isArray(node.all_entries_1y) && node.all_entries_1y.length > 0
     ? node.all_entries_1y
     : ((node.paper && node.paper.recent_trades) || []);
-  const bt = btDoc(), capped = btYears > 1 ? (bt && !bt.error ? bt.all.map(r => ({ ...r, _stockNum: "-" })) : []) : capMax5PerStock(rawList);
+  const bt = btDoc(), capped = btYears > 1 ? (bt && !bt.error ? bt.all.map(r => ({ ...r, _stockNum: "-" })) : []) : GAP_TEST[btKey()] ? rawList.map(r => ({ ...r, _stockNum: "-" })) : capMax5PerStock(rawList);
 
   const label = stratKey === "strategy1" ? "Strategy 1" : (stratKey === "strategy2" ? "Strategy 2" : "Strategy 3");
   document.getElementById("all1yHeading").textContent = `${label} — All ${btYears}-Year Entries (Max ${MAX_PER_STOCK_1Y} Trades / Stock / Year)`;

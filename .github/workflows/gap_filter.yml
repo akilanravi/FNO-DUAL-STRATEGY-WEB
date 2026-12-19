@@ -34,8 +34,7 @@ jobs:
         run: python -u research/gap_filter.py --cache cache_5y --dump
       - if: ${{ inputs.apply }}
         run: |
-          python -u research/gap_filter.py --cache cache_5y --apply
-          python -u backtest_multi_year.py --cache cache_5y --no-fetch
+          python -u backtest_multi_year.py --cache cache_5y --no-fetch --page
           python -c "import cpr_mix_builder; cpr_mix_builder.build()" || echo "mix tabs not rebuilt"
       - name: Publish
         run: |
