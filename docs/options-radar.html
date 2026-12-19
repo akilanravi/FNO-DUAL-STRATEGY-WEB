@@ -45,12 +45,12 @@ const marketOpen=()=>{const n=istNow(),m=n.getUTCHours()*60+n.getUTCMinutes();re
 
 async function load(){
  await loadLive();
- try{S.all=await get("radar.json");if(!S.all.rows.some(r=>r.symbol===S.sym)&&S.all.rows[0])S.sym=S.all.rows[0].symbol;await loadSym();alerts()}
+ try{S.all=await get("radar.json");S.all.rows.forEach(r=>{if(r.top&&/SELL/.test(r.top.legs))r.top=null});if(!S.all.rows.some(r=>r.symbol===S.sym)&&S.all.rows[0])S.sym=S.all.rows[0].symbol;await loadSym();alerts()}
  catch(e){if(!S.all&&!S.lv){$("v").innerHTML='<div class="card">Radar data is not ready yet. It appears after the first scan.</div>';size();return}}
  render()}
 async function loadLive(){const pg=async f=>{const r=await fetch(f+"?t="+Date.now(),{cache:"no-store"});if(!r.ok)throw 0;return r.json()};
  await Promise.all([pg("live_setups.json").then(j=>S.lv=j).catch(()=>{}),S.bt?0:pg("live_setups_bt.json").then(j=>S.bt=j).catch(()=>{}),pg("cpr_swing_scanner.json").then(j=>{if(j.swing_setups)S.sw={...j.swing_setups,at:j.generated_at_ist.slice(0,16)}}).catch(()=>{})])}
-async function loadSym(){const r=S.all.rows.find(r=>r.symbol===S.sym);if(!r)return;const d=await get("s/"+r.file+".json");if(d.symbol===S.sym){S.d=d;S.det[d.symbol]=d}}
+async function loadSym(){const r=S.all.rows.find(r=>r.symbol===S.sym);if(!r)return;const d=await get("s/"+r.file+".json");if(d.symbol===S.sym){d.expiries.forEach(e=>e.strategies=e.strategies.filter(s=>s.legs.every(l=>l.action==="BUY"&&l.type!=="EQ")));S.d=d;S.det[d.symbol]=d}}
 async function pick(s){if(S.sym!==s)S.exp=null;S.sym=s;S.lot=null;S.t="radar";ls.set("radar_sym",s);try{await loadSym()}catch(_){}render();try{(parent!==window?parent:window).scrollTo({top:0})}catch(_){}}
 
 function alerts(){for(const r of S.all.rows){const o=S.seen[r.symbol];S.seen[r.symbol]=r.view;if(o&&o!==r.view&&r.symbol===S.sym&&ls.get("radar_al",false)){const m=`${r.symbol}: view changed ${o} to ${r.view}`;$("toast").textContent=m;$("toast").style.display="block";setTimeout(()=>$("toast").style.display="none",15000);try{if(window.Notification&&Notification.permission==="granted")new Notification(m)}catch(_){}}}}
