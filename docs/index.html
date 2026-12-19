@@ -271,6 +271,7 @@
     <button class="tab-btn all1y-tab" data-key="all1y:strategy3">S3 All Entries</button>
   </div>
 
+  <div id="loadMsg" class="section-card" style="text-align:center;font-size:0.95rem;">Loading data, please wait...</div>
   <!-- CPR SWING TAB (watchlist, confirmed entries, status; S1/S2 badges, no S3) -->
   <div id="cprSwingSection" style="display:none;"><iframe id="cprFrame" title="CPR Swing" style="width:100%;height:1400px;border:0;background:transparent"></iframe></div>
 
@@ -278,7 +279,7 @@
   <div id="breakoutSection" style="display:none;"></div>
 
   <!-- FIRST TAB VIEW: GITHUB SIGNALS -->
-  <div id="githubSignalsSection">
+  <div id="githubSignalsSection" hidden>
     <div class="kpi-grid">
       <div class="kpi-card"><div class="kpi-label">Signals Shown</div><div class="kpi-val" id="ghSigTotal">-</div></div>
       <div class="kpi-card"><div class="kpi-label">Active CE (Green)</div><div class="kpi-val pos" id="ghSigCe">-</div></div>
@@ -909,7 +910,11 @@ async function loadDashboard(bustCache = false) {
   try {
     const url = "data.json" + (bustCache ? ("?t=" + Date.now()) : "");
     const res = await fetch(url);
+    if (!res.ok) throw new Error("HTTP " + res.status);
     rawData = await res.json();
+    document.getElementById("loadMsg").style.display = "none";
+    document.getElementById("githubSignalsSection").hidden = false;
+    renderAll();                     // show the main data first, then the CPR tabs' data
     await loadMix();
     document.getElementById("updatedIst").textContent = rawData.updated_ist || "-";
     document.getElementById("engineMode").textContent = rawData.mode || "-";
@@ -917,8 +922,10 @@ async function loadDashboard(bustCache = false) {
     renderAll();
   } catch (err) {
     console.error("Failed to load data.json:", err);
-    document.getElementById("updatedIst").textContent = "Failed to load data.json";
-    renderGithubSignalsTab();
+    if (rawData) return;             // a refresh failed: keep showing the data we already have
+    document.getElementById("updatedIst").textContent = "not loaded";
+    document.getElementById("loadMsg").textContent = "Could not load the data. Trying again in 5 seconds...";
+    setTimeout(() => loadDashboard(true), 5000);
   }
 }
 
@@ -1318,7 +1325,7 @@ window.addEventListener("message", e => {
 
 fetch("bt/index.json", { cache: "no-cache" }).then(r => r.ok ? r.json() : null).then(j => { btIndex = j; }).catch(() => {});
 loadDashboard(false);
-setInterval(() => loadDashboard(true), 60000);
+setInterval(() => { if (rawData && !document.hidden) loadDashboard(true); }, 60000);
 </script>
 </body>
 </html>

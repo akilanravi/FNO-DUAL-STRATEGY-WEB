@@ -2340,7 +2340,7 @@ def main():
             },
             "combinations": combo_results,
         }
-        WEB_DATA_JSON.write_text(json.dumps(web_payload, indent=2), encoding="utf-8")
+        WEB_DATA_JSON.write_text(json.dumps(web_payload, separators=(",", ":")), encoding="utf-8")      # compact: about half the size, so the page opens faster on a phone
         print(f"[DONE] Saved {WEB_DATA_JSON} ({mode_label}) | S1: {len(df_s1_full)} | S2: {len(df_s2_full)} | S3: {len(df_s3_full)} | Combos: {list(combo_results.keys())}")
 
     if RUN_MODE == "backtest1y":
