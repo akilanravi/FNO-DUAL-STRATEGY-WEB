@@ -2,7 +2,8 @@
 and ranks 12 option strategies with real strikes, premiums, breakevens, max loss, POP and greeks. A guide, not an entry signal; not backtested.
 
 Output (folder radar_out/, force-pushed as ONE commit to the branch "radar-data", so main gets no extra commits and Pages does not rebuild):
-  radar.json        one row per symbol (screener)          s/<SYMBOL>.json   full detail per symbol
+  radar.json   one row per symbol (screener)      s/<SYMBOL>.json   full detail per symbol
+  log/<date>.json   the recorded views of each day       track.json        score of those views against the market
 The page docs/options-radar.html reads both from raw.githubusercontent.com.
 
 Rate limits: option chain calls are spaced CHAIN_GAP s apart, and a loop cycle starts 90 s after the 5-minute bar, when the CPR swing
@@ -296,16 +297,74 @@ def atm_iv_of(spot, grid):
     return sum(x) / len(x) if x else None
 
 
+# ---------------- track record ----------------
+# radar_out/log/<date>.json = the first view of the day per symbol (09:30-12:00 IST) + the recommended strategy at real bid/ask prices.
+# It is never changed afterwards; only "marks" are added: the last scan of the same session (0), the next session (1) and the third session after (3).
+LOG, HORIZONS = OUT / "log", (0, 1, 3)
+QUIET = .67          # a normal (bell curve) move is smaller than 0.67 sigma half of the time, so 50% is the luck level for neutral / volatile
+
+
+def close_value(top, got):
+    """P&L per share when the recorded trade is closed now: sell at bid, buy back at ask. None when a live quote is missing."""
+    grid = next((g for e, _, g in got if e == top["expiry"]), None); t = 0.0
+    for l in top["legs"]:
+        q = grid and grid.get(l["strike"], {}).get(l["type"])
+        if not q or not q["ask"] or (l["action"] == "BUY" and not q["bid"]): return None
+        t += (q["bid"] - l["price"]) if l["action"] == "BUY" else (l["price"] - q["ask"])
+    return round(t, 2)
+
+
+def track(sym, index, a, got, now, logs):
+    """logs: {date: rows}, sorted by date, today included. Adds today's record (once) and refreshes the marks of the open days."""
+    today, mins, days = str(now.date()), now.hour * 60 + now.minute, sorted(logs)
+    if sym not in logs[today] and 9 * 60 + 30 <= mins <= 12 * 60:
+        t = next((x for x in a["strategies"] if x["fit"] == "recommended" and not x["stale"] and x["max_loss"]), None)
+        logs[today][sym] = dict(at=now.strftime("%H:%M"), index=index, spot=a["spot"], view=a["view"], strength=a["strength"], iv=a["atm_iv"], marks={},
+                                top=t and dict(name=t["name"], expiry=a["expiry"], max_loss=t["max_loss"], legs=[{k: l[k] for k in ("action", "type", "strike", "price")} for l in t["legs"]]))
+    for d in days[-max(HORIZONS) - 1:]:
+        h, x = len(days) - 1 - days.index(d), logs[d].get(sym)
+        if h not in HORIZONS or not x or (h == 0 and x["at"] == now.strftime("%H:%M")): continue
+        m = x["marks"].setdefault(str(h), {}); m.update(spot=a["spot"], at=now.strftime("%Y-%m-%d %H:%M"))
+        v = close_value(x["top"], got) if x["top"] else None
+        if v is not None: m["pnl"] = v
+
+
+def scoreboard(logs):
+    mean = lambda v: round(sum(v) / len(v), 2) if v else None; out = {"days": len([d for d in logs if logs[d]]), "first": min(logs, default=None), "h": {}}
+    for h in HORIZONS:
+        views, trades, daily = {}, {}, []
+        for d in sorted(logs):
+            R = [(x, (x["marks"][str(h)]["spot"] / x["spot"] - 1) * 100, x["marks"][str(h)].get("pnl")) for x in logs[d].values() if str(h) in x["marks"]]
+            if not R: continue
+            mv = sorted(m for _, m, _ in R); med = mv[len(mv) // 2]; day = dict(date=d, n=0, right=0, trades=0, won=0, ret=0.0, market=round(med, 2))
+            for x, m, pnl in R:
+                sg = {"bullish": 1, "bearish": -1}.get(x["view"]); z = abs(m) / (x["iv"] / math.sqrt(252) * math.sqrt(max(h, .7)))      # same day = part of a session
+                ok = m * sg > 0 if sg else (z < QUIET) == (x["view"] == "neutral")
+                for k in [x["view"]] + (["strong"] if sg and x["strength"] >= 50 else []):
+                    v = views.setdefault(k, dict(n=0, right=0, move=[], edge=[])); v["n"] += 1; v["right"] += ok
+                    if sg: v["move"].append(m * sg); v["edge"].append((m - med) * sg)
+                if sg: day["n"] += 1; day["right"] += ok
+                if pnl is not None:
+                    ret = pnl / x["top"]["max_loss"] * 100; t = trades.setdefault(x["top"]["name"], []); t.append(ret); day["trades"] += 1; day["won"] += pnl > 0; day["ret"] += ret
+            day["ret"] = round(day["ret"] / day["trades"], 1) if day["trades"] else None; daily.append(day)
+        al = [x for t in trades.values() for x in t]; row = lambda n, t: dict(name=n, n=len(t), won=sum(x > 0 for x in t), avg=mean(t))
+        out["h"][str(h)] = dict(days=len(daily), views={k: dict(n=v["n"], right=v["right"], move=mean(v["move"]), edge=mean(v["edge"])) for k, v in views.items()},
+                                all=row("All", al), trades=sorted((row(n, t) for n, t in trades.items()), key=lambda t: -t["n"]), daily=daily[-30:][::-1])
+    return out
+
+
 # ---------------- run / publish ----------------
 slug = lambda s: re.sub(r"[^A-Z0-9]", "_", s)
 
 
 class Radar:
+    loop = False            # the track record is written by the scheduled market-hours loop only, never by a manual scan
     def __init__(self):
         self.uni, self.hist, self.exp, self.day = {}, {}, {}, None
         f = OUT / "radar.json"
         try: self.rows = {r["symbol"]: r for r in json.loads(f.read_text())["rows"]}
         except Exception: self.rows = {}
+        self.logs, self.live = {f.stem: json.loads(f.read_text()) for f in sorted(LOG.glob("*.json"))}, False
 
     def new_day(self, now):
         if self.day == now.date(): return
@@ -348,6 +407,8 @@ class Radar:
         got = [(e, *chain_of(inst, e)) for e in ex]; term = atm_iv_of(*got[-1][1:]) if len(got) > 1 else None
         res = [r for e, sp, g in got if (r := analyze(inst, e, sp, g, self.hist[s], term if e != ex[-1] else None, now, base))]
         if not res: return False
+        if s == "NIFTY": self.live = self.live or abs(res[0]["spot"] / self.hist[s][-1] - 1) > 1e-6              # price equals the last close = exchange holiday: record nothing
+        if self.loop and self.live: self.logs.setdefault(str(now.date()), {}); track(s, inst["ins"] == "INDEX", res[0], got, now, self.logs)
         at = datetime.now(IST).strftime("%Y-%m-%d %H:%M"); a = res[0]; top = next((x for x in a["strategies"] if x["fit"] == "recommended"), None)
         (OUT / "s").mkdir(parents=True, exist_ok=True)
         (OUT / "s" / f"{slug(s)}.json").write_text(json.dumps(dict(symbol=s, lot=inst["lot"], index=inst["ins"] == "INDEX", at=at, expiries=res), separators=(",", ":")))
@@ -367,6 +428,10 @@ class Radar:
             if n == 0 and len(bad) >= 6: raise SystemExit(f"Dhan option chain is not answering: {STATS}")          # keep the last good data online
         at = datetime.now(IST); OUT.mkdir(exist_ok=True)
         (OUT / "radar.json").write_text(json.dumps(dict(generated_at_ist=at.strftime("%Y-%m-%d %H:%M:%S"), universe=len(self.uni), refreshed=n, failed=bad, rows=sorted(self.rows.values(), key=lambda r: (not r["index"], -r["strength"]))), separators=(",", ":")))
+        if self.loop and self.live:
+            LOG.mkdir(exist_ok=True)
+            for d in sorted(self.logs)[-max(HORIZONS) - 1:]: (LOG / f"{d}.json").write_text(json.dumps(self.logs[d], separators=(",", ":")))
+        (OUT / "track.json").write_text(json.dumps(scoreboard(self.logs), separators=(",", ":")))
         (OUT / "hist.json").write_text(json.dumps({"key": self.hkey, "hist": {s: h for s, h in self.hist.items() if h}}, separators=(",", ":")))
         print(f"[{at:%H:%M:%S}] refreshed={n} failed={len(bad)} {bad[:8]} total={len(self.rows)}/{len(self.uni)} api={STATS}", flush=True)
         if push: publish()
@@ -376,11 +441,15 @@ def git(*a, **k): return subprocess.run(["git", *a], check=True, capture_output=
 
 
 def restore():
-    try:
-        git("fetch", "--depth", "1", "origin", BRANCH); OUT.mkdir(exist_ok=True)
-        tar = subprocess.run(["git", "archive", "FETCH_HEAD"], check=True, capture_output=True).stdout
-        subprocess.run(["tar", "x", "-C", str(OUT)], input=tar, check=True)
-    except subprocess.CalledProcessError: print("no earlier radar data, starting fresh")
+    """Load the published data. The track record lives there, so an existing branch that cannot be read stops the run instead of being overwritten."""
+    for a in range(4):
+        try:
+            if not git("ls-remote", "origin", f"refs/heads/{BRANCH}"): print("no earlier radar data, starting fresh"); return
+            git("fetch", "--depth", "1", "origin", BRANCH); OUT.mkdir(exist_ok=True)
+            tar = subprocess.run(["git", "archive", "FETCH_HEAD"], check=True, capture_output=True).stdout
+            subprocess.run(["tar", "x", "-C", str(OUT)], input=tar, check=True); return
+        except subprocess.CalledProcessError as e: print("[WARN] restore:", (e.stderr or b"")[-200:]); time.sleep(10)
+    raise SystemExit("Could not read the radar-data branch: stopping, so the track record is not lost")
 
 
 def publish():
@@ -400,7 +469,7 @@ def main():
     if not (HDR["access-token"] and HDR["client-id"]): raise SystemExit("DHAN_CLIENT_ID / DHAN_ACCESS_TOKEN missing")
     restore(); rd = Radar()
     if not a.loop: rd.cycle(a.budget_min * 60, not a.no_push); return
-    end = time.time() + a.max_min * 60
+    end = time.time() + a.max_min * 60; rd.loop = True
     while time.time() < end:
         n = datetime.now(IST); mins = n.hour * 60 + n.minute
         if n.weekday() > 4 or mins > 15 * 60 + 40: print("Market closed - exiting"); break

@@ -24,7 +24,7 @@ tr[data-s]{cursor:pointer}tr[data-s]:hover{background:var(--p2)}canvas{width:100
 @media print{:root{--bg:#fff;--panel:#fff;--p2:#f1f5f9;--bd:#cbd5e1;--tx:#000;--mu:#334155;--g:#15803d;--r:#b91c1c}.bar,button{display:none!important}.card{break-inside:avoid}}
 </style></head><body>
 <h1>Options Strategy Radar</h1><div id="toast" role="alert"></div>
-<div class="bar" id="tabs"><button data-t="radar" class="on">Radar</button><button data-t="scr">Screener (all F&amp;O)</button><button data-t="pos">Paper positions</button></div>
+<div class="bar" id="tabs"><button data-t="radar" class="on">Radar</button><button data-t="scr">Screener (all F&amp;O)</button><button data-t="pos">Paper positions</button><button data-t="rec">Track record</button></div>
 <div id="note" class="note"></div>
 <main id="v"><div class="card">Loading...</div></main>
 <script>
@@ -57,7 +57,7 @@ function render(){
  const at=S.t==="radar"&&S.d?S.d.at:S.all.generated_at_ist.slice(0,16),old=ageMin(at),open=marketOpen();
  $("note").textContent=open?(old>45?`Old data: last scan ${at} IST. Do not trade on these prices.`:""):`Market closed. Prices are from the last scan: ${at} IST.`;
  const a=document.activeElement,keep=a&&a.id==="q"?a.selectionStart:null;
- ({radar:vRadar,scr:vScr,pos:vPos})[S.t]();
+ ({radar:vRadar,scr:vScr,pos:vPos,rec:vRec})[S.t]();
  if(keep!=null&&$("q")){$("q").focus();$("q").setSelectionRange(keep,keep)}
  size()}
 function size(){if(parent!==window)requestAnimationFrame(()=>parent.postMessage({radarH:document.body.scrollHeight+20},"*"))}
@@ -84,7 +84,7 @@ function vRadar(){
  <h2>Recommended strategies</h2>${rec.length?`<div class="grid mb">${rec.map(s=>`<div class="card"><div class="top"><h3>${s.name}</h3><span class="pill recommended">recommended</span></div>${body(s,idx(s))}</div>`).join("")}</div>`:'<div class="card">No strategy fits well right now. Waiting is fine.</div>'}
  <div class="card"><h2>Other strategies</h2>${rest.map(s=>{const m=money(s);return`<details data-k="${s.key}"><summary><span><b>${s.name}</b><br><span class="mu">${m.net} | max loss ${m.ml}</span></span><span class="pill ${s.fit}">${s.fit}</span></summary>${body(s,idx(s))}</details>`}).join("")}</div>
  <div class="card"><h2>Open interest near ATM</h2><div class="oi mu"><div>Call OI (resistance)</div><b>Strike</b><div>Put OI (support)</div></div>${e.oi.map(o=>`<div class="oi"><div><span title="${OILAB[o[3]]||""}">${kl(o[1])} ${o[3]}</span><i style="width:${o[1]/max*55}%;background:#ef4444"></i></div><b class="${o[0]===e.atm?"atm":""}">${num(o[0])}</b><div><i style="width:${o[2]/max*55}%;background:#22c55e"></i><span title="${OILAB[o[4]]||""}">${kl(o[2])} ${o[4]}</span></div></div>`).join("")}<div class="mu" style="margin-top:8px">LB long buildup, SB short buildup, SC short covering, LU long unwinding (change since yesterday).</div></div>
- <div class="mu">₹ amounts are for quantity ${num(lotOf(),0)}${S.d.lot&&!S.lot?" (1 lot)":""}, before brokerage and taxes. Chance of profit is a formula from option IV, not a past win rate. This radar has not been backtested. Educational use only, not investment advice.</div>`;
+ <div class="mu">₹ amounts are for quantity ${num(lotOf(),0)}${S.d.lot&&!S.lot?" (1 lot)":""}, before brokerage and taxes. Chance of profit is a formula from option IV, not a past win rate. This radar has not been backtested; see Track record for its live results. Educational use only, not investment advice.</div>`;
  $("sym").onchange=x=>pick(x.target.value);$("exp").onchange=x=>{S.exp=x.target.value;render()};$("lot").onchange=x=>{S.lot=Math.max(1,+x.target.value||1);render()};$("pdf").onclick=()=>print();
  $("al").onchange=x=>{ls.set("radar_al",x.target.checked);try{if(x.target.checked&&window.Notification)Notification.requestPermission()}catch(_){}};
  document.querySelectorAll("[data-track]").forEach(b=>b.onclick=()=>{const s=e.strategies[+b.dataset.track];ls.set("radar_pos",[...ls.get("radar_pos",[]),{id:Date.now(),symbol:S.sym,expiry:e.expiry,name:s.name,qty:lotOf(),legs:s.legs,at:S.d.at}]);b.textContent="Added";b.disabled=true});
@@ -109,6 +109,20 @@ function vScr(){
  ${R.map(r=>`<tr data-s="${esc(r.symbol)}" tabindex="0"><td><b>${esc(r.symbol)}</b><br><span class="mu nw">${num(r.spot)} <span class="${sg(r.chg_pct)}">${r.chg_pct==null?"":(r.chg_pct>0?"+":"")+r.chg_pct+"%"}</span></span></td><td><span class="pill ${r.view}">${r.view}</span></td><td>${r.strength}%</td><td style="min-width:150px">${r.top?`${r.top.name}<br><span class="mu">${esc(r.top.legs)}</span>`:'<span class="mu">No good fit (or wide spread)</span>'}</td><td>${r.pcr??"-"}</td><td class="nw">${r.iv}% <span class="mu">${r.regime}</span></td><td class="nw"><span class="g">${num(r.sup)}</span> / <span class="r">${num(r.res)}</span></td><td class="mu nw">${esc(r.at.slice(5))}</td></tr>`).join("")||'<tr><td colspan="8">Nothing matches.</td></tr>'}</table></div></div>`;
  $("q").oninput=e=>{S.q=e.target.value;render()};document.querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>{S.f=b.dataset.f;render()});
  document.querySelectorAll("[data-s]").forEach(r=>{r.onclick=()=>pick(r.dataset.s);r.onkeydown=e=>{if(e.key==="Enter")pick(r.dataset.s)}})}
+
+const HN={0:"Same day",1:"Next day",3:"After 3 days"},MIND=20;
+async function vRec(){
+ if(!S.tr||Date.now()-S.trAt>3e5)try{S.tr=await get("track.json");S.trAt=Date.now()}catch(_){}if(S.t!=="rec")return;
+ const T=S.tr;if(!T||!T.days){$("v").innerHTML='<div class="card"><h2>Track record</h2>No market day recorded yet. Recording starts on the next market day: the first view of each stock between 9:30 and 12:00 is saved, then checked the same day, the next day and after 3 days.</div>';size();return}
+ const h=S.h??"1",H=T.h[h],pc=(a,b)=>b?Math.round(a/b*100)+"%":"-",sp=(v,u="%")=>v==null?"-":`<b class="${sg(v)}">${v>0?"+":""}${v}${u}</b>`,V=H.views,A=H.all,st=V.strong;
+ const days=H.days,good=st&&st.edge>0&&A.avg>0,verdict=days<MIND?`Too early to judge: ${days} of ${MIND} market days checked.`:good?`Helping so far (${days} days): strong views beat the average stock and the strategies made money.`:`Not proven (${days} days): ${st&&st.edge>0?"":"strong views did not beat the average stock. "}${A.avg>0?"":"The recommended strategies did not make money."}`;
+ const VN={strong:"Strong bull / bear (50%+)",bullish:"Bullish",bearish:"Bearish",neutral:"Neutral",volatile:"Volatile"};
+ $("v").innerHTML=`<div class="bar">${Object.entries(HN).map(([k,n])=>`<button data-h="${k}" class="${k===h?"on":""}">${n}</button>`).join("")}</div>
+ <div class="card"><h2>${esc(verdict)}</h2><div class="mu">Recording since ${day(T.first)}. Stocks move together, so count the days, not the number of stocks.</div></div>
+ <div class="card"><h2>Was the view right?</h2><div class="scroll"><table><tr><th>View</th><th>Right</th><th>Checked</th><th>Avg move</th><th>Better than avg stock</th></tr>${Object.keys(VN).filter(k=>V[k]).map(k=>`<tr><td>${VN[k]}</td><td><b>${pc(V[k].right,V[k].n)}</b></td><td>${V[k].n}</td><td>${sp(V[k].move)}</td><td>${sp(V[k].edge)}</td></tr>`).join("")||'<tr><td colspan="5">Nothing checked yet for this period.</td></tr>'}</table></div><div class="mu" style="margin-top:8px">About 50% is luck. Plus means the price moved the way the view said. Neutral is right when the move was small for that stock, volatile when it was big.</div></div>
+ <div class="card"><h2>Recommended strategies</h2><div class="scroll"><table><tr><th>Strategy</th><th>In profit</th><th>Trades</th><th>Avg result</th></tr>${A.n?[A,...H.trades].map(t=>`<tr><td>${t.name}</td><td><b>${pc(t.won,t.n)}</b></td><td>${t.n}</td><td>${sp(t.avg)}</td></tr>`).join(""):'<tr><td colspan="4">Nothing checked yet for this period.</td></tr>'}</table></div><div class="mu" style="margin-top:8px">Result is % of the max loss of the trade. Entry and exit use real bid and ask prices. Brokerage and taxes are not included.</div></div>
+ <div class="card"><h2>Day by day</h2><div class="scroll"><table><tr><th>Day</th><th>Market</th><th>Bull / bear right</th><th>Trades in profit</th><th>Avg result</th></tr>${H.daily.map(d=>`<tr><td class="nw">${day(d.date)}</td><td>${sp(d.market)}</td><td>${d.right}/${d.n}</td><td>${d.won}/${d.trades}</td><td>${sp(d.ret)}</td></tr>`).join("")||'<tr><td colspan="5">Nothing checked yet for this period.</td></tr>'}</table></div></div>`;
+ document.querySelectorAll("[data-h]").forEach(b=>b.onclick=()=>{S.h=b.dataset.h;render()});size()}
 
 async function vPos(){
  const P=ls.get("radar_pos",[]);if(!P.length){$("v").innerHTML='<div class="card">No paper positions yet. Open the Radar and tap "Add to paper positions" on a strategy.</div>';return}
