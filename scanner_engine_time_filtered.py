@@ -2244,7 +2244,8 @@ def main():
         if light_frames:
             try:
                 import trend_live
-                trend_live.update(light_frames, s2_signals, df_n, datetime.now(IST))
+                s3_votes = [(x["Symbol"], x["Side"], x["Date"], x["Entry_Time"]) for x in raw_by_strat[3]] + [(s_, b_["side"], cycle_today, b_["entry_time"]) for s_, b_ in blocks_by_strat[3].items() if str(b_.get("status", "")).startswith("ACTIVE") and ":" in str(b_.get("entry_time"))]
+                trend_live.update(light_frames, s2_signals, df_n, datetime.now(IST), s1=s1_signals, s3=s3_votes, setups=setups_today)
             except Exception as te:
                 print(f"[WARN] trend ride / candles not saved: {te!r}")
 

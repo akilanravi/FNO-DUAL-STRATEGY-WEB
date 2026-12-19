@@ -1,5 +1,6 @@
-"""Two live lists for the Options Radar page, made from the candles the S1/S2/S3 engine already holds (no extra Dhan calls):
+"""Three live lists for the Options Radar page, made from the candles the S1/S2/S3 engine already holds (no extra Dhan calls):
  1. Trend ride: Strategy 2 signals when NIFTY has moved 0.3%+ the same way and the stock's daily trend agrees; held up to 3 sessions, stop 1 daily ATR, trail 1.5 daily ATR.
+ 0. 70%+ strong: stocks where at least 8 of 11 votes (S1, S2, S3, 7 live setups, any top-10 candle pattern) gave the same side today (research/agree_check.py).
  2. Candles: the 10 patterns of docs/candles_top10.json (ranking: research/strict_check.py).
 Same rules as research/strict_check.py: the entry is one 5-minute candle AFTER the signal candle's next open (time to place the order).
 Every trade is recomputed from candles at each scan, so nothing repaints; closed trades are kept in "history". Daily ATR and trend come from cpr_swing_scanner.py ("daily_ctx")."""
@@ -10,6 +11,7 @@ import numpy as np, pandas as pd
 import candles as C
 TOP, OUT, CTX = Path("docs/candles_top10.json"), Path("docs/trend_live.json"), Path("docs/cpr_swing_scanner.json")
 NIFTY_MIN = .3
+VOTES = ["S1", "S2", "S3", "orb", "orb_rt", "ema_x", "pivot_rt", "pdh_rt", "momentum", "scalp", "candle"]; NEED, NEAR = 8, 6       # 8 of 11 = 73%
 
 
 # ---------------- daily side (called by cpr_swing_scanner with completed daily candles) ----------------
@@ -59,12 +61,36 @@ def arrays(d):
     return dict(o=d["open"].to_numpy(float), h=d["high"].to_numpy(float), l=d["low"].to_numpy(float), c=d["close"].to_numpy(float), m=m, day=pd.factorize(pd.Series(days))[0], date=days)
 
 
-def update(frames, s2, nifty, now):
+def agreement(votes, day, F, idx, frames, ctx, nifty_move, log):
+    """votes: {(symbol, side): {vote: first minute}} of `day`. Returns the page rows of the day; trades of the last 3 sessions are recomputed from the kept log."""
+    rows = []
+    for (s, sg), v in votes.items():
+        if len(v) < NEAR or s not in ctx or s not in F: continue
+        t = sorted((m, k) for k, m in v.items()); atr, tn = ctx_for(ctx[s], day); mv = nifty_move(s, day, t[-1][0]); go = None
+        for n in range(NEED, len(t) + 1):                                             # first moment with 70%+ votes AND NIFTY + daily trend on the same side
+            m = t[n - 1][0]; x = nifty_move(s, day, m)
+            if x is not None and x * sg > NIFTY_MIN and tn * sg > 0: go = (m, x); break
+        rows.append(dict(symbol=s, side="CE" if sg > 0 else "PE", date=day, votes=[[k, f"{m // 60:02d}:{m % 60:02d}"] for m, k in t], n=len(t), pct=round(100 * len(t) / len(VOTES)), against=len(votes.get((s, -sg), {})), at=f"{t[NEED - 1][0] // 60:02d}:{t[NEED - 1][0] % 60:02d}" if len(t) >= NEED else None,
+                         nifty=None if mv is None else round(mv, 2), nifty_ok=bool(mv is not None and mv * sg > NIFTY_MIN), trend_ok=bool(tn * sg > 0), go=go and go[0]))
+    log = [x for x in log if x["date"] != day] + [x for x in rows if x["n"] >= NEED]; days = sorted({d for f in F.values() for d in (f["date"][0], f["date"][-1])})
+    log = [x for x in log if x["date"] >= days[0]] if days else log
+    for x in log + [r for r in rows if r["n"] < NEED]:
+        x.pop("trade", None); f, c = F.get(x["symbol"]), ctx.get(x["symbol"])
+        if not x["go"] or not f or not c: continue
+        j, atr = idx[x["symbol"]].get((x["date"], x["go"])), ctx_for(c, x["date"])[0]; sg = 1 if x["side"] == "CE" else -1
+        if j is None or not atr: continue
+        if j + 1 < len(f["o"]) and f["day"][j + 1] == f["day"][j]: x["trade"] = follow(f, j + 1, sg, "3d", atr)
+        elif j + 1 >= len(f["o"]): p = round(float(f["c"][-1]), 2); m = x["go"] + 5; x["trade"] = dict(side=x["side"], date=x["date"], time=f"{m // 60:02d}:{m % 60:02d}", entry=p, sl=round(p - sg * atr, 2), sl_now=round(p - sg * atr, 2), tp=None, status="OPEN", exit="", ltp=p, pct=0.0)
+    return log, [r for r in rows if r["n"] < NEED]
+
+
+def update(frames, s2, nifty, now, s1=(), s3=(), setups=None):
+    """s1: Strategy 1 signals; s3: [(symbol, side, date, entry time)]; setups: {symbol: trades of live_setups.symbol_trades}"""
     """frames: {symbol: 5-minute candles, last row may be forming}; s2: Strategy 2 signals; nifty: prepared NIFTY frame"""
     if len(frames) < 100: print(f"[TREND] only {len(frames)} stocks, keeping the last file"); return
     top = json.loads(TOP.read_text()); src = json.loads(CTX.read_text()); ctx = src.get("daily_ctx") or {}
-    try: hist = json.loads(OUT.read_text())["history"]
-    except Exception: hist = []
+    try: old_ = json.loads(OUT.read_text()); hist, log = old_["history"], old_.get("strong", [])
+    except Exception: hist, log = [], []
     F, ride, cand, nxt = {s: arrays(d) for s, d in frames.items()}, [], [], []; nc = nifty.groupby("date")["close"].last(); prev = {str(a): float(b) for a, b in zip(nc.index[1:], nc.iloc[:-1])}; nt, nv = nifty["datetime"], nifty["close"].to_numpy(float)
     idx = {s: {(a, int(b)): i for i, (a, b) in enumerate(zip(f["date"], f["m"]))} for s, f in F.items()}
     for x in s2:
@@ -96,9 +122,24 @@ def update(frames, s2, nifty, now):
             if j is None:
                 if day == ctx[s]["d"][-1][0]: nxt.append(dict(symbol=s, p=n, side="CE" if r["side"] > 0 else "PE", date=day, close=close, sl=round(close - r["side"] * atr if r["exit"] == "3d" else st, 2)))
             elif f["m"][j] == 555 and j + 1 < len(f["o"]) and day in f["date"]: cand.append(dict(symbol=s, p=n, **follow(f, j + 1, r["side"], r["exit"], atr, st)))
-    key = lambda x: (x["k"], x["symbol"], x["p"], x["date"], x["time"]); old = {key(x): x for x in hist}; today = str(now.date()); last = max((f["date"][-1] for f in F.values()), default=today)
-    for k, rows in (("ride", ride), ("candle", cand)):
+    votes, last = {}, max((f["date"][-1] for f in F.values()), default=str(now.date())); mn = lambda t: int(t[:2]) * 60 + int(t[3:5])
+    def vote(s, side, date, m, k):
+        if date == last and m <= 870: z = votes.setdefault((s, 1 if side == "CE" else -1), {}); z[k] = min(m, z.get(k, 9999))
+    for k, L in (("S1", s1), ("S2", s2)):
+        for x in L:
+            if not x.get("qf_fail"): vote(x["symbol"], x["side"], x["date"], mn(x["entry_time"]), k)
+    for s, side, date, t in s3: vote(s, side, date, mn(t), "S3")
+    for s, T in (setups or {}).items():
+        for x in T: vote(s, x["side"], x["date"], x["t"], x["setup"])
+    for x in cand: vote(x["symbol"], x["side"], x["date"], mn(x["time"]) - 5, "candle")
+    def nifty_move(s, day, m):
+        j = idx[s].get((day, m)); j = len(F[s]["o"]) if j is None else j
+        if day not in prev or j < 1: return None
+        return (nv[int(nt.searchsorted(frames[s]["datetime"].iloc[j - 1], side="right")) - 1] / prev[day] - 1) * 100
+    strong, near = agreement(votes, last, F, idx, frames, ctx, nifty_move, log)
+    key = lambda x: (x["k"], x["symbol"], x["p"], x["date"], x["time"]); old = {key(x): x for x in hist}
+    for k, rows in (("strong", [dict(symbol=x["symbol"], **x["trade"]) for x in strong if x.get("trade")]), ("ride", ride), ("candle", cand)):
         for x in rows:
             if x["status"] != "OPEN": y = dict(k=k, symbol=x["symbol"], p=x.get("p", -1), date=x["date"], time=x["time"], side=x["side"], status=x["status"], pct=x["pct"]); old[key(y)] = y
     hist = sorted(old.values(), key=lambda x: (x["date"], x["time"]))[-1500:]; keep = lambda rows: sorted((x for x in rows if x["status"] == "OPEN" or x["date"] == last or x["exit"][:5] == last[5:]), key=lambda x: (x["date"], x["time"], x["symbol"]), reverse=True)
-    OUT.write_text(json.dumps(dict(updated_ist=now.strftime("%Y-%m-%d %H:%M"), session=last, ride=keep(ride), candles=keep(cand), next=nxt, next_for=src.get("watchlist_for"), history=hist), separators=(",", ":"), default=float)); print(f"[TREND] ride {len(ride)}, candles {len(cand)}, for next open {len(nxt)}")
+    OUT.write_text(json.dumps(dict(updated_ist=now.strftime("%Y-%m-%d %H:%M"), session=last, strong=strong, near=sorted(near, key=lambda x: -x["n"]), vote_names=VOTES, ride=keep(ride), candles=keep(cand), next=nxt, next_for=src.get("watchlist_for"), history=hist), separators=(",", ":"), default=float)); print(f"[TREND] strong {len(strong)} ({sum(bool(x.get('trade')) for x in strong)} confirmed), near {len(near)}, ride {len(ride)}, candles {len(cand)}, for next open {len(nxt)}")
