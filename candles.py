@@ -1,9 +1,7 @@
-"""Candlestick patterns with exact rules (textbook definitions: Nison, Morris, Bulkowski). The SAME code makes the live list and the 5-year test.
+"""Candlestick patterns with exact rules (textbook definitions: Nison, Morris, Bulkowski). The SAME code makes the live list (trend_live.py) and the 5-year test.
 A pattern counts only when its LAST candle has closed; the entry is the next 5-minute candle (daily patterns: the next morning's open).
 detect(o, h, l, c, v) -> {name: bool array}, True on the last candle of the pattern. Pure numpy, uses past candles only."""
 from __future__ import annotations
-import json
-from pathlib import Path
 import numpy as np, pandas as pd
 
 # name: (text side: +1 bullish / -1 bearish, candles, trend needed before it: -1 down, +1 up, 0 any, rule in plain words)
@@ -29,7 +27,6 @@ P = {
  "Rising three methods": (1, 5, 1, "In a rise: long green, three small candles inside it, then a green close above the first."), "Falling three methods": (-1, 5, -1, "In a fall: long red, three small candles inside it, then a red close below the first."),
 }
 TF = {"5m": 5, "15m": 15, "60m": 60, "1d": 1440}
-LIVE = []             # filled after the 5-year test: [dict(name, tf, side, vol, exit)]
 
 
 def detect(o, h, l, c, v):
@@ -86,52 +83,3 @@ def find(d, tf):
 def stop_of(b, i, k, s, A):
     """Stop: beyond the pattern's own low (buy CE) or high (buy PE), plus 10% of a normal candle."""
     j = max(0, i - k + 1); return b["l"].iloc[j:i + 1].min() - .1 * A if s > 0 else b["h"].iloc[j:i + 1].max() + .1 * A
-
-
-def live(d, sym, tfs=("5m", "15m", "60m")):
-    """Signals of the newest day for the patterns in LIVE. d: 5-minute candles; a forming last candle is ignored for the pattern and used as the entry price."""
-    form = bool(d["is_forming"].iloc[-1]) if "is_forming" in d else False; q = d.iloc[:-1] if form else d; out = []
-    for tf in tfs:
-        want = [(n, r) for n, r in enumerate(LIVE) if r["tf"] == tf]
-        if not want or len(q) < 40: continue
-        F, b, vr = find(q, tf); last = b["day"].iloc[-1] if len(b) else -1
-        for n, r in want:
-            for nm, i in F:
-                if nm != r["name"] or b["day"].iloc[i] != last or (r["vol"] and not vr[i] >= 1.5): continue
-                j = int(b["end"].iloc[i]) + 1
-                if j < len(d) and d["datetime"].iloc[j].date() != d["datetime"].iloc[j - 1].date(): continue
-                out.append(signal(d, sym, n, r, b, i, j))
-    return [x for x in out if x]
-
-
-def signal(d, sym, n, r, b, i, j):
-    s = r["side"]; A = float((b["h"] - b["l"]).iloc[max(0, i - 10):i].mean()); e = float(d["open"].iloc[j]) if j < len(d) else float(b["c"].iloc[i]); sl = stop_of(b, i, P[r["name"]][1], s, A); risk = min(max((e - sl) * s / e * 100, .35), 1.5 if r["tf"] != "1d" else 4.0)
-    sl = e * (1 - s * risk / 100); tp = e * (1 + s * 2 * risk / 100) if r["exit"] == "2R" else None; st, px, when = "OPEN", None, ""
-    for k in range(j, len(d)):
-        x = d.iloc[k]; m = x["datetime"].hour * 60 + x["datetime"].minute; lo, hi = (x["low"], x["high"]) if s > 0 else (x["high"], x["low"])
-        if m >= 915 and r["exit"] != "carry": st, px = "TIME", x["open"]
-        elif (lo - sl) * s <= 0: st, px = "SL", sl
-        elif tp and (hi - tp) * s >= 0: st, px = "TARGET", tp
-        if px is not None: when = x["datetime"].strftime("%H:%M"); break
-    ltp = float(d["close"].iloc[-1]); t = d["datetime"].iloc[j] if j < len(d) else d["datetime"].iloc[-1] + pd.Timedelta(minutes=5)
-    return dict(symbol=sym, p=n, side="CE" if s > 0 else "PE", date=str(t.date()), time=t.strftime("%H:%M"), entry=round(e, 2), sl=round(sl, 2), tp=round(tp, 2) if tp else None, status=st, exit_time=when, ltp=round(ltp, 2), pct=round(((px if px is not None else ltp) / e - 1) * s * 100, 2))
-
-
-def live_daily(frames, nxt):
-    """Daily patterns completed on the last candle, for an entry at the next open. frames: {symbol: completed daily candles}"""
-    out = []
-    for n, r in enumerate(LIVE):
-        if r["tf"] != "1d": continue
-        for sym, d in frames.items():
-            if len(d) < 30: continue
-            g = d.tail(60).reset_index(drop=True); x = [g[q].to_numpy(float) for q in ("open", "high", "low", "close", "volume")]
-            if not detect(*x)[r["name"]][-1] or (r["vol"] and not x[4][-1] >= 1.5 * x[4][-21:-1].mean()): continue
-            b = pd.DataFrame(dict(h=x[1], l=x[2])); i, s, e = len(g) - 1, r["side"], float(x[3][-1]); sl = stop_of(b, i, P[r["name"]][1], s, float((b.h - b.l).iloc[-11:-1].mean())); risk = min(max((e - sl) * s / e * 100, .35), 4.0)
-            out.append(dict(symbol=sym, p=n, side="CE" if s > 0 else "PE", date=str(g["date"].iloc[-1]), close=round(e, 2), sl=round(e * (1 - s * risk / 100), 2), tp=round(e * (1 + s * 2 * risk / 100), 2) if r["exit"] == "2R" else None, risk=round(risk, 2)))
-    return {"for_session": str(nxt), "rows": out}
-
-
-def write_live(rows, loaded, now, path="docs/candles_live.json"):
-    if loaded < 100: print(f"[CANDLES] only {loaded} stocks, keeping the last file"); return
-    last = max((r["date"] for r in rows), default=str(now.date())); rows = sorted((r for r in rows if r["date"] == last), key=lambda r: (r["time"], r["symbol"]), reverse=True)
-    Path(path).write_text(json.dumps(dict(updated_ist=now.strftime("%Y-%m-%d %H:%M"), session=last, patterns=[{**r, "rule": P[r["name"]][3]} for r in LIVE], rows=rows), separators=(",", ":"))); print(f"[CANDLES] {len(rows)} signals for {last}")

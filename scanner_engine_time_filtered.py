@@ -2169,6 +2169,7 @@ def main():
                 nifty_reg = df_n[["datetime", "nifty_bull", "nifty_bear"]].sort_values("datetime").reset_index(drop=True)
 
         raw_by_strat = {1: [], 2: [], 3: []}
+        light_frames = {}
         setups_today, setups_ltp = {}, {}                             # live_setups.py: filled by _process_symbol, live scans only
         blocks_by_strat = {1: {}, 2: {}, 3: {}}
 
@@ -2187,6 +2188,7 @@ def main():
                 df_prep["nifty_bear"] = True
 
             if not use_chunked_1y and sym not in ("NIFTY", "BANKNIFTY", "FINNIFTY"):
+                light_frames[sym] = df_raw[["datetime", "open", "high", "low", "close", "volume", "is_forming"]]
                 try:
                     import live_setups
                     setups_today[sym] = live_setups.symbol_trades(live_setups.arrays(df_prep), only_last=True, tgt=get_symbol_tier_info(sym)[1]); setups_ltp[sym] = float(df_prep["close"].iloc[-1])
@@ -2239,6 +2241,12 @@ def main():
 
         s1_signals = gather_all_signals(blocks_by_strat[1], s1_trades_all)
         s2_signals = gather_all_signals(blocks_by_strat[2], s2_trades_all)
+        if light_frames:
+            try:
+                import trend_live
+                trend_live.update(light_frames, s2_signals, df_n, datetime.now(IST))
+            except Exception as te:
+                print(f"[WARN] trend ride / candles not saved: {te!r}")
 
         combo_results = {}
         all_combo_trades = []

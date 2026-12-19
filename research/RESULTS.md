@@ -108,3 +108,10 @@ Not adopted: ORB, ORB retest, EMA 9/15, pivot retest, yesterday high/low retest 
 
 ### S1 / S2 / S3 with the corrected option model (1 year to 2026-12-18, caps and entry-time blocklist as on the page)
 S1 Rs -20,388 (926 trades), S2 Rs -21,992 (917), S3 Rs -95,198 (252). Before the correction: +4,36,851 / +5,27,043 / -1,28,421.
+
+## Deep dive, trend holding and candlesticks (5 years, 2026-12-19; `deep_dive.py`, `candles_backtest.py`, `strict_check.py`)
+- Same-day exits: 18 stop / trail versions on 10 strategies. Small gains only (S2 -0.9% -> about -0.1% with a 3 ATR stop + 6 ATR trail), none profitable. No pair or trio of strategies was positive; their days are positively correlated (0.16 to 0.64).
+- Losers differ before entry mainly by market breadth, NIFTY direction and RSI strength. A model with all 24 indicators did not give a proven profit on the last 2 years with same-day exits.
+- Holding up to 3 days (stop 1, trail 1.5 daily ATR) helps every strategy. Normal pricing: S2 +3.5%. STRICT pricing (5 min late, IV +10% on the highest of 3 estimates, 2% spread): S2 with NIFTY 0.3%+ and daily trend on its side +0.24% per trade (95% range -1.67 to +1.96), last 2 years -0.32%, random side -4.06%. The edge over random is real (last 2 years +4.1%, range 1.6 to 6.7); the profit is not proven. Live as "Trend ride".
+- "Low ATR stock" and "range already used" filters looked strong for multi-day holds under normal pricing; "range used" vanished under strict pricing (an option price model effect), so neither is used.
+- Candlesticks: 38 patterns x 4 timeframes, 4.85 million cases. 122 of 730 versions beat a random side in the last 2 years (luck: about 18), so patterns carry some information, but under strict pricing none has a proven profit. Best: two green gapping on 1-hour candles with volume, +0.34% (range -1.46 to +2.12). Ranking for the page = weaker of the two periods under strict pricing.
