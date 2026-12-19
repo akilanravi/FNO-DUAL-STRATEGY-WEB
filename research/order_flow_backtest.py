@@ -11,7 +11,9 @@ def one(sym):
     if sym in dd.ls_idx or not f.exists(): return None
     faulthandler.dump_traceback_later(60, repeat=True); d = pd.read_parquet(f, use_threads=False)
     if len(d) < 75 * 60: return None
-    o, h, l, c, v = (d[k].to_numpy(float) for k in ("open", "high", "low", "close", "volume")); m = (d["datetime"].dt.hour * 60 + d["datetime"].dt.minute).to_numpy(np.int64); dates = d["datetime"].dt.date; dc = pd.factorize(dates)[0].astype(np.int64); st = np.r_[0, np.flatnonzero(dc[1:] != dc[:-1]) + 1]
+    o, h, l, c, v = (d[k].to_numpy(float) for k in ("open", "high", "low", "close", "volume")); bad = (v < 0) | (h < l) | ~np.isfinite(o + h + l + c + v)
+    if bad.any(): print("BAD", sym, int(bad.sum()), "negative volume", int((v < 0).sum()), "high<low", int((h < l).sum()), "lowest volume", v.min(), str(d["datetime"][bad].iloc[0]), str(d["datetime"][bad].iloc[-1]), flush=True)
+    v = np.maximum(v, 0); m = (d["datetime"].dt.hour * 60 + d["datetime"].dt.minute).to_numpy(np.int64); dates = d["datetime"].dt.date; dc = pd.factorize(dates)[0].astype(np.int64); st = np.r_[0, np.flatnonzero(dc[1:] != dc[:-1]) + 1]
     p = np.r_[np.nan, c[:-1]]; atr = pd.Series(np.fmax(h - l, np.fmax(abs(h - p), abs(l - p)))).ewm(alpha=1 / 14, adjust=False).mean().to_numpy(); iv5 = (pd.Series(np.log(c / p)).rolling(75).std() * np.sqrt(75 * 252)).fillna(.24).to_numpy(); g = d.groupby(dates).agg(h=("high", "max"), l=("low", "min"), c=("close", "last")); pc = g.c.shift(1); tr = pd.concat([g.h - g.l, (g.h - pc).abs(), (g.l - pc).abs()], axis=1).max(axis=1); D = tr.ewm(alpha=1 / 14, adjust=False).mean().shift(1).to_numpy(); lr = np.log(g.c / pc); h20, h5 = (lr.rolling(20).std() * np.sqrt(252)).shift(1).to_numpy(), (np.sqrt((lr ** 2).rolling(5).mean()) * np.sqrt(252)).shift(1).to_numpy(); tn = np.sign(g.c - g.c.ewm(span=20, adjust=False).mean()).shift(1).to_numpy()
     nf = pd.merge_asof(d[["datetime"]], G["nifty"], on="datetime", direction="backward")["n_move"].to_numpy(float); R, I = [], []; prof = np.zeros((of.BINS, 2)); ix = np.flatnonzero(np.isin(m, TIMES) & (dc >= 25))
     for i in ix:

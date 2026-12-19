@@ -28,7 +28,7 @@ def snap(o, h, l, c, v, i0, i, pc, prof):
     tot = prof[:, 0] + prof[:, 1]; p = int(np.argmax(tot)); x = y = p; s = tot[p]
     while s < .7 * tot.sum() and (x > 0 or y < BINS - 1):
         dn = tot[x - 1] if x > 0 else -1.0; up = tot[y + 1] if y < BINS - 1 else -1.0
-        if up >= dn: y += 1; s += up
+        if y < BINS - 1 and (x == 0 or up >= dn): y += 1; s += up
         else: x -= 1; s += dn
     px = c[i]; vw = pv / vv; poc = lo + (p + .5) * w; bs = b / vv * 100; bh = b1 / max(v1, 1e-9) * 100
     up = int(px > vw) + int(px > poc) + int(bs > 50.5) + int(bh > 50.5); dn = int(px < vw) + int(px < poc) + int(bs < 49.5) + int(bh < 49.5); sd = 1 if up > dn else (-1 if dn > up else (1 if px >= pc else -1)); lean = up if sd > 0 else dn
@@ -60,20 +60,50 @@ def snap(o, h, l, c, v, i0, i, pc, prof):
     return r
 
 
-def write_live(frames, sector_of, now, path=OUT):
+_FUT = {}
+def futures_oi(base, headers, now):
+    """{symbol: open interest of the near + next month stock futures} from ONE Dhan quote call; {} when anything fails."""
+    import io, pandas as pd, requests
+    try:
+        day = now.date()
+        if _FUT.get("day") != day:
+            m = pd.read_csv(io.StringIO(requests.get("https://images.dhan.co/api-data/api-scrip-master.csv", timeout=90).text), low_memory=False); m = m[(m["SEM_INSTRUMENT_NAME"] == "FUTSTK") & (m["SEM_EXM_EXCH_ID"] == "NSE")].copy()
+            m["sym"] = m["SEM_TRADING_SYMBOL"].astype(str).str.extract(r"^(.*?)-[A-Za-z]{3}\d{4}-", expand=False); m["exp"] = pd.to_datetime(m["SEM_EXPIRY_DATE"], errors="coerce").dt.date; m = m[m["sym"].notna() & (m["exp"] >= day)].sort_values("exp").groupby("sym").head(2)
+            _FUT.update(day=day, ids={str(i).split(".")[0]: s for i, s in zip(m["SEM_SMST_SECURITY_ID"], m["sym"])})
+        for _ in range(3):
+            r = requests.post(f"{base}/marketfeed/quote", headers=headers, json={"NSE_FNO": [int(i) for i in _FUT["ids"]]}, timeout=25)
+            if r.status_code == 200: break
+            import time; time.sleep(2)
+        out = {}
+        for i, q in ((r.json().get("data") or {}).get("NSE_FNO") or {}).items():
+            if q.get("oi"): s = _FUT["ids"][str(i)]; out[s] = out.get(s, 0) + int(q["oi"])
+        print(f"[FLOW] futures OI for {len(out)} stocks"); return out
+    except Exception as e: print("[FLOW] futures OI skipped:", repr(e)); return {}
+
+
+def write_live(frames, sector_of, now, path=OUT, oi=None):
     if len(frames) < 100: print(f"[FLOW] only {len(frames)} stocks, keeping the last file"); return
+    try: old = json.loads(Path(path).read_text())
+    except Exception: old = {}
     S, last = [], max(str(d["datetime"].iloc[-1].date()) for d in frames.values())
     for sym, d in frames.items():
         q = d.iloc[:-1] if bool(d["is_forming"].iloc[-1]) else d; day = q["datetime"].dt.date.astype(str).to_numpy()
         if len(q) < 60 or day[-1] != last: continue
-        o, h, l, c, v = (q[k].to_numpy(float) for k in ("open", "high", "low", "close", "volume")); i0 = int(np.argmax(day == last)); i = len(q) - 1
+        o, h, l, c, v = (q[k].to_numpy(float) for k in ("open", "high", "low", "close", "volume")); v = np.maximum(v, 0); i0 = int(np.argmax(day == last)); i = len(q) - 1
         if i0 < 20 or v[i0:].sum() <= 0: continue
         prof = np.zeros((BINS, 2)); pc = c[i0 - 1]; r = snap(o, h, l, c, v, i0, i, pc, prof); t = q["datetime"]; S.append((sym, pc, o, h, l, c, v, i0, i, r, prof, t))
     if len(S) < 100: print(f"[FLOW] only {len(S)} usable"); return
+    prev_oi = old.get("oi") if old.get("session", last) < last else old.get("prev_oi"); prev_oi = prev_oi or {}; oi = oi or (old.get("oi") if old.get("session") == last else {}) or {}
     S.sort(key=lambda x: -x[9][15]); top = {x[0] for sd in (1, -1) for x in [y for y in S if y[9][8] == sd][:20]}; rows, f = [], lambda z, n=2: round(float(z), n)
     for sym, pc, o, h, l, c, v, i0, i, r, prof, t in S:
-        path = (c[i0:i + 1] / pc - 1) * 100; z = dict(s=sym, sec=sector_of.get(sym, "Other"), px=f(c[i]), chg=f(path[-1]), side="CE" if r[8] > 0 else "PE", score=int(round(r[15])), lean=int(r[7]), vwap=f(r[0]), poc=f(r[1]), va=[f(r[2]), f(r[3])], buy=f(r[4], 1), buyh=f(r[5], 1), delta=f(r[6] / 1e7, 1), path=[f(x) for x in path[2::3]])
+        pth = (c[i0:i + 1] / pc - 1) * 100; z = dict(s=sym, sec=sector_of.get(sym, "Other"), px=f(c[i]), chg=f(pth[-1]), side="CE" if r[8] > 0 else "PE", score=int(round(r[15])), lean=int(r[7]), vwap=f(r[0]), poc=f(r[1]), va=[f(r[2]), f(r[3])], buy=f(r[4], 1), buyh=f(r[5], 1), delta=f(r[6] / 1e7, 1), path=[f(x) for x in pth[2::3]])
         if r[11]: k = int(r[13]); z["zone"] = [f(r[9]), f(r[10]), int(r[11]), f(r[12], 1), f(r[14]), t.iloc[k].strftime("%d %b %H:%M")]
+        hp, lp = h[:i0][-75:].max(), l[:i0][-75:].min(); P = (hp + lp + pc) / 3; lv = [hp, lp, 2 * P - lp, 2 * P - hp, P + hp - lp, P - hp + lp, h[i0:i + 1].max(), l[i0:i + 1].min()]; px = c[i]      # yesterday's high / low, pivot R1 S1 R2 S2, today's high / low
+        z["res"] = [f(x) for x in sorted(x for x in lv if x > px * 1.001)[:2]]; z["sup"] = [f(x) for x in sorted((x for x in lv if x < px * .999), reverse=True)[:2]]
+        if r[11]:
+            sg = r[8]; stop = r[9] if sg > 0 else r[10]; tg = [x for x in (z["res"] if sg > 0 else z["sup"]) if abs(x - px) > .5 * abs(px - stop)]
+            if tg and (px - stop) * sg > 0: z["rr"] = [f(stop), tg[0], f(abs(tg[0] - px) / abs(px - stop), 1)]
+        if prev_oi.get(sym) and oi.get(sym): d_ = (oi[sym] / prev_oi[sym] - 1) * 100; z["oi"] = [f(d_, 1), ("Long build-up" if d_ > 0 else "Short covering") if pth[-1] >= 0 else ("Short build-up" if d_ > 0 else "Long unwinding")]
         if sym in top: z["bars"] = [[f(o[k]), f(h[k]), f(l[k]), f(c[k]), int(v[k])] for k in range(i0, i + 1)]; z["prof"] = [[int(a), int(b)] for a, b in prof]; z["rng"] = [f(l[i0:i + 1].min()), f(h[i0:i + 1].max())]
         rows.append(z)
-    path = Path(path); path.write_text(json.dumps(dict(updated_ist=now.strftime("%Y-%m-%d %H:%M"), session=last, stocks=rows), separators=(",", ":"))); print(f"[FLOW] {len(rows)} stocks, up {sum(x['chg'] > 0 for x in rows)}, file {path.stat().st_size // 1024} KB")
+    path = Path(path); path.write_text(json.dumps(dict(updated_ist=now.strftime("%Y-%m-%d %H:%M"), session=last, oi=oi, prev_oi=prev_oi, stocks=rows), separators=(",", ":"))); print(f"[FLOW] {len(rows)} stocks, up {sum(x['chg'] > 0 for x in rows)}, file {path.stat().st_size // 1024} KB")
