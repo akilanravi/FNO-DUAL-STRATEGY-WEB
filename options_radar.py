@@ -27,9 +27,8 @@ _last = {"chain": 0.0, "data": 0.0}
 
 # ---------------- Dhan ----------------
 def post(path, body, kind="data"):
-    gap = CHAIN_GAP if kind == "chain" else 0.5
     for a in range(4):
-        w = _last[kind] + gap - time.time()
+        w = max(_last[kind] + (CHAIN_GAP if kind == "chain" else 1.3), max(_last.values()) + 1.3) - time.time()      # never two calls of any kind within 1.3 s
         if w > 0: time.sleep(w)
         _last[kind] = time.time(); STATS["calls"] += 1
         try: r = requests.post(BASE + path, headers=HDR, json=body, timeout=25)
@@ -312,7 +311,23 @@ class Radar:
         if self.day == now.date(): return
         u = load_universe(requests.get("https://images.dhan.co/api-data/api-scrip-master.csv", timeout=90).text, now.date())
         self.uni, self.hist, self.exp, self.day = u, {}, {}, now.date(); print(f"universe: {len(u)} symbols")
+        self.hkey = f"{now.date()}|{now.hour * 60 + now.minute >= 15 * 60 + 35}"                                     # daily closes are fetched once a day; job 2 reuses job 1's
+        try: j = json.loads((OUT / "hist.json").read_text()); self.hist = j["hist"] if j["key"] == self.hkey else {}
+        except Exception: pass
         self.rows = {s: r for s, r in self.rows.items() if s in u}
+
+    def closes(self, inst, now):
+        s = inst["sym"]
+        if not self.hist.get(s): self.hist[s] = [c for _, c in closes_of(inst, now)]
+        return self.hist[s]
+
+    def warm_up(self):
+        """Before the open: load the daily closes of every symbol, so market hours are used for option chains only."""
+        self.new_day(datetime.now(IST))
+        for i in self.uni.values():
+            n = datetime.now(IST)
+            if n.hour * 60 + n.minute >= 9 * 60 + 16: break
+            self.closes(i, n)
 
     def expiries(self, inst, now):
         key = inst["sym"] if inst["ins"] == "INDEX" else "_STOCKS"                        # all stock options share the same monthly expiries
@@ -328,8 +343,7 @@ class Radar:
         ex = self.expiries(inst, now)
         if not ex: return False
         s = inst["sym"]
-        if not self.hist.get(s): self.hist[s] = [c for _, c in closes_of(inst, now)]
-        if not self.hist[s]: return False                                                  # no trend data: keep the previous result instead of guessing
+        if not self.closes(inst, now): return False                                                  # no trend data: keep the previous result instead of guessing
         x = sorted(r["pcr"] for r in self.rows.values() if not r["index"] and r["pcr"]); base = None if inst["ins"] == "INDEX" else (x[len(x) // 2] if len(x) >= 10 else .55)
         got = [(e, *chain_of(inst, e)) for e in ex]; term = atm_iv_of(*got[-1][1:]) if len(got) > 1 else None
         res = [r for e, sp, g in got if (r := analyze(inst, e, sp, g, self.hist[s], term if e != ex[-1] else None, now, base))]
@@ -353,6 +367,7 @@ class Radar:
             if n == 0 and len(bad) >= 6: raise SystemExit(f"Dhan option chain is not answering: {STATS}")          # keep the last good data online
         at = datetime.now(IST); OUT.mkdir(exist_ok=True)
         (OUT / "radar.json").write_text(json.dumps(dict(generated_at_ist=at.strftime("%Y-%m-%d %H:%M:%S"), universe=len(self.uni), refreshed=n, failed=bad, rows=sorted(self.rows.values(), key=lambda r: (not r["index"], -r["strength"]))), separators=(",", ":")))
+        (OUT / "hist.json").write_text(json.dumps({"key": self.hkey, "hist": {s: h for s, h in self.hist.items() if h}}, separators=(",", ":")))
         print(f"[{at:%H:%M:%S}] refreshed={n} failed={len(bad)} {bad[:8]} total={len(self.rows)}/{len(self.uni)} api={STATS}", flush=True)
         if push: publish()
 
@@ -393,6 +408,7 @@ def main():
             try: rd.cycle(185, not a.no_push)
             except SystemExit as e: print("[ERR]", e)
             except Exception as e: print("[ERR]", repr(e))
+        else: rd.warm_up()
         n = datetime.now(IST); slot = n.replace(second=0, microsecond=0) - timedelta(minutes=n.minute % 5) + timedelta(seconds=90)
         while slot <= n: slot += timedelta(minutes=5)
         time.sleep((slot - n).total_seconds())
