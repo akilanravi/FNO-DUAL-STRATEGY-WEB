@@ -28,15 +28,7 @@ RUN_MODE           = os.environ.get("RUN_MODE", "backtest1y").strip().lower()
 TG_ALERT_MODE      = os.environ.get("TG_ALERT_MODE", "all").strip().lower()     # "s2_strong" = only strong Strategy 2 entries, "all" = S1/S2/S3 entries + exits
 BACKTEST_DAYS      = int(os.environ.get("BACKTEST_DAYS", "365").strip() or "365")
 
-STRATEGY_COMBOS = {
-    "S1":       [1],
-    "S2":       [2],
-    "S3":       [3],
-    "S1_S2":    [1, 2],
-    "S2_S3":    [2, 3],
-    "S3_S1":    [3, 1],
-    "S1_S2_S3": [1, 2, 3],
-}
+STRATEGY_COMBOS = {"S1": [1], "S2": [2], "S3": [3]}          # the S1+S2 / S2+S3 / S3+S1 / S1+S2+S3 combo tabs were removed on 2026-12-19
 
 DHAN_BASE_URL      = "https://api.dhan.co/v2"
 SCRIP_MASTER_URL   = "https://images.dhan.co/api-data/api-scrip-master.csv"

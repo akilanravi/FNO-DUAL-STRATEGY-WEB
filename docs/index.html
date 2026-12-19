@@ -262,10 +262,6 @@
     <button class="tab-btn mix-tab" data-key="mix_s2">S2 + CPR</button>
     <button class="tab-btn mix-tab" data-key="mix_s1">S1 + CPR</button>
     <button class="tab-btn" data-key="strategy3">Strategy 3 (SMC)</button>
-    <button class="tab-btn" data-key="combo:S1_S2">Combo S1 + S2</button>
-    <button class="tab-btn" data-key="combo:S2_S3">Combo S2 + S3</button>
-    <button class="tab-btn" data-key="combo:S3_S1">Combo S3 + S1</button>
-    <button class="tab-btn" data-key="combo:S1_S2_S3">Combo S1 + S2 + S3</button>
     <button class="tab-btn all1y-tab" data-key="all1y:strategy1">S1 All Entries</button>
     <button class="tab-btn all1y-tab" data-key="all1y:strategy2">S2 All Entries</button>
     <button class="tab-btn all1y-tab" data-key="all1y:strategy3">S3 All Entries</button>
@@ -341,7 +337,7 @@
     <div id="rangeYears" class="table-wrap" style="display:none;margin-top:10px;"></div>
   </div>
 
-  <!-- REGULAR DASHBOARD VIEW (S1/S2/S3 & COMBOS) -->
+  <!-- REGULAR DASHBOARD VIEW (S1/S2/S3) -->
   <div id="regularDashboard" style="display:none;">
     <div class="section-card" id="mixCompare" style="display:none;"></div>
     <div class="kpi-grid">
@@ -815,17 +811,6 @@ function getCurrentNode() {
 }
 function getLiveNode() {
   if (!rawData) return null;
-  if (activeKey.startsWith("combo:")) {
-    const cKey = activeKey.split(":")[1];
-    const cObj = (rawData.combinations || {})[cKey];
-    if (!cObj) return null;
-    return {
-      name: "Combination " + cObj.label,
-      blocks: [],
-      paper: cObj.summary,
-      csv_url: "strategy_combos_backtest.csv"
-    };
-  }
   if (activeKey === "s2_good") return { name: "S2 Good Stocks", blocks: [], paper: {} };
   return rawData[activeKey] || null;
 }
@@ -1033,7 +1018,7 @@ function renderAll() {
   if (btOn()) document.getElementById("kpiToday").textContent = bt && !bt.error ? "₹ " + bt.stats.max_dd.toLocaleString("en-IN") : "-";
   if (btOn()) document.getElementById("kpiCapSub").textContent = `Start: ${fmtPlainInr(100000)}`;
   btLink("csvDownloadLink", node.csv_url || "#");
-  document.getElementById("liveSection").style.display = (activeKey.startsWith("combo:") || activeKey === "cpr_alone" || activeKey === "s2_good") ? "none" : "block";
+  document.getElementById("liveSection").style.display = (activeKey === "cpr_alone" || activeKey === "s2_good") ? "none" : "block";
   renderAllSignals();
   renderMixCompare();
 
@@ -1128,7 +1113,7 @@ function renderAllSignals() {
   const sigs = node && node.signals_recent;
   const on = (activeKey === "strategy1" || activeKey === "strategy2") && Array.isArray(sigs);
   sec.style.display = on ? "block" : "none";
-  document.getElementById("liveSection").style.display = (on || activeKey.startsWith("combo:") || activeKey === "cpr_alone") ? "none" : "block";
+  document.getElementById("liveSection").style.display = (on || activeKey === "cpr_alone" || activeKey === "s2_good") ? "none" : "block";
   if (!on) return;
   const sel = document.getElementById("allSigDay"); const days = [...new Set(sigs.map(x => x.date))].sort().reverse();
   if (sel.dataset.key !== activeKey || sel.options.length !== days.length + 1) {
