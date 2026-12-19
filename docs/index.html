@@ -797,7 +797,7 @@ function renderRange() {
   if (!d) { info.textContent = "Loading..."; yt.style.display = "none"; return; }
   if (d.error) { info.textContent = `The ${btYears}-year result is not ready yet. It appears after the "Multi-year backtest" job finishes.`; yt.style.display = "none"; return; }
   const rule = activeKey === "s2_good" ? "Only S2 signals where 70%+ of the sector is on the same side and the stock's daily ATR is under 3%. This rule was chosen after looking at these same 5 years, so expect less in live trading. " : "";
-  info.innerHTML = `${rule}${d.first_trade || d.from} to ${d.to}. ${base} ${swing ? "Profit is on the stock price." : "Option prices are modelled, not real past premiums, and bid/ask spread is not included."} Uses today's F&O stock list. Updated every Saturday.${spreadNote()}`;
+  info.innerHTML = `${rule}${d.first_trade || d.from} to ${d.to}. ${base} ${swing ? "Profit is on the stock price." : "Option prices are modelled, not real past premiums. Time decay and a 1% bid/ask cost are included."} Uses today's F&O stock list. Updated every Saturday.${spreadNote()}`;
   yt.innerHTML = `<table><thead><tr><th>Year by year</th><th class="num">Trades</th><th class="num">Win</th><th class="num">SL hit</th><th class="num">Net ₹</th><th class="num">Max drawdown ₹</th></tr></thead><tbody>${d.by_year.map(y => `<tr><td>${y.from} to ${y.to}</td><td class="num">${y.trades}</td><td class="num">${y.win_rate}%</td><td class="num">${y.sl_rate}%</td><td class="num ${y.net >= 0 ? "pos" : "neg"}">${fmtInr(y.net)}</td><td class="num">${fmtInr(y.max_dd).replace("+", "")}</td></tr>`).join("")}</tbody></table>`;
   yt.style.display = "block";
 }
@@ -819,14 +819,14 @@ function getLiveNode() {
   if (activeKey === "s2_good") return { name: "S2 Good Stocks", blocks: [], paper: {} };
   return rawData[activeKey] || null;
 }
-function spreadNote() {          // what a real bid/ask spread would take from the modelled result (% of premium, buy + sell together)
+function spreadNote() {          // the result already holds a 1% bid/ask cost (OPT_SPREAD_PCT in the engine); this line shows 0% and 2% next to it
   if (btKey() === "cpr_alone") return "";
   const d = btDoc(), live = rawData && getLiveNode();
   const rows = d && !d.error ? d.all : (!btOn() && live && live.all_entries_1y) || [];
   if (!rows.length) return "";
   const net = rows.reduce((a, t) => a + Number(t.Net_PnL_Rs || 0), 0), buy = rows.reduce((a, t) => a + (Number(t["Net_ROI_%"]) ? Math.abs(t.Net_PnL_Rs / t["Net_ROI_%"] * 100) : 18000), 0);
   const f = v => `<b class="${v >= 0 ? "pos" : "neg"}">₹${Math.round(v).toLocaleString("en-IN")}</b>`;
-  return `<div style="margin-top:6px;color:var(--text)">Net after option bid/ask spread: 0% ${f(net)} | 1% ${f(net - 0.01 * buy)} | 2% ${f(net - 0.02 * buy)}</div>`;
+  return `<div style="margin-top:6px;color:var(--text)">Net by option bid/ask cost: 0% ${f(net + 0.01 * buy)} | 1% (used here) ${f(net)} | 2% ${f(net - 0.01 * buy)}</div>`;
 }
 
 function capMax5PerStock(rows) {

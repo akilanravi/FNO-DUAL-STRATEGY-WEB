@@ -564,6 +564,14 @@ def calc_indian_option_charges(buy_val: float, sell_val: float) -> dict:
     return {"brokerage": brokerage, "taxes": round(total_tax_brok - brokerage, 2), "total_charges": total_tax_brok}
 
 
+# Option price model (corrected 2026-12-19, see research/RESULTS.md "Option model warning"):
+#  - time decay runs on MARKET time: one 375-minute session = 1/252 year, the same clock the IV is measured on (clock time charged only about 1/5 of it)
+#  - 15 days to expiry = a typical monthly stock option
+#  - buy at the ask, sell at the bid: OPT_SPREAD_PCT of the premium for buy + sell together
+OPT_DTE        = _env_float("OPT_DTE", 15.0)
+OPT_SPREAD_PCT = _env_float("OPT_SPREAD_PCT", 1.0)
+
+
 def calc_atm_option_leg(
     spot_entry: float,
     spot_exit: float,
@@ -573,12 +581,12 @@ def calc_atm_option_leg(
     lot_size: int,
     available_strat_cap: float = STRATEGY_CAPITAL_CAP,
 ) -> dict:
-    dte_entry = 4.5
-    dte_exit  = max(dte_entry - (hold_mins / (60.0 * 24.0)), 0.1)
+    dte_entry = OPT_DTE
+    dte_exit  = max(dte_entry - (hold_mins / 375.0) * (365.0 / 252.0), 0.1)
     lot       = max(1, int(lot_size))
     strike    = get_strike_for_delta(spot_entry, dte_entry, iv, side, 0.50)
-    opt_ent   = round(bs_option_price(spot_entry, strike, dte_entry, iv, side), 2)
-    opt_ext   = round(bs_option_price(spot_exit,  strike, dte_exit,  iv, side), 2)
+    opt_ent   = round(bs_option_price(spot_entry, strike, dte_entry, iv, side) * (1 + OPT_SPREAD_PCT / 200.0), 2)
+    opt_ext   = round(bs_option_price(spot_exit,  strike, dte_exit,  iv, side) * (1 - OPT_SPREAD_PCT / 200.0), 2)
 
     usable_cap   = max(0.0, float(available_strat_cap))
     slot_budget  = min(CAPITAL_PER_TRADE, usable_cap)
