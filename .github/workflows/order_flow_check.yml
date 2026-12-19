@@ -1,6 +1,11 @@
 name: Order flow check (5 years)
 on:
   workflow_dispatch:
+    inputs:
+      seed_only:
+        description: Only write the last session for the page
+        type: boolean
+        default: false
 permissions:
   contents: write
 jobs:
@@ -19,12 +24,15 @@ jobs:
           key: candles-5y-none
           restore-keys: candles-5y-
           fail-on-cache-miss: true
-      - run: python -u research/order_flow_backtest.py --cache cache_5y
+      - if: ${{ !inputs.seed_only }}
+        run: python -u research/order_flow_backtest.py --cache cache_5y
+      - if: ${{ inputs.seed_only }}
+        run: python -u research/order_flow_seed.py --cache cache_5y
       - name: Publish
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add research/results/order_flow.json
+          for f in research/results/order_flow.json docs/order_flow.json; do if [ -f $f ]; then git add $f; fi; done
           git diff --staged --quiet && exit 0
           git commit -m "chore: order flow check [skip ci]"
           for i in 1 2 3; do git pull --rebase origin main && git push && exit 0; sleep 5; done
