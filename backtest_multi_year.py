@@ -62,8 +62,8 @@ def fetch(sym, info, folder, days):
 
 # ---------------- signals (once per stock over the full history) ----------------
 BUDGET = {"2025-02-01", "2026-02-01"}                                    # the only real full weekend sessions; all other Saturday / Sunday candles are exchange mock tests
-def real_days(d):
-    t = d["datetime"]; return d[(t.dt.dayofweek < 5) | t.dt.strftime("%Y-%m-%d").isin(BUDGET)].reset_index(drop=True)
+def real_days(d):                                                        # also: Dhan sends a few negative volumes (4-byte overflow, e.g. IDEA) -> 0
+    d = d.assign(volume=d["volume"].clip(lower=0)); t = d["datetime"]; return d[(t.dt.dayofweek < 5) | t.dt.strftime("%Y-%m-%d").isin(BUDGET)].reset_index(drop=True)
 
 
 G = {}

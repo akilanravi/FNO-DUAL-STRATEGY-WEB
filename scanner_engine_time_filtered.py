@@ -394,7 +394,7 @@ def _parse_intraday_response(data: dict) -> pd.DataFrame:
         "high": np.array(data["high"], dtype=float),
         "low": np.array(data["low"], dtype=float),
         "close": np.array(data["close"], dtype=float),
-        "volume": np.array(data.get("volume", [0] * len(ts)), dtype=float),
+        "volume": np.maximum(np.array(data.get("volume", [0] * len(ts)), dtype=float), 0),      # Dhan sometimes sends a negative volume (overflow)
     })
     df = df.dropna(subset=["open", "high", "low", "close"]).sort_values("datetime").reset_index(drop=True)
     mins = df["datetime"].dt.hour * 60 + df["datetime"].dt.minute
@@ -2248,6 +2248,12 @@ def main():
                 trend_live.update(light_frames, s2_signals, df_n, datetime.now(IST), s1=s1_signals, s3=s3_votes, setups=setups_today)
             except Exception as te:
                 print(f"[WARN] trend ride / candles not saved: {te!r}")
+            try:
+                import order_flow
+                from cpr_swing_scanner import SECTOR_OF
+                order_flow.write_live({s_: d_ for s_, d_ in light_frames.items() if s_ not in ("NIFTY", "BANKNIFTY", "FINNIFTY")}, SECTOR_OF, datetime.now(IST), oi=order_flow.futures_oi(DHAN_BASE_URL, {**dhan_headers(), "client-id": DHAN_CLIENT_ID}, datetime.now(IST)))
+            except Exception as oe:
+                print(f"[WARN] order flow not saved: {oe!r}")
 
         combo_results = {}
         all_combo_trades = []

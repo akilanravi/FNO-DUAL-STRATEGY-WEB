@@ -115,3 +115,21 @@ S1 Rs -20,388 (926 trades), S2 Rs -21,992 (917), S3 Rs -95,198 (252). Before the
 - Holding up to 3 days (stop 1, trail 1.5 daily ATR) helps every strategy. Normal pricing: S2 +3.5%. STRICT pricing (5 min late, IV +10% on the highest of 3 estimates, 2% spread): S2 with NIFTY 0.3%+ and daily trend on its side +0.24% per trade (95% range -1.67 to +1.96), last 2 years -0.32%, random side -4.06%. The edge over random is real (last 2 years +4.1%, range 1.6 to 6.7); the profit is not proven. Live as "Trend ride".
 - "Low ATR stock" and "range already used" filters looked strong for multi-day holds under normal pricing; "range used" vanished under strict pricing (an option price model effect), so neither is used.
 - Candlesticks: 38 patterns x 4 timeframes, 4.85 million cases. 122 of 730 versions beat a random side in the last 2 years (luck: about 18), so patterns carry some information, but under strict pricing none has a proven profit. Best: two green gapping on 1-hour candles with volume, +0.34% (range -1.46 to +2.12). Ranking for the page = weaker of the two periods under strict pricing.
+
+## Agreement of strategies (5 years; `agree_check.py`)
+Hold up to 3 days, STRICT pricing, only with NIFTY 0.3%+ and the daily trend on the same side: 1 vote -1.9%, 5 votes +1.2%, 7 votes +2.3%, 8 votes (73%) +3.2% (range -0.5 to +7.0, 464 cases), 9 votes +7.1% (99 cases). Last 2 years +2.2%, but the last 12 months -0.75%. Best found, not proven.
+
+## Eagle eye: every trade of 2 years (370,653 trades, 2024-12-19 to 2026-12-18; `eagle_eye.py`, trades on branch `eagle-data`)
+- 2,032 condition checks, 42 good and 48 bad in both periods (luck: about 1.3 each).
+- Bad: NIFTY 0.3%+ against the trade (3-day hold -7.0%), most stocks against the trade (-5.9%), the first hours after a wild day.
+- Company result day: 3-day hold +2.9% on average but 39% right, median -21%; the model has no extra premium before results, so it is not used. The page warns instead.
+- A strategy does not "belong" to a stock: rank match between periods 0.00 to 0.18. Weekday: no effect. PE better than CE on the same day in both years, both negative.
+- A few winners carry the average: 3-day hold -4.0%, median -11.5%, -5.8% without the best 1%.
+
+## Order flow and order blocks (5 years, 1,041,312 snapshots; `order_flow_backtest.py`)
+Top 3 scores per side -2.7% same day, -3.9% for 3 days. Best of 38 versions: 4 checks + price at the zone + NIFTY + daily trend, 3 days -0.5% (range -2.1 to +1.3), 4.1 points better than the random side in the last 2 years (range 1.9 to 6.3). Some information, no profit. Shown as a market view, not as a signal.
+
+## Data errors found and fixed (2026-12-19)
+- Mock Saturday sessions (2022-02-05, 2022-04-09 and others) were in the 5-minute cache. Removed on the next fetch; Budget days 2025-02-01 and 2026-02-01 stay.
+- Negative volumes (43 stocks, nearly all on 2022-04-09, IDEA also later: 4-byte overflow). Set to 0.
+- Price history not adjusted: SIEMENS 2025-04-07, TMPV 2025-10-14 (demergers), BSE 2022-03-21 (looks like a bonus issue).
