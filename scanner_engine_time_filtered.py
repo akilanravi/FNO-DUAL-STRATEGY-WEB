@@ -2145,6 +2145,7 @@ def main():
                 nifty_reg = df_n[["datetime", "nifty_bull", "nifty_bear"]].sort_values("datetime").reset_index(drop=True)
 
         raw_by_strat = {1: [], 2: [], 3: []}
+        setups_today, setups_ltp = {}, {}                             # live_setups.py: filled by _process_symbol, live scans only
         blocks_by_strat = {1: {}, 2: {}, 3: {}}
 
         def _process_symbol(item):
@@ -2162,6 +2163,12 @@ def main():
                 df_prep["nifty_bull"] = True
                 df_prep["nifty_bear"] = True
 
+            if not use_chunked_1y and sym not in ("NIFTY", "BANKNIFTY", "FINNIFTY"):
+                try:
+                    import live_setups
+                    setups_today[sym] = live_setups.symbol_trades(live_setups.arrays(df_prep), only_last=True); setups_ltp[sym] = float(df_prep["close"].iloc[-1])
+                except Exception as le:
+                    print(f"[WARN] live setups {sym}: {le!r}")
             lot_sz = int(info.get("lotSize", 1))
             r1, b1 = extract_events_for_strategy(sym, df_prep, lot_sz, strat_id=1)
             r2, b2 = extract_events_for_strategy(sym, df_prep, lot_sz, strat_id=2)
@@ -2197,6 +2204,13 @@ def main():
         s1_trades_all, s1_blocks_map, s1_risk = apply_strategy_daily_risk(raw_by_strat[1], blocks_by_strat[1], "Strategy_1", cycle_today)
         s2_trades_all, s2_blocks_map, s2_risk = apply_strategy_daily_risk(raw_by_strat[2], blocks_by_strat[2], "Strategy_2", cycle_today)
         s3_trades_all, s3_blocks_map, s3_risk = apply_strategy_daily_risk(raw_by_strat[3], blocks_by_strat[3], "Strategy_3", cycle_today)
+
+        if setups_today:
+            try:
+                import live_setups
+                live_setups.write_live(setups_today, setups_ltp, datetime.now(IST))
+            except Exception as le:
+                print(f"[WARN] live setups not saved: {le!r}")
 
         s1_signals = gather_all_signals(blocks_by_strat[1], s1_trades_all)
         s2_signals = gather_all_signals(blocks_by_strat[2], s2_trades_all)

@@ -566,7 +566,11 @@ def build(prov, uni, now, pos, state="open"):
         import breakout_scanner
         bo = breakout_scanner.build({s: completed_daily(DAILY[s][1], now) for s in fd if s not in INDICES}, {s: f["px"] for s, f in fd.items()}, SECTOR_OF, now, target_session(now, state))
     except Exception as e: print("[breakouts] skipped:", repr(e)); bo = None
-    return {"breakouts": bo, "market": {"bias": mkt, "indices": market}, "sectors": sect, "universe": len(uni) - len(INDICES), "scanned": len(fd) - len(market), "shortlist": len(short), "candidates": res, "watchlist": wl, "positions": pos}
+    try:                                                              # daily swing setups for the Options Radar tab (same daily candles, no extra requests)
+        import live_setups
+        sw = live_setups.swing_live({s: completed_daily(DAILY[s][1], now) for s in fd if s not in INDICES}, {s: f["px"] for s, f in fd.items()}, target_session(now, state))
+    except Exception as e: print("[swing setups] skipped:", repr(e)); sw = None
+    return {"swing_setups": sw, "breakouts": bo, "market": {"bias": mkt, "indices": market}, "sectors": sect, "universe": len(uni) - len(INDICES), "scanned": len(fd) - len(market), "shortlist": len(short), "candidates": res, "watchlist": wl, "positions": pos}
 
 def manage(pos, res, fd, prov, uni, now):          # Stage 4 exits from the PDF table
     by = {r["symbol"]: r for r in res}; keep = []

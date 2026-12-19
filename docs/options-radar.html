@@ -24,7 +24,7 @@ tr[data-s]{cursor:pointer}tr[data-s]:hover{background:var(--p2)}canvas{width:100
 @media print{:root{--bg:#fff;--panel:#fff;--p2:#f1f5f9;--bd:#cbd5e1;--tx:#000;--mu:#334155;--g:#15803d;--r:#b91c1c}.bar,button{display:none!important}.card{break-inside:avoid}}
 </style></head><body>
 <h1>Options Strategy Radar</h1><div id="toast" role="alert"></div>
-<div class="bar" id="tabs"><button data-t="radar" class="on">Radar</button><button data-t="scr">Screener (all F&amp;O)</button><button data-t="pos">Paper positions</button><button data-t="rec">Track record</button></div>
+<div class="bar" id="tabs"><button data-t="live" class="on">Live setups</button><button data-t="swing">Swing</button><button data-t="radar">Option radar</button><button data-t="scr">Screener</button><button data-t="pos">Paper positions</button><button data-t="rec">Track record</button></div>
 <div id="note" class="note"></div>
 <main id="v"><div class="card">Loading...</div></main>
 <script>
@@ -34,7 +34,7 @@ const $=i=>document.getElementById(i),esc=s=>String(s??"").replace(/[&<>"']/g,c=
 const num=(v,d=2)=>v==null?"-":Number(v).toLocaleString("en-IN",{maximumFractionDigits:d}),rs=v=>(v<0?"-":"")+"₹"+Math.abs(Math.round(v)).toLocaleString("en-IN"),sg=v=>v>0?"g":v<0?"r":"";
 const ls={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(_){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(_){}}};
 const OILAB={LB:"Long buildup",SB:"Short buildup",SC:"Short covering",LU:"Long unwinding"};
-const S={t:"radar",sym:ls.get("radar_sym","NIFTY"),exp:null,all:null,d:null,lot:null,q:"",f:"all",seen:{},det:{}};
+const S={t:"live",k:"fresh",side:"all",sym:ls.get("radar_sym","NIFTY"),exp:null,all:null,d:null,lot:null,q:"",f:"all",seen:{},det:{}};
 if(location.search.includes("embed=1"))document.body.classList.add("embed");
 const get=async p=>{const r=await fetch(SRC+p+"?t="+Date.now(),{cache:"no-store"});if(!r.ok)throw new Error(r.status);return r.json()};
 const E=()=>S.d&&(S.d.expiries.find(e=>e.expiry===S.exp)||S.d.expiries[0]);
@@ -44,9 +44,12 @@ const istNow=()=>new Date(Date.now()+198e5),ageMin=at=>(istNow()-new Date(at.rep
 const marketOpen=()=>{const n=istNow(),m=n.getUTCHours()*60+n.getUTCMinutes();return n.getUTCDay()%6&&m>=560&&m<=930};
 
 async function load(){
+ await loadLive();
  try{S.all=await get("radar.json");if(!S.all.rows.some(r=>r.symbol===S.sym)&&S.all.rows[0])S.sym=S.all.rows[0].symbol;await loadSym();alerts()}
- catch(e){if(!S.all){$("v").innerHTML='<div class="card">Radar data is not ready yet. It appears after the first scan.</div>';size();return}}
+ catch(e){if(!S.all&&!S.lv){$("v").innerHTML='<div class="card">Radar data is not ready yet. It appears after the first scan.</div>';size();return}}
  render()}
+async function loadLive(){const pg=async f=>{const r=await fetch(f+"?t="+Date.now(),{cache:"no-store"});if(!r.ok)throw 0;return r.json()};
+ await Promise.all([pg("live_setups.json").then(j=>S.lv=j).catch(()=>{}),S.bt?0:pg("live_setups_bt.json").then(j=>S.bt=j).catch(()=>{}),pg("cpr_swing_scanner.json").then(j=>{if(j.swing_setups)S.sw={...j.swing_setups,at:j.generated_at_ist.slice(0,16)}}).catch(()=>{})])}
 async function loadSym(){const r=S.all.rows.find(r=>r.symbol===S.sym);if(!r)return;const d=await get("s/"+r.file+".json");if(d.symbol===S.sym){S.d=d;S.det[d.symbol]=d}}
 async function pick(s){if(S.sym!==s)S.exp=null;S.sym=s;S.lot=null;S.t="radar";ls.set("radar_sym",s);try{await loadSym()}catch(_){}render();try{(parent!==window?parent:window).scrollTo({top:0})}catch(_){}}
 
@@ -54,10 +57,10 @@ function alerts(){for(const r of S.all.rows){const o=S.seen[r.symbol];S.seen[r.s
 
 function render(){
  document.querySelectorAll("#tabs button").forEach(b=>b.classList.toggle("on",b.dataset.t===S.t));
- const at=S.t==="radar"&&S.d?S.d.at:S.all.generated_at_ist.slice(0,16),old=ageMin(at),open=marketOpen();
- $("note").textContent=open?(old>45?`Old data: last scan ${at} IST. Do not trade on these prices.`:""):`Market closed. Prices are from the last scan: ${at} IST.`;
+ const at=S.t==="live"&&S.lv?S.lv.updated_ist:S.t==="swing"&&S.sw?S.sw.at:S.t==="radar"&&S.d?S.d.at:S.all?S.all.generated_at_ist.slice(0,16):"2000-01-01 00:00",old=ageMin(at),open=marketOpen();
+ $("note").textContent=open?(old>(S.t==="live"?12:45)?`Old data: last scan ${at} IST. Do not trade on these prices.`:""):`Market closed. Prices are from the last scan: ${at} IST.`;
  const a=document.activeElement,keep=a&&a.id==="q"?a.selectionStart:null;
- ({radar:vRadar,scr:vScr,pos:vPos,rec:vRec})[S.t]();
+ ({live:vLive,swing:vSwing,radar:vRadar,scr:vScr,pos:vPos,rec:vRec})[S.t]();
  if(keep!=null&&$("q")){$("q").focus();$("q").setSelectionRange(keep,keep)}
  size()}
 function size(){if(parent!==window)requestAnimationFrame(()=>parent.postMessage({radarH:document.body.scrollHeight+20},"*"))}
@@ -70,7 +73,7 @@ function body(s,i){const m=money(s),n=lotOf(),g=s.greeks;return`<div class="mu" 
  <div class="k"><div><span>Premium</span><b>${m.net}</b></div><div><span>Max profit</span><b class="g">${m.mp}</b></div><div><span>Max loss${s.legs[0].type==="EQ"?" (shares included)":""}</span><b class="r">${m.ml}</b></div><div><span>Chance of profit</span><b>${s.pop}%</b></div></div>
  <div class="mu" style="margin:8px 0">Breakeven ${s.breakevens.map(b=>num(b)).join(" and ")||"-"} | Delta ${g.delta} | Gamma ${g.gamma} | Theta ${rs(g.theta*n)}/day | Vega ${rs(g.vega*n)}</div><button data-track="${i}">Add to paper positions</button>`}
 function vRadar(){
- const e=E();if(!e){$("v").innerHTML='<div class="card">No data for this symbol yet.</div>';return}
+ const e=S.all&&E();if(!e){$("v").innerHTML='<div class="card">No data for this symbol yet.</div>';return}
  const rec=e.strategies.filter(s=>s.fit==="recommended"),rest=e.strategies.filter(s=>s.fit!=="recommended"),idx=s=>e.strategies.indexOf(s);
  const syms=S.all.rows.map(r=>r.symbol),ix=S.all.rows.filter(r=>r.index).map(r=>r.symbol),max=Math.max(1,...e.oi.flatMap(o=>[o[1],o[2]])),kl=v=>v>=1e7?(v/1e7).toFixed(1)+"Cr":v>=1e5?(v/1e5).toFixed(1)+"L":(v/1e3).toFixed(0)+"k";
  $("v").innerHTML=`<div class="bar"><select id="sym" aria-label="Symbol"><optgroup label="Index">${ix.map(s=>`<option ${s===S.sym?"selected":""}>${esc(s)}</option>`).join("")}</optgroup><optgroup label="Stocks">${syms.filter(s=>!ix.includes(s)).sort().map(s=>`<option ${s===S.sym?"selected":""}>${esc(s)}</option>`).join("")}</optgroup></select>
@@ -101,7 +104,35 @@ function draw(c){const W=c.clientWidth;if(!W)return;const e=E(),s=e.strategies[+
  x.font="11px sans-serif";x.fillStyle="#fbbf24";x.textAlign="center";x.fillText("Spot "+num(e.spot,0),X(e.spot),10);
  x.fillStyle="#94a3b8";let last=-99;s.breakevens.forEach(b=>{if(b>lo&&b<hi){x.beginPath();x.arc(X(b),z,3.5,0,7);x.fill();const px=Math.min(W-28,Math.max(28,X(b)));if(px-last>54){x.fillText(num(b,0),px,H-3);last=px}}})}
 
+const BT=k=>S.bt&&S.bt.results[k]&&S.bt.results[k].all;
+const grade=k=>{const b=BT(k);if(!b)return["Not tested","neutral"];const y=b.years.filter(v=>v!=null);return b.ci[0]>0&&y.filter(v=>v>0).length>=y.length-1&&y[y.length-1]>0?["Passed 5-year test","recommended"]:b.ci[1]<0?["Lost in 5-year test","avoid"]:["Not proven","caution"]};
+const btLine=k=>{const b=BT(k);return b?`5 years: win ${b.win}%, avg option result ${b.opt>0?"+":""}${b.opt}% per trade (${num(b.n,0)} trades)`:""};
+const opt=(s,side)=>{const r=S.all&&S.all.rows.find(r=>r.symbol===s);return r&&r.atm?`${num(r.atm)} ${side}${(side==="CE"?r.ce:r.pe)?` about ₹${num(side==="CE"?r.ce:r.pe)} at ${esc(r.at.slice(11))}`:""}, ${day(r.expiry)} expiry`:`ATM ${side}`};
+const mins=t=>+t.slice(0,2)*60+ +t.slice(3),isToday=d=>d===istNow().toISOString().slice(0,10);
+function rowsLive(){const L=S.lv;return L.rows.map(r=>Object.fromEntries(L.cols.map((c,i)=>[c,r[i]])))}
+function isFresh(r){if(r.status!=="OPEN"||!isToday(S.lv.session))return false;const n=istNow(),age=n.getUTCHours()*60+n.getUTCMinutes()-mins(r.time);return age<=15&&Math.abs(r.ltp-r.entry)<=.35*Math.abs(r.entry-r.sl)}
+function vLive(){
+ if(!S.lv){$("v").innerHTML='<div class="card"><h2>Live setups</h2>No scan yet. Signals appear here on the next market day from about 9:35 IST and refresh every 5 minutes.</div>';size();return}
+ const K=S.lv.setups,all=rowsLive(),fresh=all.filter(isFresh),cnt={};all.forEach(r=>{const k=r.symbol+r.side;(cnt[k]=cnt[k]||new Set).add(r.setup)});
+ let R=S.k==="fresh"?fresh:S.k==="open"?all.filter(r=>r.status==="OPEN"):S.k==="all"?all:all.filter(r=>r.setup===S.k);if(S.side!=="all")R=R.filter(r=>r.side===S.side);const q=S.q.toUpperCase();R=R.filter(r=>r.symbol.includes(q));const max=S.more||40;
+ const chip=(k,n,c)=>`<option value="${k}" ${S.k===k?"selected":""}>${esc(n)} (${c})</option>`,st={OPEN:"neutral",TARGET:"recommended",SL:"avoid",TIME:"caution"},stn={OPEN:"Open",TARGET:"Target hit",SL:"Stop hit",TIME:"Time exit"};
+ $("v").innerHTML=`<div class="bar"><select id="k" aria-label="Setup">${chip("fresh","Fresh signals",fresh.length)}${chip("open","All open",all.filter(r=>r.status==="OPEN").length)}${chip("all","All signals of the day",all.length)}${Object.entries(K).map(([k,v])=>chip(k,v.name,all.filter(r=>r.setup===k).length)).join("")}</select>${["all","CE","PE"].map(x=>`<button data-side="${x}" class="${S.side===x?"on":""}">${x==="all"?"Both":x}</button>`).join("")}<input id="q" type="search" placeholder="Search stock" value="${esc(S.q)}"></div>
+ ${S.bt&&!Object.keys(K).some(k=>grade(k)[1]==="recommended")?'<div class="note">No intraday or scalping setup made money in the 5-year test after charges and bid/ask cost. Paper trade these first.</div>':""}
+ ${S.k in K?`<div class="card"><div class="top"><h2>${esc(K[S.k].name)}</h2><span class="pill ${grade(S.k)[1]}">${grade(S.k)[0]}</span></div><div class="mu">${btLine(S.k)}</div></div>`:""}
+ <div class="grid mb">${R.slice(0,max).map(r=>{const g=grade(r.setup),n=cnt[r.symbol+r.side].size,risk=Math.abs(r.entry-r.sl)/r.entry*100;return`<div class="card"><div class="top"><div><h3>${esc(r.symbol)} <span class="pill ${r.side==="CE"?"bullish":"bearish"}">BUY ${r.side}</span></h3><div class="mu">${esc(K[r.setup].name)} | ${r.time} | ${num(r.ltp)}</div></div><span class="pill ${st[r.status]}">${isFresh(r)?"Fresh signal":stn[r.status]+(r.exit_time?" "+r.exit_time:"")}</span></div>
+ <div class="k" style="margin:10px 0;grid-template-columns:repeat(3,1fr)"><div><span>Stock entry</span><b>${num(r.entry)}</b></div><div><span>Stop</span><b class="r">${num(r.sl)}</b></div><div><span>Target</span><b class="g">${num(r.tp)}</b></div></div>
+ <div class="mu">Option: ${opt(r.symbol,r.side)}<br>Risk ${risk.toFixed(2)}% of stock price | Result <b class="${sg(r.pct)}">${r.pct>0?"+":""}${r.pct}%</b>${n>1?` | ${n} setups agree`:""}<br><span class="${g[1]==="recommended"?"g":g[1]==="avoid"?"r":"y"}">${g[0]}</span></div><button data-s="${esc(r.symbol)}" style="margin-top:8px">See option chain view</button></div>`}).join("")||`<div class="card">${S.k==="fresh"?(isToday(S.lv.session)&&marketOpen()?"No fresh entry right now. The list refreshes every 5 minutes.":"Fresh entries show only while the market is open. Choose \"All signals of the day\" to see the last session."):"No signal here."}</div>`}</div>
+ ${R.length>max?`<button id="more" class="mb">Show more (${R.length-max})</button>`:""}${btTable(Object.keys(K),n=>K[n].name)}`;
+ bindQ();$("k").onchange=e=>{S.k=e.target.value;S.more=0;render()};document.querySelectorAll("[data-side]").forEach(b=>b.onclick=()=>{S.side=b.dataset.side;render()});if($("more"))$("more").onclick=()=>{S.more=max+60;render()};
+ document.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>pick(b.dataset.s))}
+function btTable(keys,name){const H=S.lv&&S.lv.history||{},live=k=>{let n=0,w=0,r=0;for(const d in H){const x=H[d][k];if(x){n+=x[0];w+=x[1];r+=x[2]}}return n?`${Math.round(w/n*100)}% of ${n}`:"-"};
+ return`<div class="card"><h2>Which setup works?</h2><div class="scroll"><table><tr><th>Setup</th><th>Avg option result</th><th>Win</th><th>Stop hit</th><th>Avg stock move</th><th>Live win</th></tr>${keys.map(k=>{const b=BT(k),g=grade(k);return`<tr><td>${esc(name(k))}<br><span class="${g[1]==="recommended"?"g":g[1]==="avoid"?"r":"y"}">${g[0]}</span></td><td class="${b?sg(b.opt):""}">${b?(b.opt>0?"+":"")+b.opt+"%":"-"}</td><td>${b?b.win+"%":"-"}</td><td>${b?b.sl+"%":"-"}</td><td>${b?(b.stock>0?"+":"")+b.stock+"%":"-"}</td><td>${live(k)}</td></tr>`}).join("")}</table></div><div class="mu" style="margin-top:8px">${S.bt?`Tested on ${S.bt.stocks} F&O stocks, 5 years to ${day(S.bt.data_to)}. `:""}Option result is per trade, from modelled premiums after charges and a ${S.bt?S.bt.spread:1}% bid/ask cost. Entry and stop are stock prices. Educational use only, not investment advice.</div></div>`}
+function vSwing(){const R=S.sw?S.sw.rows:[],N=S.lv&&S.lv.swing||{sw_brk:"Swing: 20-day breakout",sw_pull:"Swing: EMA 20 pullback"};
+ $("v").innerHTML=`<div class="card"><h2>Swing setups${S.sw?" for "+day(S.sw.for_session):""}</h2><div class="mu">From completed daily candles. Entry at the next open, hold up to 5 days, stop 1.5 ATR, target 2 times the risk.</div></div><div class="grid mb">${R.map(r=>`<div class="card"><h3>${esc(r.symbol)} <span class="pill ${r.side==="CE"?"bullish":"bearish"}">BUY ${r.side}</span></h3><div class="mu">${esc(N[r.setup])} | <span class="${{recommended:"g",avoid:"r"}[grade(r.setup)[1]]||"y"}">${grade(r.setup)[0]}</span></div><div class="k" style="margin:10px 0;grid-template-columns:repeat(3,1fr)"><div><span>Last close</span><b>${num(r.close)}</b></div><div><span>Stop</span><b class="r">${num(r.sl)}</b></div><div><span>Target</span><b class="g">${num(r.tp)}</b></div></div><div class="mu">Price now ${num(r.price)} | Risk ${r.risk}% | Option: ${opt(r.symbol,r.side)}</div></div>`).join("")||`<div class="card">${S.sw?"No swing setup today.":"Swing list appears after the next swing scan."}</div>`}</div>${btTable(Object.keys(N),k=>N[k])}`}
+function bindQ(){$("q").oninput=e=>{S.q=e.target.value;render()}}
+
 function vScr(){
+ if(!S.all){$("v").innerHTML='<div class="card">Screener data is not ready yet.</div>';return}
  const F={all:"All",bullish:"Bullish",bearish:"Bearish",neutral:"Neutral",volatile:"Volatile"},n=k=>k==="all"?S.all.rows.length:S.all.rows.filter(r=>r.view===k).length,q=S.q.toUpperCase();
  const R=S.all.rows.filter(r=>(S.f==="all"||r.view===S.f)&&r.symbol.includes(q));
  $("v").innerHTML=`<div class="bar"><input id="q" type="search" placeholder="Search stock" value="${esc(S.q)}">${Object.entries(F).map(([k,v])=>`<button data-f="${k}" class="${S.f===k?"on":""}">${v} ${n(k)}</button>`).join("")}</div>

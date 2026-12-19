@@ -1,5 +1,5 @@
 """Options Strategy Radar: reads the live Dhan option chain, works out the market view (bullish / bearish / neutral / volatile)
-and ranks 12 option strategies with real strikes, premiums, breakevens, max loss, POP and greeks. A guide, not an entry signal; not backtested.
+and ranks the option strategies with real strikes, premiums, breakevens, max loss, POP and greeks. A guide, not an entry signal; not backtested.
 
 Output (folder radar_out/, force-pushed as ONE commit to the branch "radar-data", so main gets no extra commits and Pages does not rebuild):
   radar.json   one row per symbol (screener)      s/<SYMBOL>.json   full detail per symbol
@@ -206,8 +206,8 @@ def market_view(spot, hist, pcr, sup, res, iv, hv, term_iv, dte, pcr_base=None):
 
 
 # ---------------- strategies ----------------
-NAMES = {"bull_call": ("Bull Call Spread", "bullish", "Rise expected. The sold call makes it cheaper and limits the loss."), "long_call": ("Long Call", "bullish", "Only for a fast, strong rise. Time decay works against it."),
-         "covered_call": ("Covered Call", "bullish", "For shares you already hold: earn premium, upside is capped."), "bear_put": ("Bear Put Spread", "bearish", "Fall expected. The sold put makes it cheaper and limits the loss."),
+NAMES = {"long_call": ("Long Call", "bullish", "Only for a fast, strong rise. Time decay works against it."),
+         "covered_call": ("Covered Call", "bullish", "For shares you already hold: earn premium, upside is capped."), "long_put": ("Long Put", "bearish", "Only for a fast, strong fall. Time decay works against it."),
          "bear_call": ("Bear Call Spread", "bearish", "Earns if price stays below the sold call. Loss is limited."), "protective_put": ("Protective Put", "bearish", "Insurance for shares you already hold."),
          "iron_condor": ("Iron Condor", "neutral", "Earns if price stays between the two sold strikes. Loss is limited."), "iron_fly": ("Iron Butterfly", "neutral", "Earns most if price stays near ATM. Loss is limited."),
          "short_strangle": ("Short Strangle", "neutral", "Big credit, but the loss has NO limit."), "short_straddle": ("Short Straddle", "neutral", "Biggest credit, but the loss has NO limit."),
@@ -221,7 +221,7 @@ def fit(key, grp, v, reg):
         return "caution", "Unlimited loss: use Iron Condor / Butterfly instead"
     if grp == v:
         if key in ("covered_call", "protective_put"): return "viable", "Only if you hold the shares"
-        if key == "long_call" and reg == "rich": return "caution", "Premium is expensive: prefer the spread"
+        if key in ("long_call", "long_put") and reg == "rich": return "viable", "Premium is expensive: only for a fast move"
         if grp == "neutral" and reg == "cheap": return "caution", "Premium is too low to sell"
         return "recommended", f"Fits the {v} view"
     if {grp, v} == {"bullish", "bearish"}: return ("viable", "Insurance for shares you hold") if key == "protective_put" else ("avoid", "Against the current view")
@@ -236,11 +236,11 @@ def strategies(spot, grid, t, atm_iv, v, reg):
     near = lambda x, pool: min(pool, key=lambda k: abs(k - x)) if pool else None
     up, dn = [k for k in ks if k > atm], [k for k in ks if k < atm]
     width = max(.6 * em, .0075 * spot)                                                   # spread width grows with volatility and time
-    cs, ps = near(atm + width, up), near(atm - width, dn)                                # far leg of the directional spreads
+    cs, ps = near(atm + width, up), near(atm - width, dn)                                # wings of the iron butterfly
     ce1, pe1 = near(spot + .8 * em, up), near(spot - .8 * em, dn)                        # sold strikes about 0.8 sigma away
     ce2 = near(ce1 + .4 * em, [k for k in up if k > ce1]) if ce1 else None; pe2 = near(pe1 - .4 * em, [k for k in dn if k < pe1]) if pe1 else None
     eq = ("BUY", "EQ", spot); B, S = "BUY", "SELL"
-    plan = {"bull_call": [(B, "CE", atm), (S, "CE", cs)], "long_call": [(B, "CE", atm)], "covered_call": [eq, (S, "CE", ce1)], "bear_put": [(B, "PE", atm), (S, "PE", ps)], "bear_call": [(S, "CE", ce1), (B, "CE", ce2)],
+    plan = {"long_call": [(B, "CE", atm)], "covered_call": [eq, (S, "CE", ce1)], "long_put": [(B, "PE", atm)], "bear_call": [(S, "CE", ce1), (B, "CE", ce2)],
             "protective_put": [eq, (B, "PE", pe1)], "iron_condor": [(B, "PE", pe2), (S, "PE", pe1), (S, "CE", ce1), (B, "CE", ce2)], "iron_fly": [(B, "PE", ps), (S, "PE", atm), (S, "CE", atm), (B, "CE", cs)],
             "short_strangle": [(S, "PE", pe1), (S, "CE", ce1)], "short_straddle": [(S, "PE", atm), (S, "CE", atm)], "long_straddle": [(B, "PE", atm), (B, "CE", atm)], "long_strangle": [(B, "PE", pe1), (B, "CE", ce1)]}
     out = []
@@ -264,7 +264,7 @@ def strategies(spot, grid, t, atm_iv, v, reg):
         net = sum((1 if l["action"] == S else -1) * l["price"] for l in legs if l["type"] != "EQ")
         out.append(dict(key=key, name=name, group=grp, why=why, fit=f, note=note, legs=legs, net=round(net, 2), stale=stale, wide=wide,
                         greeks=dict(delta=round(g[0], 3), gamma=round(g[1], 5), theta=round(g[2], 3), vega=round(g[3], 3)), **r))
-    prefer = {"bullish": "bull_call", "bearish": "bear_call" if reg == "rich" else "bear_put", "neutral": "iron_condor", "volatile": "long_straddle"}[v]
+    prefer = {"bullish": "long_call", "bearish": "long_put", "neutral": "iron_condor", "volatile": "long_straddle"}[v]
     return sorted(out, key=lambda s: (RANK[s["fit"]], s["key"] != prefer, s["group"] != v))
 
 
@@ -413,7 +413,7 @@ class Radar:
         (OUT / "s").mkdir(parents=True, exist_ok=True)
         (OUT / "s" / f"{slug(s)}.json").write_text(json.dumps(dict(symbol=s, lot=inst["lot"], index=inst["ins"] == "INDEX", at=at, expiries=res), separators=(",", ":")))
         self.rows[s] = dict(symbol=s, file=slug(s), index=inst["ins"] == "INDEX", at=at, spot=a["spot"], chg_pct=a.get("chg_pct"), view=a["view"], score=a["score"], strength=a["strength"], regime=a["regime"], iv=a["atm_iv"], pcr=a["pcr"],
-                            em_pct=a["em_pct"], dte=a["dte"], event=a["event"], sup=(a["supports"] or [None])[0], res=(a["resistances"] or [None])[0], top=top and dict(name=top["name"], legs=" / ".join(f"{l['action']} {l['strike']:g} {l['type']}" for l in top["legs"])))
+                            em_pct=a["em_pct"], dte=a["dte"], event=a["event"], atm=a["atm"], ce=next((x[1] for x in a["prices"] if x[0] == a["atm"]), None), pe=next((x[2] for x in a["prices"] if x[0] == a["atm"]), None), expiry=a["expiry"], sup=(a["supports"] or [None])[0], res=(a["resistances"] or [None])[0], top=top and dict(name=top["name"], legs=" / ".join(f"{l['action']} {l['strike']:g} {l['type']}" for l in top["legs"])))
         return True
 
     def cycle(self, budget, push=True):

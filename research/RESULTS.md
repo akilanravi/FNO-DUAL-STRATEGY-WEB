@@ -93,3 +93,10 @@ Average option P&L per signal (modelled premium, after charges, before bid/ask s
 - Monthly breakouts do not help S2. Weekly breakouts help only a little (+1.87%).
 - The rule was picked after seeing all 5 years: expect a smaller gain live.
 - **Spread decides everything.** Average premium per trade is about Rs 17,250, so each 1% of bid/ask spread (buy + sell together) costs about Rs 172 per trade.
+
+## Live setups (5 years, 218 stocks, 823,992 trades; `live_setups.py`, `live_setups_backtest.py`, 2026-12-19)
+Rules were fixed before the run and not tuned. Option result per trade = modelled ATM premium (15 DTE intraday, 20 DTE swing) after charges and 1% spread.
+All 7 intraday / scalping setups lost: -1.1% to -1.5% per trade, 95% range below zero, negative in every year. The stock itself moved only 0.00-0.04% in the trade's direction, less than the cost. "Good stocks" and "2 setups agree" did not fix it. PE was better than CE everywhere (ORB PE +0.35%, range -0.33 to +1.14, not proven).
+Swing: EMA 20 pullback +3.9% (range 0.2 to 7.8; last year -0.2%) = best of nine, not proven; 20-day breakout 0.0%. Swing option results depend on the IV guess (IV = past 20-day movement).
+
+**Option model warning.** `calc_atm_option_leg` in the engine uses clock time for decay but IV from market hours only, so decay is about 5x too small for intraday trades. Random prices show about +2% to +3% per trade with it. With decay on market time the 25,731 Strategy 2 signals average +0.1% before spread and -0.9% after a 1% spread, not +1.66%. The S1 / S2 / S3 rupee results on the page have this bias.
