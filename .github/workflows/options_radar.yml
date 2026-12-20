@@ -9,6 +9,9 @@ on:
       minutes:
         description: "Single scan: how many minutes to spend (25 = all F&O stocks)"
         default: "25"
+      loop:
+        description: "true = live loop for the market day (used by the market starter)"
+        default: "false"
 permissions:
   contents: write
 concurrency:
@@ -31,5 +34,5 @@ jobs:
           DHAN_ACCESS_TOKEN: ${{ secrets.DHAN_ACCESS_TOKEN }}
           MINUTES: ${{ github.event.inputs.minutes }}
         run: |
-          if [ "${{ github.event_name }}" = "schedule" ]; then python -u options_radar.py --loop --max-min 225
+          if [ "${{ github.event_name }}" = "schedule" ] || [ "${{ github.event.inputs.loop }}" = "true" ]; then python -u options_radar.py --loop --max-min 225
           else python -u options_radar.py --budget-min "${MINUTES:-25}"; fi

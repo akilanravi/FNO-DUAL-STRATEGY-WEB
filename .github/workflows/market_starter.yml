@@ -1,0 +1,30 @@
+name: Market starter (before 09:15 IST)
+# GitHub starts scheduled runs up to about 7 hours late. This job is therefore scheduled during the night, waits until
+# 08:40 IST and then starts the live workflows by dispatch, which GitHub starts straight away.
+# Each workflow is started twice: the 2nd run waits in its concurrency group and takes over when the 1st reaches its time limit.
+on:
+  schedule:
+    - cron: "47 19 * * 0-4"   # 01:17 IST
+    - cron: "47 21 * * 0-4"   # 03:17 IST
+    - cron: "47 23 * * 0-4"   # 05:17 IST
+    - cron: "47 1 * * 1-5"    # 07:17 IST
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: write
+concurrency:
+  group: market-starter
+  cancel-in-progress: true
+jobs:
+  start:
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: scripts
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          REF: ${{ github.event.repository.default_branch }}
+        run: bash scripts/market_start.sh
