@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Top3</title>
+<style>
+:root{--panel:#1e293b;--alt:#273549;--border:#334155;--text:#f8fafc;--muted:#a3b1c6;--green:#4ade80;--red:#f87171;--amber:#fbbf24}
+*{box-sizing:border-box;margin:0}body{background:#0f172a;color:var(--text);font:15px/1.5 -apple-system,"Segoe UI",Roboto,sans-serif}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:16px;margin-bottom:16px}
+h2{font-size:1.1rem;margin-bottom:6px}.mu{color:var(--muted);font-size:.85rem}.g{color:var(--green)}.r{color:var(--red)}.a{color:var(--amber)}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}input,select{background:var(--alt);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:10px 12px;font-size:16px;min-height:44px;max-width:100%}input{flex:1 1 170px;min-width:0}
+.m{border-top:1px solid var(--border);padding:12px 0}.top{display:flex;justify-content:space-between;gap:10px;align-items:baseline;flex-wrap:wrap}.top b{font-size:1.05rem}
+.t{font-variant-numeric:tabular-nums}.nums{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:8px 0 4px}.nums div{font-variant-numeric:tabular-nums}.nums span{display:block;color:var(--muted);font-size:.78rem}
+.warn{border-color:#92701f}ul{padding-left:18px}li{margin:3px 0}@media(min-width:800px){.nums{max-width:560px}}
+</style></head><body>
+<div class="card" id="head"><h2>Top3</h2><div class="mu">Loading...</div></div>
+<div class="card"><h2>Live matches <span id="cnt"></span></h2><div class="mu" id="stamp"></div>
+<div class="bar"><input id="q" type="search" placeholder="Search stock or index" aria-label="Search stock or index"><select id="side" aria-label="Side"><option value="">CE and PE</option><option>CE</option><option>PE</option></select>
+<select id="st" aria-label="Status"><option value="">Every status</option><option value="OPEN">Open now</option><option value="DONE">Finished</option></select>
+<select id="ver" aria-label="Test result"><option value="">Every test result</option><option value="plus">Profit on new data</option><option value="held up">Held up only</option></select></div><div id="rows"></div></div>
+<div class="card"><h2>The 3 strategies of each stock and index</h2><div class="bar"><select id="sym" aria-label="Choose stock or index"></select></div><div id="rules"></div></div>
+<script>
+const $=i=>document.getElementById(i),E=s=>String(s??"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";"),get=f=>fetch(f+"?t="+Date.now()).then(r=>r.ok?r.json():null).catch(()=>null);
+let S=null,L=null,shown=40;
+const V={"held up":["g","Held up on new data"],"positive but weak":["a","Small profit on new data, not proven"],"failed on new data":["r","Lost money on new data"],"too few test trades":["a","Too few new trades to judge"]};
+const pc=x=>(x>0?"+":"")+Number(x).toFixed(2)+"%",cl=x=>x>0?"g":x<0?"r":"";
+const test=t=>`<span class="${V[t.verdict][0]}">${V[t.verdict][1]}</span> <span class="mu">| ${t.n} trades, ${t.win}% won, ${pc(t.net)} per trade</span>`;
+const ST={NEW:"Just matched, enter at next open",OPEN:"Open",TARGET:"Target hit",STOP:"Stop hit",CLOSED:"Closed 15:15"};
+function draw(){
+  if(!S)return;const q=$("q").value.trim().toUpperCase(),sd=$("side").value,st=$("st").value,v=$("ver").value;
+  const R=((L&&L.rows)||[]).map(r=>({s:r[0],k:r[1],side:r[2],at:r[3],seen:r[4],e:r[5],tp:r[6],sl:r[7],st:r[8],x:r[9],px:r[10],p:r[11],t:((S.symbols[r[0]]||{top:[]}).top.find(z=>z.rank===r[1]))})).filter(r=>r.t&&(!q||r.s.includes(q))&&(!sd||r.side===sd)&&(!st||(st==="OPEN")===(r.st==="OPEN"||r.st==="NEW"))&&(!v||(v==="plus"?r.t.net>0&&r.t.verdict!=="too few test trades":r.t.verdict===v)));
+  $("cnt").textContent=L?`(${R.length})`:"";$("stamp").textContent=L?`Session ${L.date} | last check ${L.updated_ist} IST | ${L.checked} stocks and indices checked`:"The first live check runs on the next market day after 9:30 am.";
+  $("rows").innerHTML=R.slice(0,shown).map(r=>`<div class="m"><div class="top"><b>${E(r.s)} <span class="${r.side==="CE"?"g":"r"}">${r.side}</span></b><span class="t">Entry ${E(r.at)} IST <span class="mu">seen ${E(r.seen)}</span></span></div>
+  <div class="nums"><div><span>Entry</span>${r.e}</div><div><span>Target</span>${r.tp}</div><div><span>Stop</span>${r.sl}</div><div><span>${r.st==="OPEN"||r.st==="NEW"?"Now":"Exit"}</span>${r.px}</div></div>
+  <div>${ST[r.st]||E(r.st)}${r.x?" at "+E(r.x):""} <span class="${cl(r.p)}">${pc(r.p)}</span></div><div class="mu">Strategy ${r.k}: ${r.t.rule.map(E).join(" + ")}</div><div>${test(r.t)}</div></div>`).join("")+(R.length>shown?`<div class="bar"><input type="button" id="more" value="Show more (${R.length-shown} left)"></div>`:"")||(L?`<div class="m">No match for this selection.</div>`:"");
+  if($("more"))$("more").onclick=()=>{shown+=60;draw()};
+  size();
+}
+function rules(){const x=S.symbols[$("sym").value];if(!x)return;$("rules").innerHTML=x.top.map(t=>`<div class="m"><div class="top"><b>${t.rank}. <span class="${t.side==="CE"?"g":"r"}">${t.side}</span></b></div><ul>${t.rule.map(r=>`<li>${E(r)}</li>`).join("")}</ul><div>${test(t)}</div><div class="mu">When it was found: ${t.win0}% won, ${pc(t.net0)} per trade</div></div>`).join("");size()}
+function size(){if(parent!==window)parent.postMessage({top3H:document.body.scrollHeight+10},"*")}
+async function load(first){
+  if(first){S=await get("top3_strategies.json");if(!S){$("head").innerHTML="<h2>Top3</h2><div>Could not load the strategies. Refresh the page to try again.</div>";return}
+    $("head").className="card warn";$("head").innerHTML=`<h2>Top3</h2>${S.about.map(a=>`<p style="margin-top:6px">${E(a)}</p>`).join("")}`;
+    $("sym").innerHTML=Object.keys(S.symbols).map(s=>`<option>${E(s)}</option>`).join("");rules()}
+  L=await get("top3_live.json")||L;draw()}
+["q","side","st","ver"].forEach(i=>$(i).addEventListener("input",()=>{shown=40;draw()}));$("sym").onchange=rules;addEventListener("resize",size);load(true);setInterval(()=>{if(!document.hidden&&S)load(false)},60000);
+</script></body></html>

@@ -2137,6 +2137,16 @@ def main():
         except Exception as ge:
             print(f"[GIT WARN] {ge}")
 
+    top3_frames = {}                                                  # newest candles of the scan, for top3_live.py
+    def top3_update():
+        """Top 3 Strategy tab. Runs after the S1/S2 push, so it never delays those signals; any error stays here."""
+        try:
+            import top3_live
+            top3_live.update(top3_frames, inst_map, fetch_dhan_intraday_5m, datetime.now(IST))
+            git_push_updates(f"chore: top 3 matches {datetime.now(IST).strftime('%H:%M IST')} [skip ci]")
+        except Exception as e3:
+            print(f"[WARN] top 3 tab not updated: {e3!r}")
+
     def execute_scan_cycle(days_back: int, send_live_alerts: bool = False, overwrite_csv: bool = False, use_chunked_1y: bool = False):
         cycle_now = datetime.now(IST)
         cycle_today = cycle_now.strftime("%Y-%m-%d")
@@ -2174,6 +2184,7 @@ def main():
                 nifty_reg = df_n[["datetime", "nifty_bull", "nifty_bear"]].sort_values("datetime").reset_index(drop=True)
 
         raw_by_strat = {1: [], 2: [], 3: []}
+        top3_frames.clear()
         light_frames = {}
         setups_today, setups_ltp = {}, {}                             # live_setups.py: filled by _process_symbol, live scans only
         blocks_by_strat = {1: {}, 2: {}, 3: {}}
@@ -2185,6 +2196,7 @@ def main():
             if df_raw.empty or len(df_raw) < 35:
                 return sym, [], idle_b, [], idle_b, [], idle_b
 
+            if not use_chunked_1y: top3_frames[sym] = df_raw
             df_prep = prepare_symbol_df(df_raw)
             if not nifty_reg.empty and sym != "NIFTY":
                 df_prep = pd.merge_asof(df_prep, nifty_reg, on="datetime", direction="backward")
@@ -2416,6 +2428,7 @@ def main():
     if RUN_MODE == "live":
         execute_scan_cycle(days_back=5, send_live_alerts=True, overwrite_csv=False, use_chunked_1y=False)
         git_push_updates("chore: single live S1/S2/S3 scan update [skip ci]")
+        top3_update()
         return
 
     print("[LIVE_DAY] Starting continuous market-hours loop until 15:20 IST...")
@@ -2427,16 +2440,19 @@ def main():
             print(f"[{cur_ist.strftime('%H:%M:%S IST')}] LIVE_LOOP_MAX_MIN reached. Final sync & exit (next job continues).")
             execute_scan_cycle(days_back=5, send_live_alerts=True, overwrite_csv=False, use_chunked_1y=False)
             git_push_updates(f"chore: live loop handover {cur_ist.strftime('%H:%M IST')} [skip ci]")
+            top3_update()
             break
         if mins_now > (15 * 60 + 20):
             print(f"[{cur_ist.strftime('%H:%M:%S IST')}] Market closed (>15:20 IST). Final sync & exit.")
             execute_scan_cycle(days_back=5, send_live_alerts=True, overwrite_csv=False, use_chunked_1y=False)
             git_push_updates("chore: final EOD tri-strategy update [skip ci]")
+            top3_update()
             break
 
         if mins_now >= (9 * 60 + 15):
             execute_scan_cycle(days_back=5, send_live_alerts=True, overwrite_csv=False, use_chunked_1y=False)
             git_push_updates(f"chore: live 5m scan {cur_ist.strftime('%H:%M IST')} [skip ci]")
+            top3_update()
         else:
             print(f"[{cur_ist.strftime('%H:%M:%S IST')}] Waiting for market open (09:15 IST)...")
 
