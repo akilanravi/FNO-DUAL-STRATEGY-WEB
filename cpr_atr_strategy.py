@@ -24,7 +24,8 @@ NB, EXIT_BAR = 75, 72                     # 75 five-minute candles 09:15-15:25; 
 PREMIUM, COST_PCT = 20000.0, 0.05          # Rs per trade for the option estimate; stock-move cost used for "move %"
 NARROW, NARROW_S2, WIDE, NARROW_W = 0.25, 0.50, 0.75, 0.50
 VOL_X, MIN_RISK = 1.5, 0.20                # signal-candle volume >= 1.5x the last 20 candles; smallest stop 0.20% of price
-STRATS = {"S1": "Narrow CPR breakout", "S2": "CPR retest", "S3": "Wide CPR range fade", "S4": "Gap and go", "S5": "Weekly CPR swing"}
+ALL_STRATS = {"S1": "Narrow CPR breakout", "S2": "CPR retest", "S3": "Wide CPR range fade", "S4": "Gap and go", "S5": "Weekly CPR swing"}
+STRATS = {"S3": ALL_STRATS["S3"]}          # only S3 is active: S1, S2, S4, S5 lost money in the 1-year backtest (18 Dec 2025 - 18 Dec 2026) and were switched off
 RULES = {
  "S1": dict(when="Today's CPR is narrow (width below 0.25%) and sits inside or above yesterday's CPR (below for PE). Gap at the open no bigger than 1 daily ATR.",
             entry="A 5-minute candle from 09:30 to 13:00 closes above TC AND above yesterday's high (PE: below BC and yesterday's low), the candle before did not, close in the top 30% of the candle, close above VWAP, volume at least 1.5x the last 20 candles, NIFTY above its VWAP (PE: below). Buy at the next candle's open.",
@@ -160,8 +161,8 @@ def day_trades(sym, days, G, D, d, nifty, last=EXIT_BAR):
     ready = lambda b: b + 1 <= last + 1 and b + 1 < EXIT_BAR and real[b]       # signal candle closed, entry candle exists or is next
     def entry_ok(b): return b + 1 <= last                                     # entry candle has opened (live: may still be forming -> NEW)
 
-    # S1 narrow CPR breakout
-    if X["w"] < NARROW and abs(gap) <= A:
+    # S1 narrow CPR breakout (switched off)
+    if "S1" in STRATS and X["w"] < NARROW and abs(gap) <= A:
         for s in (1, -1):
             relok = X["rel"] in (("ascending", "inside") if s > 0 else ("descending", "inside"))
             if not relok: continue
@@ -176,7 +177,7 @@ def day_trades(sym, days, G, D, d, nifty, last=EXIT_BAR):
                 if any(0 < (z - e) * s < r for z in ((X["r1"], X["r2"]) if s > 0 else (X["s1"], X["s2"]))): break   # no room
                 mk("S1", b + 1, s, stop, e + s * 2 * r); break
     # S2 CPR retest
-    for s in (1, -1):
+    for s in ((1, -1) if "S2" in STRATS else ()):
         if not (X["w"] < NARROW_S2 and X["rel"] == ("ascending" if s > 0 else "descending") and (O - (hi if s > 0 else lo)) * s > 0): continue
         edge, far = (hi, lo) if s > 0 else (lo, hi)
         if last < 5 or not all((c[k] - edge) * s > 0 for k in range(0, 6)): continue
@@ -205,7 +206,7 @@ def day_trades(sym, days, G, D, d, nifty, last=EXIT_BAR):
                 if r <= 0 or (P - e) * s < 1.2 * r: break
                 mk("S3", b + 1, s, stop, P); break
     # S4 gap and go
-    for s in (1, -1):
+    for s in ((1, -1) if "S4" in STRATS else ()):
         if not (((O - X["ph"]) * s > 0) and ((O - (hi if s > 0 else lo)) * s > 0) and 0 < gap * s <= .5 * A and last >= 2): continue
         r3 = real[:3]
         if not r3.any(): continue
@@ -227,7 +228,7 @@ def day_trades(sym, days, G, D, d, nifty, last=EXIT_BAR):
 # ---------------------------------------------------------------- S5 weekly CPR swing (daily bars)
 def swing_trades(sym, days, G, D, nifty_d, start=0):
     """all S5 trades; daily bars; signal on day d close, entry next day open. Open trades get status OPEN."""
-    if sym in INDICES: return []
+    if sym in INDICES or "S5" not in STRATS: return []
     W, wk = G["W"], G["wkidx"]; out = []; n = len(D); d = max(start, 25); busy_until = -1
     while d < n:
         if d <= busy_until: d += 1; continue
@@ -292,6 +293,7 @@ def pick_row(sym, days, G, D, k, nifty_ret5, nx_date):
     if sym not in INDICES and len(wl) >= 2:
         a, b_ = Wf.iloc[wl[-1]], Wf.iloc[wl[-2]]; x, y = cpr(a.h, a.l, a.c), cpr(b_.h, b_.l, b_.c)
         if x["w"] < NARROW_W and (x["lo"] > y["hi"] or x["hi"] < y["lo"]): armed.append("S5"); sw = dict(w=round(x["w"], 2), tc=round(x["hi"], 2), bc=round(x["lo"], 2), side="CE" if x["lo"] > y["hi"] else "PE")
+    armed = [a for a in armed if a in STRATS]
     rs = round(ret5 - nifty_ret5, 2) if nifty_ret5 is not None else None
     sc = (2 if typ == "NARROW" else 1 if typ == "WIDE" else 0) + (1 if X["rel"] in ("ascending", "descending") else 0) + (1 if volx and volx >= 1.2 else 0) + (1 if rs is not None and abs(rs) >= 2 and np.sign(rs) == bias else 0) + (1 if "S5" in armed else 0) + (1 if bias else 0)
     return dict(symbol=sym, close=round(r.c, 2), p=round(X["p"], 2), tc=round(X["hi"], 2), bc=round(X["lo"], 2), r1=round(X["r1"], 2), s1=round(X["s1"], 2), pdh=round(X["ph"], 2), pdl=round(X["pl"], 2),
@@ -309,7 +311,7 @@ def picks_for(frames, next_date):
         except Exception as x: print(f"[CPR] {s}: {x!r}")
     n5 = None
     if "NIFTY" in built: Dn = built["NIFTY"][2]; n5 = (Dn.c.iloc[-1] / Dn.c.iloc[max(0, len(Dn) - 6)] - 1) * 100
-    rows = [r for s, (days, G, D) in built.items() if (r := pick_row(s, days, G, D, len(D) - 1, n5, pd.Timestamp(next_date)))]
+    rows = [r for s, (days, G, D) in built.items() if (r := pick_row(s, days, G, D, len(D) - 1, n5, pd.Timestamp(next_date))) and r["armed"]]
     for r in rows:
         days, G, D = built[r["symbol"]]
         if r["symbol"] not in INDICES and "NIFTY" in built:
@@ -421,7 +423,7 @@ def update(frames, inst, fetch, now):
     if nfull is None: print("[CPR] no NIFTY candles today"); return
     nd_, nG, nD = grid(nfull, True)
     if nd_[-1] != today: print("[CPR] NIFTY has no candle for today yet"); return
-    nm, nmd = nifty_maps(nd_, nG, nD); rows, swing, picks, bad = [], [], [], []
+    nm, nmd = nifty_maps(nd_, nG, nD); rows, swing, picks, bad, checked = [], [], [], [], 0
     n5 = (nD.c.iloc[-2] / nD.c.iloc[max(0, len(nD) - 7)] - 1) * 100 if len(nD) > 7 else None
     for s in syms:
         try:
@@ -429,6 +431,7 @@ def update(frames, inst, fetch, now):
             if df is None: continue
             days, G, D = grid(df, s in INDICES)
             if days[-1] != today or len(days) < 20: continue
+            checked += 1
             last = min(ready, int(np.flatnonzero(G["real"][-1]).max()))
             for t in day_trades(s, days, G, D, len(days) - 1, nm, last=last):
                 if t["status"] != "NEW": score(t)
@@ -439,10 +442,10 @@ def update(frames, inst, fetch, now):
                     if t["status"] == "NEW": continue
                     if t["status"] == "OPEN" or t["exit_time"] >= str((today - pd.Timedelta(days=3)).date()): swing.append(score(t))
             p = pick_row(s, days, G, D, len(D) - 2, n5, today)
-            if p: picks.append(p)
+            if p and p["armed"]: picks.append(p)
         except Exception as x: bad.append(f"{s}: {x!r}")
     if bad: print("[CPR] errors:", bad[:5], len(bad))
-    if len(picks) < .4 * len(syms): print(f"[CPR] only {len(picks)} symbols had data, keeping the last files"); return
+    if checked < .4 * len(syms): print(f"[CPR] only {checked} symbols had data, keeping the last files"); return
     picks.sort(key=lambda r: (-r["score"], r["width"])); rows.sort(key=lambda t: (t["entry_time"], t["symbol"]), reverse=True)
     stamp = now.strftime("%Y-%m-%d %H:%M:%S")
     OUT_LIVE.write_text(json.dumps(dict(updated_ist=stamp, date=str(today.date()), candle=hm(ready), rows=rows, swing=swing, picks=picks[:120]), separators=(",", ":"), default=float))
@@ -468,13 +471,13 @@ def picks_main():
     nx = pd.Timestamp(now.date()) + pd.Timedelta(days=1) if now.hour * 60 + now.minute >= 930 else pd.Timestamp(now.date())
     while nx.dayofweek >= 5: nx += pd.Timedelta(days=1)
     rows, last = picks_for(fr, nx)
-    if len(rows) < .4 * len(inst): sys.exit(f"[CPR] only {len(rows)} symbols, not publishing")
+    if not rows and len(inst) > 50: sys.exit(f"[CPR] only {len(rows)} symbols, not publishing")
     OUT_PICKS.write_text(json.dumps(dict(generated_ist=now.strftime("%Y-%m-%d %H:%M"), for_date=str(nx.date()), from_session=last, rows=rows), separators=(",", ":"), default=float))
     print(f"[CPR] picks for {nx.date()}: {len(rows)} symbols, {sum(1 for r in rows if 'S1' in r['armed'])} narrow-CPR breakout candidates")
 
 
 def write_rules():
-    Path("docs/cpr_strategy_rules.json").write_text(json.dumps(dict(names=STRATS, rules=RULES, when_not=WHEN_NOT, narrow=NARROW, wide=WIDE, premium=PREMIUM), indent=1))
+    Path("docs/cpr_strategy_rules.json").write_text(json.dumps(dict(names=STRATS, rules={k: RULES[k] for k in STRATS}, when_not=WHEN_NOT, narrow=NARROW, wide=WIDE, premium=PREMIUM), indent=1))
 
 
 # ---------------------------------------------------------------- self test on made-up candles

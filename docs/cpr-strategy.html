@@ -13,13 +13,13 @@ h2{font-size:1.1rem;margin-bottom:6px}h3{font-size:.95rem;margin:12px 0 6px}.mu{
 .cal{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;max-width:520px}.cal div{font-size:.68rem;padding:4px 2px;border-radius:4px;text-align:center;min-height:34px}.cal .h{color:var(--muted);min-height:auto}
 .rule{border-top:1px solid var(--border);padding:10px 0}.rule p{margin:3px 0}.warn{border-color:#92701f}
 </style></head><body>
-<div class="card warn" id="head"><h2>CPR Strategy</h2><div class="mu">5 strict CPR + ATR strategies: stock selection, live entries and exits, a daily paper test and a 1-year backtest. Loading...</div></div>
+<div class="card warn" id="head"><h2>CPR Strategy</h2><div class="mu">S3 Wide CPR range fade: stock selection, live entries and exits, a daily paper test and a 1-year backtest. Loading...</div></div>
 <div class="sub" id="sub"><button data-v="pick" class="on">Stock selection</button><button data-v="live">Live signals + paper trades</button><button data-v="paper">Daily paper test</button><button data-v="bt">1-year backtest</button><button data-v="rules">Rules</button></div>
 <div id="view"></div>
 <script>
 const $=i=>document.getElementById(i),E=s=>String(s??"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";"),get=f=>fetch(f+"?t="+Date.now()).then(r=>r.ok?r.json():null).catch(()=>null);
 const inr=x=>x==null?"-":(x>0?"+":x<0?"-":"")+"₹"+Math.abs(Math.round(x)).toLocaleString("en-IN"),cl=x=>x>0?"g":x<0?"r":"",pc=x=>x==null?"-":(x>0?"+":"")+Number(x).toFixed(2)+"%";
-const NAMES={S1:"Narrow CPR breakout",S2:"CPR retest",S3:"Wide CPR range fade",S4:"Gap and go",S5:"Weekly CPR swing"};
+const NAMES={S3:"Wide CPR range fade"};
 const STAT={NEW:["b","Signal: enter at next open"],OPEN:["a","Open"],TARGET:["g","Target hit"],STOP:["r","Stop hit"],COST:["mu","Out at cost"],"15:15":["mu","Closed 15:15"],"BACK IN CPR":["mu","Back inside CPR"],"EXIT NEXT OPEN":["a","Exit at next open"],TRAIL:["g","Trailing stop"],"10 DAYS":["mu","10-day time exit"]};
 let V="pick",RU=null,LV=null,PK=null,PP=null,BT=null,f={q:"",st:"",x:"",page:1};
 const st=s=>{const z=STAT[s]||["",s];return `<span class="${z[0]}">${E(z[1])}</span>`};
@@ -68,7 +68,7 @@ function calendar(){
 
 function viewBt(){
   if(!BT)return `<div class="card">The 1-year backtest has not run yet. It runs automatically on GitHub (workflow "CPR Strategy", on the cached 5-minute candles) and refreshes every Saturday.</div>`;
-  const S=BT.summary,K=[...Object.keys(NAMES),"ALL"],row=(k,s)=>`<tr><td><b>${k}</b> ${k==="ALL"?"All 5 together":NAMES[k]}</td><td class="n">${s.trades||0}</td><td class="n">${s.per_day??"-"}</td><td class="n">${s.win??"-"}%</td><td class="n">${s.target??"-"}%</td><td class="n">${s.sl??"-"}%</td><td class="n">${inr(s.avg_win)}</td><td class="n">${inr(s.avg_loss)}</td><td class="n ${cl(s.avg_rs)}">${inr(s.avg_rs)}</td><td class="n ${cl(s.net_rs)}"><b>${inr(s.net_rs)}</b></td><td class="n">${s.pf??"-"}</td><td class="n r">${inr(s.max_dd)}</td><td class="n">${s.t_stat??"-"}</td><td class="n ${cl(s.avg_move)}">${pc(s.avg_move)}</td><td class="${/solid/.test(s.verdict)?"g":/not proven|few/.test(s.verdict)?"a":"r"}">${E(s.verdict)}</td></tr>`;
+  const S=BT.summary,K=Object.keys(NAMES),row=(k,s)=>`<tr><td><b>${k}</b> ${k==="ALL"?"All 5 together":NAMES[k]}</td><td class="n">${s.trades||0}</td><td class="n">${s.per_day??"-"}</td><td class="n">${s.win??"-"}%</td><td class="n">${s.target??"-"}%</td><td class="n">${s.sl??"-"}%</td><td class="n">${inr(s.avg_win)}</td><td class="n">${inr(s.avg_loss)}</td><td class="n ${cl(s.avg_rs)}">${inr(s.avg_rs)}</td><td class="n ${cl(s.net_rs)}"><b>${inr(s.net_rs)}</b></td><td class="n">${s.pf??"-"}</td><td class="n r">${inr(s.max_dd)}</td><td class="n">${s.t_stat??"-"}</td><td class="n ${cl(s.avg_move)}">${pc(s.avg_move)}</td><td class="${/solid/.test(s.verdict)?"g":/not proven|few/.test(s.verdict)?"a":"r"}">${E(s.verdict)}</td></tr>`;
   const q=f.q.toUpperCase(),cols=BT.cols,T=BT.trades.map(r=>Object.fromEntries(cols.map((c,i)=>[c,r[i]]))).filter(t=>(!q||t.symbol.includes(q))&&(!f.st||t.strategy===f.st)&&(!f.x||(f.x==="WIN"?t.rs>0:f.x==="LOSS"?t.rs<=0:t.status===f.x))).reverse(),per=100,pg=Math.min(f.page,Math.max(1,Math.ceil(T.length/per)));
   const by=f.st?BT.by_symbol[f.st]:null;
   return `<div class="card"><h2>1-year backtest</h2><div class="mu">${BT.data_from} to ${BT.data_to}, ${BT.sessions} sessions, ${BT.symbols} F&amp;O stocks and indices, built ${E(BT.generated_ist)}. Real 5-minute candles, signal on a closed candle, entry at the next open, stop counted first when one candle touches both. Option ₹ is MODELLED (ATM, ₹20,000 premium, charges + 0.5% slippage each side), not real option prices. Today's F&amp;O list is used for the whole year.</div>
@@ -83,7 +83,7 @@ function viewBt(){
 
 function viewRules(){
   if(!RU)return `<div class="card">Loading rules...</div>`;
-  return `<div class="card"><h2>The 5 strategies, step by step</h2><div class="mu">Definitions: Pivot = (prev high + low + close)/3, BC = (high + low)/2, TC = 2 x Pivot - BC (the higher of the two is called TC here). Width % = (TC - BC) / Pivot x 100. Narrow below ${RU.narrow}%, wide above ${RU.wide}%. ATR = 14-day daily ATR. R1 = 2P - prev low, S1 = 2P - prev high, R2 = P + range, S2 = P - range. Ascending = today's whole CPR above yesterday's.</div>
+  return `<div class="card"><h2>The strategy, step by step</h2><div class="mu">Definitions: Pivot = (prev high + low + close)/3, BC = (high + low)/2, TC = 2 x Pivot - BC (the higher of the two is called TC here). Width % = (TC - BC) / Pivot x 100. Narrow below ${RU.narrow}%, wide above ${RU.wide}%. ATR = 14-day daily ATR. R1 = 2P - prev low, S1 = 2P - prev high, R2 = P + range, S2 = P - range. Ascending = today's whole CPR above yesterday's.</div>
   ${Object.keys(RU.names).map(k=>{const r=RU.rules[k];return `<div class="rule"><b>${k}. ${E(RU.names[k])}</b><p><span class="a">Setup:</span> ${E(r.when)}</p><p><span class="b">Entry:</span> ${E(r.entry)}</p><p><span class="r">Stop-loss:</span> ${E(r.stop)}</p><p><span class="g">Target:</span> ${E(r.target)}</p><p><span class="mu">Exit:</span> ${E(r.exit)}</p></div>`}).join("")}
   <h3>When to stay out</h3><ul style="padding-left:18px">${RU.when_not.map(x=>`<li>${E(x)}</li>`).join("")}</ul>
   <h3>Option buying</h3><p class="mu">The signal runs on the stock or index; the trade is the ATM CE (long) or PE (short) of the nearest suitable expiry. The option has to beat theta, the bid-ask spread and charges; at 1:2 reward to risk you need roughly 34% wins only to break even, and more after costs.</p></div>`}
@@ -95,7 +95,7 @@ function draw(keepFocus){
   if(keepFocus&&a&&$(a)){$(a).focus();try{$(a).setSelectionRange(pos,pos)}catch(e){}}size()}
 document.querySelectorAll("#sub button").forEach(b=>b.onclick=()=>{document.querySelectorAll("#sub button").forEach(x=>x.classList.remove("on"));b.classList.add("on");V=b.dataset.v;f={q:"",st:"",x:"",page:1};draw();if(V==="bt"&&!BT)get("cpr_strategy_bt.json").then(j=>{BT=j;draw()})});
 async function load(first){
-  if(first){RU=await get("cpr_strategy_rules.json");$("head").innerHTML=`<h2>CPR Strategy</h2><div class="mu">5 strict CPR + ATR strategies (S1 narrow CPR breakout, S2 CPR retest, S3 wide CPR range fade, S4 gap and go, S5 weekly CPR swing). Stock selection every evening, live entries/exits after every 5-minute candle, a daily forward paper test, and a 1-year backtest on real candles. Paper trading only: no orders are placed. Check the backtest verdict before trading any of them.</div>`}
+  if(first){RU=await get("cpr_strategy_rules.json");$("head").innerHTML=`<h2>CPR Strategy: S3 Wide CPR range fade</h2><div class="mu">Only S3 is active (S1, S2, S4 and S5 lost money in the 1-year backtest and were switched off). Stock selection every evening (wide-CPR stocks), live entries/exits after every 5-minute candle, a daily forward paper test, and a 1-year backtest on real candles. Paper trading only: no orders are placed. S3 is profitable but NOT proven (its second half of the year lost) - keep it on paper until the daily forward test shows it holds up.</div>`}
   [LV,PK,PP]=await Promise.all([get("cpr_strategy_live.json"),get("cpr_strategy_picks.json"),get("cpr_strategy_paper.json")]);
   if(first||V!=="bt")draw(true)}
 const h0=location.hash.slice(1);if(["pick","live","paper","bt","rules"].includes(h0)){V=h0;document.querySelectorAll("#sub button").forEach(x=>x.classList.toggle("on",x.dataset.v===V));if(V==="bt")get("cpr_strategy_bt.json").then(j=>{BT=j;draw()})}
