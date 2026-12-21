@@ -2146,6 +2146,12 @@ def main():
             git_push_updates(f"chore: top 3 matches {datetime.now(IST).strftime('%H:%M IST')} [skip ci]")
         except Exception as e3:
             print(f"[WARN] top 3 tab not updated: {e3!r}")
+        try:                                                          # CPR Strategy tab (cpr_atr_strategy.py): live signals, paper trades, today's selection
+            import cpr_atr_strategy
+            cpr_atr_strategy.update(top3_frames, inst_map, fetch_dhan_intraday_5m, datetime.now(IST))
+            git_push_updates(f"chore: CPR strategy live {datetime.now(IST).strftime('%H:%M IST')} [skip ci]")
+        except Exception as e4:
+            print(f"[WARN] CPR strategy tab not updated: {e4!r}")
 
     def execute_scan_cycle(days_back: int, send_live_alerts: bool = False, overwrite_csv: bool = False, use_chunked_1y: bool = False):
         cycle_now = datetime.now(IST)

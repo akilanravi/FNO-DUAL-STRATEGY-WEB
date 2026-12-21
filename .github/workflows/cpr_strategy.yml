@@ -1,0 +1,61 @@
+name: CPR Strategy (backtest + stock selection)
+# 1-year backtest of the 5 CPR + ATR strategies on the cached 5-minute candles -> docs/cpr_strategy_bt.json
+# next-session stock selection after the close                                   -> docs/cpr_strategy_picks.json
+# (live signals + the daily paper test run inside the main live engine: scanner_engine_time_filtered.py -> cpr_atr_strategy.update)
+on:
+  push:
+    branches: [main]
+    paths: ["cpr_atr_strategy.py", ".github/workflows/cpr_strategy.yml"]
+  schedule:
+    - cron: "50 10 * * 1-5"       # 16:20 IST, weekdays: stock selection for the next session
+    - cron: "0 5 * * 6"           # 10:30 IST Saturday: backtest refresh (after the Saturday candle-cache update)
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "backtest | picks | both"
+        default: "both"
+      days:
+        description: "backtest days"
+        default: "365"
+permissions:
+  contents: write
+concurrency:
+  group: cpr-strategy
+  cancel-in-progress: false
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      DHAN_CLIENT_ID: ${{ secrets.DHAN_CLIENT_ID }}
+      DHAN_ACCESS_TOKEN: ${{ secrets.DHAN_ACCESS_TOKEN }}
+      MODE: ${{ github.event.inputs.mode || (github.event.schedule == '50 10 * * 1-5' && 'picks') || (github.event.schedule == '0 5 * * 6' && 'backtest') || 'both' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install -r requirements.txt pyarrow
+      - run: python -W ignore cpr_atr_strategy.py --selftest
+      - uses: actions/cache/restore@v4
+        if: env.MODE != 'picks'
+        with:
+          path: cache_5y
+          key: candles-5y-none
+          restore-keys: candles-5y-
+      - name: 1-year backtest
+        if: env.MODE != 'picks'
+        run: python -u -W ignore cpr_atr_strategy.py --backtest --cache cache_5y --days ${{ github.event.inputs.days || '365' }}
+      - name: Stock selection for the next session
+        if: env.MODE != 'backtest'
+        continue-on-error: true
+        run: python -u -W ignore cpr_atr_strategy.py --picks
+      - name: Publish
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for f in docs/cpr_strategy_bt.json docs/cpr_strategy_picks.json docs/cpr_strategy_rules.json; do [ -f "$f" ] && git add "$f"; done
+          git diff --staged --quiet && exit 0
+          git commit -m "chore: CPR strategy ${MODE} [skip ci]"
+          for i in 1 2 3 4 5; do git pull --rebase origin main && git push && exit 0; sleep 7; done
+          exit 1

@@ -254,6 +254,7 @@
   <div class="controls" id="strategyTabs">
     <button class="tab-btn first-sig-tab active" data-key="strategy2">★ MAIN: Strategy 2 (Anti-SL) + Volume + 09:30 + Prev-day Vol</button>
     <button class="tab-btn first-sig-tab" data-key="top3">Top3</button>
+    <button class="tab-btn first-sig-tab" data-key="cpr_strategy">CPR Strategy</button>
     <button class="tab-btn first-sig-tab" data-key="breakouts">Good Stocks + Breakouts</button>
     <button class="tab-btn first-sig-tab" data-key="options_radar">Options Radar</button>
     <button class="tab-btn first-sig-tab" data-key="s2_good">S2 Good Stocks (Backtest)</button>
@@ -277,6 +278,8 @@
   <div id="radarSection" style="display:none;"><iframe id="radarFrame" title="Options Strategy Radar" style="width:100%;height:1400px;border:0;background:transparent"></iframe></div>
 
   <!-- TOP 3 TAB (docs/top3.html; rules docs/top3_strategies.json, live matches docs/top3_live.json, built by top3_live.py) -->
+  <!-- CPR STRATEGY TAB (docs/cpr-strategy.html; built by cpr_atr_strategy.py: picks, live, paper, 1-year backtest) -->
+  <div id="cprStratSection" style="display:none;"><iframe id="cprStratFrame" title="CPR Strategy" style="width:100%;height:1400px;border:0;background:transparent"></iframe></div>
   <div id="top3Section" style="display:none;"><iframe id="top3Frame" title="Top 3 Strategy" style="width:100%;height:1400px;border:0;background:transparent"></iframe></div>
 
   <!-- BREAKOUTS TAB (docs/cpr_swing_scanner.json -> breakouts, built by breakout_scanner.py) -->
@@ -985,13 +988,20 @@ function renderAll() {
   const isCpr = activeKey === "cpr_swing";
   const isRadar = activeKey === "options_radar";
   const isTop3 = activeKey === "top3";
+  const isCprS = activeKey === "cpr_strategy";
 
   document.getElementById("githubSignalsSection").style.display = isGhTab ? "block" : "none";
-  document.getElementById("regularDashboard").style.display = (!isGhTab && !isAll1y && !isCpr && !isBo && !isRadar && !isTop3) ? "block" : "none";
+  document.getElementById("regularDashboard").style.display = (!isGhTab && !isAll1y && !isCpr && !isBo && !isRadar && !isTop3 && !isCprS) ? "block" : "none";
   document.getElementById("all1ySection").style.display = isAll1y ? "block" : "none";
   document.getElementById("cprSwingSection").style.display = isCpr ? "block" : "none";
   document.getElementById("radarSection").style.display = isRadar ? "block" : "none";
   document.getElementById("top3Section").style.display = isTop3 ? "block" : "none";
+  document.getElementById("cprStratSection").style.display = isCprS ? "block" : "none";
+  if (isCprS) {
+    const fr = document.getElementById("cprStratFrame");
+    if (!fr.getAttribute("src")) fr.setAttribute("src", "cpr-strategy.html");
+    return;
+  }
   if (isTop3) {
     const fr = document.getElementById("top3Frame");
     if (!fr.getAttribute("src")) fr.setAttribute("src", "top3.html");
@@ -1345,6 +1355,7 @@ document.querySelectorAll(".tab-btn").forEach(btn => {
 
 window.addEventListener("message", e => {
   if (e.data && e.data.cprH) document.getElementById("cprFrame").style.height = Math.max(600, e.data.cprH) + "px";
+  if (e.data && e.data.cprStratH) document.getElementById("cprStratFrame").style.height = Math.max(600, e.data.cprStratH) + "px";
   if (e.data && e.data.top3H) document.getElementById("top3Frame").style.height = Math.max(600, e.data.top3H) + "px";
   if (e.data && e.data.radarH) document.getElementById("radarFrame").style.height = Math.max(600, e.data.radarH) + "px";
 });
