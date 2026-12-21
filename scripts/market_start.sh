@@ -2,7 +2,7 @@
 # Waits until 08:40 IST, then starts every live workflow that is not already running. Safe to run more than once.
 set -uo pipefail
 export TZ=Asia/Kolkata
-now=$(date +%s); start=$(date -d "today 08:40" +%s); close=$(date -d "today 15:20" +%s)
+now=$(date +%s); start=$(date -d "today 08:40" +%s); close=$(date -d "today 15:20" +%s); open=$(date -d "today 09:15" +%s)
 if [ "$(date +%u)" -gt 5 ]; then echo "Weekend: nothing to start."; exit 0; fi
 if [ "$now" -ge "$close" ]; then echo "Market closed: nothing to start."; exit 0; fi
 wait=$((start - now))
@@ -16,6 +16,8 @@ active() { # number of runs of workflow $1 that are running or waiting
 launch() { # workflow file, inputs...
   local wf=$1 n i; shift
   if ! n=$(active "$wf"); then n=0; fi
+  # After the open, a running copy is enough: the take-over copy is only needed when starting the day.
+  if [ "$(date +%s)" -ge "$open" ] && [ "$n" -ge 1 ]; then echo "$wf is already running"; return; fi
   for ((i = n; i < 2; i++)); do
     if gh workflow run "$wf" --repo "$REPO" --ref "$REF" "$@" || { sleep 15; gh workflow run "$wf" --repo "$REPO" --ref "$REF" "$@"; }; then
       echo "Started $wf"
