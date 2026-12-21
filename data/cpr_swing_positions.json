@@ -13,8 +13,23 @@
    "alerts": [
     "Near Daily HIGH - book partial"
    ],
-   "price": 2166.5,
-   "pnl_pct": -0.3,
+   "price": 2167.5,
+   "pnl_pct": -0.26,
+   "days": 1
+  },
+  {
+   "symbol": "AUROPHARMA",
+   "direction": "CE",
+   "entry": 1965.0,
+   "sl": 1928.29,
+   "t1": 2038.42,
+   "t2": 2075.13,
+   "score": 93,
+   "opened": "2026-12-21 10:55",
+   "grade": "B",
+   "alerts": [],
+   "price": 1965.0,
+   "pnl_pct": 0.0,
    "days": 1
   }
  ],
