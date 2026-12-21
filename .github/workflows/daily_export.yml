@@ -1,0 +1,27 @@
+name: Export daily candles (5 years, research)
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install pandas pyarrow
+      - uses: actions/cache/restore@v4
+        with:
+          path: cache_5y
+          key: candles-5y-none
+          restore-keys: candles-5y-
+          fail-on-cache-miss: true
+      - run: python -u research/export_daily.py cache_5y
+      - uses: actions/upload-artifact@v4
+        with:
+          name: daily-5y
+          path: daily_5y.csv.gz
+          retention-days: 7
