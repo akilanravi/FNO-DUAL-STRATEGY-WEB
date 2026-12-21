@@ -1,4 +1,20 @@
 {
- "open": [],
+ "open": [
+  {
+   "symbol": "SUNPHARMA",
+   "direction": "CE",
+   "entry": 2173.1,
+   "sl": 2154.03,
+   "t1": 2211.24,
+   "t2": 2230.31,
+   "score": 97,
+   "opened": "2026-12-21 10:00",
+   "grade": "A",
+   "alerts": [],
+   "price": 2176.3,
+   "pnl_pct": 0.0,
+   "days": 1
+  }
+ ],
  "closed": []
 }
