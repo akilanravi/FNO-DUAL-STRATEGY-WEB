@@ -1,0 +1,56 @@
+{
+ "names": {
+  "S1": "Narrow CPR breakout",
+  "S2": "CPR retest",
+  "S3": "Wide CPR range fade",
+  "S4": "Gap and go",
+  "S5": "Weekly CPR swing"
+ },
+ "rules": {
+  "S1": {
+   "when": "Today's CPR is narrow (width below 0.25%) and sits inside or above yesterday's CPR (below for PE). Gap at the open no bigger than 1 daily ATR.",
+   "entry": "A 5-minute candle from 09:30 to 13:00 closes above TC AND above yesterday's high (PE: below BC and yesterday's low), the candle before did not, close in the top 30% of the candle, close above VWAP, volume at least 1.5x the last 20 candles, NIFTY above its VWAP (PE: below). Buy at the next candle's open.",
+   "stop": "BC or entry - 0.5 daily ATR, whichever is closer (PE mirrored); never closer than 0.20%.",
+   "target": "2 x the risk. No trade if R1 or R2 lies between the entry and 1x the risk (no room). Stop moves to cost at 1x the risk.",
+   "exit": "Stop, target, or the 15:15 open. One CE and one PE trade a day at most."
+  },
+  "S2": {
+   "when": "Ascending CPR (today's whole CPR above yesterday's; PE: descending), width below 0.50%, the day opens above TC and every candle 09:15-09:40 closes above TC (PE: below BC).",
+   "entry": "From 09:45 to 13:00 a candle dips to TC (low within 0.1% of TC), closes back above TC, is green and closes in its top 40%; NIFTY on the same side of its VWAP. No candle may have closed below BC earlier (setup dead). Buy at the next open.",
+   "stop": "BC - 0.25 daily ATR (PE: TC + 0.25 ATR). Skip if that risk is above 0.6 ATR.",
+   "target": "2 x the risk; stop to cost at 1x the risk.",
+   "exit": "Stop, target, or the 15:15 open. One trade per side a day."
+  },
+  "S3": {
+   "when": "Wide CPR (width above 0.75%), gap at the open no bigger than 0.5 daily ATR, and the first hour (09:15-10:15) stays between S1 and R1.",
+   "entry": "From 10:15 to 13:30 a candle touches R1 and closes back below it, is red, with an upper wick of at least 40% of the candle -> PE at the next open. Mirror at S1 -> CE.",
+   "stop": "R1 + 0.3 daily ATR (CE: S1 - 0.3 ATR), at least beyond the signal candle.",
+   "target": "The pivot. Skip if the pivot is less than 1.2x the risk away. Stop to cost at 1x the risk.",
+   "exit": "Stop, target, or the 15:15 open."
+  },
+  "S4": {
+   "when": "The day opens above yesterday's high AND above the whole CPR, gap up no bigger than 0.5 daily ATR, and the first 15 minutes stay above TC (PE: mirror below).",
+   "entry": "From 09:30 to 11:00 the first candle that closes above the first-15-minute high, with volume at least 1.5x the last 20 candles and NIFTY above its VWAP. Buy at the next open.",
+   "stop": "The first-15-minute low (PE: high). Skip if that is more than 0.5 daily ATR away.",
+   "target": "Day open + 1 daily ATR (PE: minus). Skip if the target is less than 1.5x the risk away. Stop to cost at 1x the risk.",
+   "exit": "Stop, target, a candle closing back inside the CPR (exit at the next open), or the 15:15 open."
+  },
+  "S5": {
+   "when": "Stocks only. This week's CPR (from last week's high, low, close) is narrow (width below 0.50%) and ascending (above last week's CPR; PE: descending). Daily close above the 50-day EMA (PE: below). NIFTY close above its 20-day EMA (PE: below).",
+   "entry": "The first daily close this week above the weekly TC (PE: below BC) with day volume at least 1.2x its 20-day average. Buy at the next day's open.",
+   "stop": "Entry - 1.5 daily ATR or the weekly BC, whichever is closer (PE mirrored).",
+   "target": "Entry + 2.5 daily ATR. After a 1 ATR gain the stop trails 2 ATR under the highest close.",
+   "exit": "Stop, target, or the close of the 10th session. Only one open swing per stock."
+  }
+ },
+ "when_not": [
+  "No new intraday entry before 09:30 or after 13:00 (S3: 13:30); everything intraday is closed at 15:15.",
+  "No trade when the open gaps more than 1 daily ATR (S3 and S4: 0.5 ATR).",
+  "Stocks trade only on NIFTY's side of its VWAP (intraday) or 20-day EMA (swing).",
+  "Skip RBI policy, Budget and results days of that stock, and the last hour of expiry day for option buying (not automated here: check the calendar).",
+  "Stop for the day after a 2-3% capital loss or 2 losses in a row (your rule; the backtest counts every trade)."
+ ],
+ "narrow": 0.25,
+ "wide": 0.75,
+ "premium": 20000.0
+}
