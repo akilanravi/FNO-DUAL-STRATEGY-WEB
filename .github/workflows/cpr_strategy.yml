@@ -5,7 +5,7 @@ name: CPR Strategy (backtest + stock selection)
 on:
   push:
     branches: [main]
-    paths: ["cpr_atr_strategy.py", ".github/workflows/cpr_strategy.yml"]
+    paths: ["cpr_atr_strategy.py", "cpr_video_rules.py", ".github/workflows/cpr_strategy.yml"]
   schedule:
     - cron: "50 10 * * 1-5"       # 16:20 IST, weekdays: stock selection for the next session
     - cron: "0 5 * * 6"           # 10:30 IST Saturday: backtest refresh (after the Saturday candle-cache update)
@@ -37,6 +37,7 @@ jobs:
           python-version: "3.11"
       - run: pip install -r requirements.txt pyarrow
       - run: python -W ignore cpr_atr_strategy.py --selftest
+      - run: python -W ignore cpr_video_rules.py --selftest
       - uses: actions/cache/restore@v4
         if: env.MODE != 'picks'
         with:
@@ -46,15 +47,23 @@ jobs:
       - name: 1-year backtest
         if: env.MODE != 'picks'
         run: python -u -W ignore cpr_atr_strategy.py --backtest --cache cache_5y --days ${{ github.event.inputs.days || '365' }}
+      - name: 1-year backtest of the 12 CPR video setups (not traded live)
+        if: env.MODE != 'picks'
+        continue-on-error: true
+        run: python -u -W ignore cpr_video_rules.py --backtest --cache cache_5y --days ${{ github.event.inputs.days || '365' }}
       - name: Stock selection for the next session
         if: env.MODE != 'backtest'
         continue-on-error: true
         run: python -u -W ignore cpr_atr_strategy.py --picks
+      - name: Day-type board for the next session (CPR video rules)
+        if: env.MODE != 'backtest'
+        continue-on-error: true
+        run: python -u -W ignore cpr_video_rules.py --picks
       - name: Publish
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          for f in docs/cpr_strategy_bt.json docs/cpr_strategy_picks.json docs/cpr_strategy_rules.json; do [ -f "$f" ] && git add "$f"; done
+          for f in docs/cpr_strategy_bt.json docs/cpr_strategy_picks.json docs/cpr_strategy_rules.json docs/cpr_video_bt.json docs/cpr_video_board.json docs/cpr_video_rules.json; do [ -f "$f" ] && git add "$f"; done
           git diff --staged --quiet && exit 0
           git commit -m "chore: CPR strategy ${MODE} [skip ci]"
           for i in 1 2 3 4 5; do git pull --rebase origin main && git push && exit 0; sleep 7; done

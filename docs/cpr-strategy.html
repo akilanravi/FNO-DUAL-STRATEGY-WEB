@@ -14,7 +14,7 @@ h2{font-size:1.1rem;margin-bottom:6px}h3{font-size:.95rem;margin:12px 0 6px}.mu{
 .rule{border-top:1px solid var(--border);padding:10px 0}.rule p{margin:3px 0}.warn{border-color:#92701f}
 </style></head><body>
 <div class="card warn" id="head"><h2>CPR Strategy</h2><div class="mu">S3 Wide CPR range fade: stock selection, live entries and exits, a daily paper test and a 1-year backtest. Loading...</div></div>
-<div class="sub" id="sub"><button data-v="pick" class="on">Stock selection</button><button data-v="live">Live signals + paper trades</button><button data-v="paper">Daily paper test</button><button data-v="bt">1-year backtest</button><button data-v="rules">Rules</button></div>
+<div class="sub" id="sub"><button data-v="pick" class="on">Stock selection</button><button data-v="live">Live signals + paper trades</button><button data-v="paper">Daily paper test</button><button data-v="bt">1-year backtest</button><button data-v="rules">Rules</button><button data-v="video">Video rules (12 setups)</button></div>
 <div id="view"></div>
 <script>
 const $=i=>document.getElementById(i),E=s=>String(s??"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";"),get=f=>fetch(f+"?t="+Date.now()).then(r=>r.ok?r.json():null).catch(()=>null);
@@ -88,16 +88,38 @@ function viewRules(){
   <h3>When to stay out</h3><ul style="padding-left:18px">${RU.when_not.map(x=>`<li>${E(x)}</li>`).join("")}</ul>
   <h3>Option buying</h3><p class="mu">The signal runs on the stock or index; the trade is the ATM CE (long) or PE (short) of the nearest suitable expiry. The option has to beat theta, the bid-ask spread and charges; at 1:2 reward to risk you need roughly 34% wins only to break even, and more after costs.</p></div>`}
 
+let VB=null,VT=null,VR=null;
+function viewVideo(){
+  if(!VR)return `<div class="card">Loading video rules...</div>`;
+  const S=VT&&VT.summary,H=VT&&VT.halves;
+  const bt=!VT?`<div class="mu">Backtest not built yet (workflow "CPR Strategy", Saturday run).</div>`:`<div class="mu">${VT.data_from} to ${VT.data_to}, ${VT.symbols} symbols, ${VT.sessions} sessions. Each trade = ATM option, ₹${VT.premium.toLocaleString("en-IN")} premium (estimate, charges included). "Move %" is the stock/index move itself, before option costs.</div>
+  <div class="tw"><table><thead><tr><th>Setup</th><th>Family</th><th class="n">Trades</th><th class="n">Win %</th><th class="n">Avg ₹</th><th class="n">Net ₹</th><th class="n">Avg move %</th><th class="n">Avg ₹ 1st half</th><th class="n">Avg ₹ 2nd half</th><th>Verdict</th></tr></thead><tbody>
+  ${Object.keys(VT.names).map(k=>{const x=S[k]||{},h=H[k]||[{},{}];return `<tr><td><b>${k}</b> ${E(VT.names[k])}</td><td>${E(VT.family[k])}</td><td class="n">${x.trades||0}</td><td class="n">${x.win??"-"}</td><td class="n ${cl(x.avg_rs)}">${inr(x.avg_rs)}</td><td class="n ${cl(x.net_rs)}">${inr(x.net_rs)}</td><td class="n ${cl(x.avg_move)}">${pc(x.avg_move)}</td><td class="n ${cl(h[0].avg_rs)}">${inr(h[0].avg_rs)}</td><td class="n ${cl(h[1].avg_rs)}">${inr(h[1].avg_rs)}</td><td class="${/solid/.test(x.verdict)?"g":/not proven|few/.test(x.verdict)?"a":"r"}">${E(x.verdict)}</td></tr>`}).join("")}
+  ${S.NO_TRADE_DAYS&&S.NO_TRADE_DAYS.trades?`<tr><td colspan="2"><b>Same setups on the skipped NO-TRADE days</b></td><td class="n">${S.NO_TRADE_DAYS.trades}</td><td class="n">${S.NO_TRADE_DAYS.win}</td><td class="n ${cl(S.NO_TRADE_DAYS.avg_rs)}">${inr(S.NO_TRADE_DAYS.avg_rs)}</td><td class="n ${cl(S.NO_TRADE_DAYS.net_rs)}">${inr(S.NO_TRADE_DAYS.net_rs)}</td><td class="n ${cl(S.NO_TRADE_DAYS.avg_move)}">${pc(S.NO_TRADE_DAYS.avg_move)}</td><td colspan="3" class="mu">worse than on normal days: the no-trade-zone filter itself does help</td></tr>`:""}
+  </tbody></table></div>`;
+  const q=f.q.toUpperCase(),rows=VB?VB.rows.filter(r=>(!q||r.symbol.includes(q))&&(!f.x||(f.x==="TRADE"?!r.no_trade:f.x==="NOTRADE"?!!r.no_trade:r.type===f.x||r.rel===f.x))):[];
+  const board=!VB?`<div class="mu">No board yet. It is built every evening after the close (workflow "CPR Strategy").</div>`:`<div class="mu">For ${VB.for_date} (built ${VB.generated_ist} IST from the ${VB.from_session} session). Day type is decided before the open; "candles inside CPR" can only be judged live (first hour all inside TC-BC = stay out until a clean R1+PDH / S1+PDL break).</div>
+  <div class="bar"><input id="q" type="search" placeholder="Search stock" value="${E(f.q)}"><select id="xf"><option value="">All</option>${[["TRADE","Tradable days"],["NOTRADE","No-trade zone"],["NARROW","Narrow"],["inside","Inside"],["ascending","Ascending"],["descending","Descending"],["WIDE","Wide"]].map(([v,t])=>`<option value="${v}" ${f.x===v?"selected":""}>${t}</option>`).join("")}</select></div>
+  <div class="tw"><table><thead><tr><th>Stock</th><th>Day</th><th>No trade?</th><th class="n">Width / 10-day median</th><th>Prev range</th><th>Ready for</th><th class="n">TC</th><th class="n">BC</th><th class="n">R1</th><th class="n">S1</th><th class="n">PDH</th><th class="n">PDL</th><th>Virgin CPR</th><th>Cam R3 / S3</th></tr></thead><tbody>
+  ${rows.slice(0,250).map(r=>`<tr><td><b>${E(r.symbol)}</b></td><td>${E(r.type)} / ${E(r.rel)}</td><td class="${r.no_trade?"r":"g"}">${r.no_trade?E(r.no_trade):"tradable"}</td><td class="n">${r.width}% / ${r.wmed}%</td><td class="${r.trend_hint?"g":"mu"}">${r.pdr}% ${r.trend_hint?"small: trend hint":"normal/large"}</td><td>${r.armed.map(a=>`<span class="pill">${a}</span>`).join("")||"-"}</td><td class="n">${r.tc}</td><td class="n">${r.bc}</td><td class="n">${r.r1}</td><td class="n">${r.s1}</td><td class="n">${r.pdh}</td><td class="n">${r.pdl}</td><td>${r.virgin.map(v=>`${v.lo}-${v.hi} (${v.day})`).join(", ")||"-"}</td><td>${r.cam.r3} / ${r.cam.s3}</td></tr>`).join("")}</tbody></table></div>`;
+  return `<div class="card warn"><h2>CPR video rules (Dhan Tamil, 11 videos)</h2><div class="mu"><b>Result:</b> turned into exact rules and tested on 1 year of real 5-minute candles, all 12 setups LOST money for an option buyer (even the stock move itself averaged slightly negative). So they are NOT traded live; the live tab stays on S3. Use this page as the videos' day-type checklist: it marks the no-trade-zone days, narrow / inside / ascending / descending days, virgin CPRs and Camarilla levels for the next session.</div></div>
+  <div class="card"><h2>Next session: day type board <span class="mu">(${rows.length})</span></h2>${board}</div>
+  <div class="card"><h2>Backtest of every video setup</h2>${bt}</div>
+  <div class="card"><h2>The rules we tested</h2><div class="mu">The videos give the ideas but no numbers for stop-loss, target or width; every number here is ours.</div>
+  ${Object.keys(VR.rules).map(k=>{const r=VR.rules[k];return `<div class="rule"><b>${k==="DAY"?"Day type":k+". "+E(VR.names[k])}</b><p><span class="a">Setup:</span> ${E(r.when)}</p><p><span class="b">Entry:</span> ${E(r.entry)}</p>${r.stop?`<p><span class="r">Stop-loss:</span> ${E(r.stop)}</p>`:""}${r.target?`<p><span class="g">Target:</span> ${E(r.target)}</p>`:""}${r.exit?`<p><span class="mu">Exit:</span> ${E(r.exit)}</p>`:""}</div>`}).join("")}
+  <h3>From the videos: when to stay out</h3><ul style="padding-left:18px">${VR.when_not.map(x=>`<li>${E(x)}</li>`).join("")}</ul></div>`}
+function loadVideo(){Promise.all([get("cpr_video_rules.json"),get("cpr_video_board.json"),get("cpr_video_bt.json")]).then(([a,b,c])=>{VR=a;VB=b;VT=c;draw()})}
+
 function draw(keepFocus){
   const a=document.activeElement&&document.activeElement.id,pos=a&&document.activeElement.selectionStart;
-  $("view").innerHTML=V==="pick"?viewPick():V==="live"?viewLive():V==="paper"?viewPaper():V==="bt"?viewBt():viewRules();bind();
+  $("view").innerHTML=V==="pick"?viewPick():V==="live"?viewLive():V==="paper"?viewPaper():V==="bt"?viewBt():V==="video"?viewVideo():viewRules();bind();
   if($("calm"))$("calm").onchange=e=>{f.cal=e.target.value;draw()};if($("pv"))$("pv").onclick=()=>{f.page--;draw()};if($("nx"))$("nx").onclick=()=>{f.page++;draw()};
   if(keepFocus&&a&&$(a)){$(a).focus();try{$(a).setSelectionRange(pos,pos)}catch(e){}}size()}
-document.querySelectorAll("#sub button").forEach(b=>b.onclick=()=>{document.querySelectorAll("#sub button").forEach(x=>x.classList.remove("on"));b.classList.add("on");V=b.dataset.v;f={q:"",st:"",x:"",page:1};draw();if(V==="bt"&&!BT)get("cpr_strategy_bt.json").then(j=>{BT=j;draw()})});
+document.querySelectorAll("#sub button").forEach(b=>b.onclick=()=>{document.querySelectorAll("#sub button").forEach(x=>x.classList.remove("on"));b.classList.add("on");V=b.dataset.v;f={q:"",st:"",x:"",page:1};draw();if(V==="bt"&&!BT)get("cpr_strategy_bt.json").then(j=>{BT=j;draw()});if(V==="video"&&!VR)loadVideo()});
 async function load(first){
   if(first){RU=await get("cpr_strategy_rules.json");$("head").innerHTML=`<h2>CPR Strategy: S3 Wide CPR range fade</h2><div class="mu">Only S3 is active (S1, S2, S4 and S5 lost money in the 1-year backtest and were switched off). Stock selection every evening (wide-CPR stocks), live entries/exits after every 5-minute candle, a daily forward paper test, and a 1-year backtest on real candles. Paper trading only: no orders are placed. S3 is profitable but NOT proven (its second half of the year lost) - keep it on paper until the daily forward test shows it holds up.</div>`}
   [LV,PK,PP]=await Promise.all([get("cpr_strategy_live.json"),get("cpr_strategy_picks.json"),get("cpr_strategy_paper.json")]);
-  if(first||V!=="bt")draw(true)}
-const h0=location.hash.slice(1);if(["pick","live","paper","bt","rules"].includes(h0)){V=h0;document.querySelectorAll("#sub button").forEach(x=>x.classList.toggle("on",x.dataset.v===V));if(V==="bt")get("cpr_strategy_bt.json").then(j=>{BT=j;draw()})}
+  if(first||(V!=="bt"&&V!=="video"))draw(true)}
+const h0=location.hash.slice(1);if(["pick","live","paper","bt","rules","video"].includes(h0)){V=h0;document.querySelectorAll("#sub button").forEach(x=>x.classList.toggle("on",x.dataset.v===V));if(V==="bt")get("cpr_strategy_bt.json").then(j=>{BT=j;draw()});if(V==="video")loadVideo()}
 addEventListener("resize",size);load(true);setInterval(()=>{if(!document.hidden&&V!=="bt")load(false)},60000);
 </script></body></html>

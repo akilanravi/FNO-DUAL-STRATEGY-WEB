@@ -1,0 +1,134 @@
+{
+ "version": 2,
+ "names": {
+  "NAR": "Narrow CPR breakout",
+  "INS": "Inside CPR breakout",
+  "ASC": "Ascending CPR breakout (CE)",
+  "DES": "Descending CPR breakdown (PE)",
+  "APB": "Ascending CPR pullback to TC (CE)",
+  "DPB": "Descending CPR pullback to BC (PE)",
+  "TRV": "Trend reversal CPR",
+  "VIR": "Virgin CPR reversal",
+  "CAM": "Camarilla inside CPR reversal",
+  "ATT": "CPR attract candle",
+  "SWM": "Swing: daily chart + monthly CPR",
+  "SWW": "Swing: hourly chart + weekly CPR"
+ },
+ "family": {
+  "NAR": "Breakout",
+  "INS": "Breakout",
+  "ASC": "Breakout",
+  "DES": "Breakout",
+  "APB": "Breakout",
+  "DPB": "Breakout",
+  "TRV": "Mean reversion",
+  "VIR": "Mean reversion",
+  "CAM": "Mean reversion",
+  "ATT": "Mean reversion",
+  "SWM": "Swing",
+  "SWW": "Swing"
+ },
+ "rules": {
+  "DAY": {
+   "when": "Every session starts with the day type, from yesterday's high, low, close: P=(H+L+C)/3, BC=(H+L)/2, TC=2P-BC. Width = (TC-BC)/P. NARROW = width below 0.65x the median width of the last 10 sessions; WIDE = above 1.5x; else MEDIUM (the videos compare with previous days by eye). ASCENDING = today's whole CPR above yesterday's; DESCENDING = below; INSIDE = inside yesterday's; OUTSIDE = covers yesterday's on both sides.",
+   "entry": "NO TRADE ZONE (no directional trade, option buyers stay out): WIDE, OUTSIDE, OVERLAPPING (today overlaps yesterday and yesterday overlaps the day before), or the first hour (12 candles) all closing inside TC-BC (then only a clean breakout of R1+PDH / S1+PDL is allowed).",
+   "stop": "Previous-day range (PDH-PDL) small vs its 10-day median = trending hint; large = range hint (expiry videos). Shown on the selection, not a filter.",
+   "target": "",
+   "exit": ""
+  },
+  "NAR": {
+   "when": "Narrow CPR, not a no-trade day. Both sides.",
+   "entry": "A 5-minute candle closes above both R1 and the previous-day high (PE: below S1 and PDL), the candle before did not. Buy at the next open.",
+   "stop": "The breakout candle's low (PE: high), at least 0.20% away.",
+   "target": "The first of R2, R3, R4 at least 1x the risk away (else 2x the risk). Stop to cost at 1x the risk.",
+   "exit": "Stop, target or 15:15."
+  },
+  "INS": {
+   "when": "Inside CPR (today's CPR inside yesterday's), not a no-trade day. Both sides.",
+   "entry": "Same as NAR: close beyond R1 + PDH (PE: S1 + PDL).",
+   "stop": "Breakout candle's low/high.",
+   "target": "First of R2/R3/R4 >= 1x risk.",
+   "exit": "Stop, target or 15:15."
+  },
+  "ASC": {
+   "when": "Ascending CPR, not narrow/inside (those are NAR/INS), not a no-trade day. CE only.",
+   "entry": "Close above R1 + PDH.",
+   "stop": "Breakout candle's low.",
+   "target": "First of R2/R3/R4 >= 1x risk.",
+   "exit": "Stop, target or 15:15."
+  },
+  "DES": {
+   "when": "Descending CPR. PE only.",
+   "entry": "Close below S1 + PDL.",
+   "stop": "Breakout candle's high.",
+   "target": "First of S2/S3/S4 >= 1x risk.",
+   "exit": "Stop, target or 15:15."
+  },
+  "APB": {
+   "when": "Ascending CPR, the day opens above TC, not a no-trade day.",
+   "entry": "A candle dips to TC (low within 0.1%), closes back above TC and is green (CPR acts as support). Buy at the next open.",
+   "stop": "Below BC, at least 0.20%.",
+   "target": "The first of R1 / PDH at least 1x the risk away (else 2x risk). Stop to cost at 1x.",
+   "exit": "Stop, target or 15:15. Dead if a candle closes below BC first."
+  },
+  "DPB": {
+   "when": "Descending CPR, the day opens below BC.",
+   "entry": "A candle rises to BC, closes back below and is red (CPR acts as resistance).",
+   "stop": "Above TC.",
+   "target": "First of S1 / PDL >= 1x risk.",
+   "exit": "Stop, target or 15:15."
+  },
+  "TRV": {
+   "when": "Ascending CPR (bullish) that breaks DOWN, or descending CPR that breaks UP; not a no-trade day.",
+   "entry": "Ascending: the first candle that closes below BC after the day traded above it -> PE. Descending: first close above TC -> CE. Next open.",
+   "stop": "The far side of the CPR (TC for PE, BC for CE) or the signal candle's extreme, whichever is farther, at least 0.20%.",
+   "target": "First of S1 / PDL / S2 (CE: R1 / PDH / R2) >= 1x risk.",
+   "exit": "Stop, target or 15:15."
+  },
+  "VIR": {
+   "when": "A virgin CPR: a CPR from the last 10 sessions that price never touched on its own day or since. Not a no-trade day.",
+   "entry": "Price reaches the virgin zone and rejects: candle high enters the zone from below and closes back under it, red -> PE (mirror from above -> CE).",
+   "stop": "The far side of the virgin zone or the candle's extreme, at least 0.20%.",
+   "target": "Today's pivot if at least 1x the risk away, else 2x the risk.",
+   "exit": "Stop, target or 15:15."
+  },
+  "CAM": {
+   "when": "Yesterday's Camarilla R3 = C + 1.1(H-L)/4 or S3 = C - 1.1(H-L)/4 falls inside today's CPR (or within 0.1%). Camarilla S1/R1/S2/R2 are ignored.",
+   "entry": "Price comes up into the CPR+R3/S3 zone and closes back below it red -> PE; price comes down into it and closes back above green -> CE.",
+   "stop": "Far side of the zone or the candle's extreme, at least 0.20%.",
+   "target": "PE: first of PDL / S1 >= 1x risk; CE: PDH / R1.",
+   "exit": "Stop, target or 15:15."
+  },
+  "ATT": {
+   "when": "Not a no-trade day. Price stretches far from the CPR to R1 or the previous-day high (PE) / S1 or PDL (CE).",
+   "entry": "The candle touches R1 or PDH and closes back below it, red, upper wick at least 30% of the candle (failed breakout) -> PE. Mirror at S1/PDL -> CE.",
+   "stop": "The candle's high (CE: low), at least 0.20%.",
+   "target": "The CPR (TC for PE, BC for CE), only if at least 1.2x the risk away.",
+   "exit": "Stop, target or 15:15."
+  },
+  "SWM": {
+   "when": "Stocks. Daily chart + this month's CPR (from last month's H/L/C). Wide monthly CPR -> 25% size (P&L counted at 25%).",
+   "entry": "Long: a green daily candle takes support at the monthly CPR (low within 0.3% of TC, close above TC) or closes above TC from below. Short: red candle rejecting BC or closing below BC.",
+   "stop": "Exit at the close when a daily candle closes below the entry candle's low (short: above its high).",
+   "target": "Previous month high or monthly R1, the first at least 1% away (short: PML / S1).",
+   "exit": "Stop, target or 20 sessions."
+  },
+  "SWW": {
+   "when": "Stocks. Hourly chart + this week's CPR (from last week's H/L/C). R2 breakouts are skipped (rare on hourly).",
+   "entry": "Long A: green hourly candle supported at weekly TC -> target weekly R1. Long B: hourly close above weekly R1 -> target R2. Shorts mirrored at BC / S1.",
+   "stop": "Exit at the close when an hourly candle closes below the entry candle's low (short: above its high).",
+   "target": "R1 (A) or R2 (B).",
+   "exit": "Stop, target or 5 sessions."
+  }
+ },
+ "when_not": [
+  "No trade zone days (wide, outside, overlapping CPR, candles stuck inside the CPR): no directional trade. Only option SELLERS trade these days (videos 3, 7, 8, 11).",
+  "No new intraday entry before 09:30 or after 14:05; everything intraday is closed at 15:15.",
+  "Never sell straddles on a narrow-CPR expiry; on expiry option buyers use deep ITM options (video 8).",
+  "Monthly options: buy in the first two weeks, sell after the 15th-16th (video 6).",
+  "Stop for the day after 2 losses in a row (your rule; the backtest counts every trade)."
+ ],
+ "narrow_x": 0.65,
+ "wide_x": 1.5,
+ "premium": 20000.0
+}
