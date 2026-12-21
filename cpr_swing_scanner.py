@@ -608,21 +608,40 @@ PUBLISH_FILES = ["data/cpr_swing_scanner.json", "data/cpr_swing_positions.json",
 def refresh_mix(run):
     """Rebuild the S1+CPR / S2+CPR / CPR-alone paper tabs from the latest docs/data.json (the S1/S2 engine commits it every 5 minutes)."""
     try:
-        run("git", "pull", "--rebase", "--autostash", "-X", "theirs")            # the checkout can be hours old in a long live loop
         import cpr_mix_builder; cpr_mix_builder.build(verbose=False)
     except Exception as e: print("[mix] skipped:", repr(e))
+
+
+def _clean(files):
+    """Never commit a broken file: a git conflict marker or bad JSON is replaced by the last committed copy.
+    (2026-12-21 12:37 IST: an autostash conflict wrote '<<<<<<< Updated upstream' into 4 files; the CPR swing page and the
+    70%+ Strong tab then stopped updating for the rest of the day.)"""
+    for f in files:
+        p = Path(f)
+        if not p.exists(): continue
+        t = p.read_text(errors="ignore"); bad = "<<<<<<< " in t or "\n>>>>>>> " in t
+        if not bad and f.endswith(".json"):
+            try: json.loads(t)
+            except Exception: bad = True
+        if bad:
+            print("[GIT] broken file restored from last commit:", f)
+            subprocess.run(["git", "checkout", "HEAD", "--", f], check=False)
 
 
 def publish():
     run = lambda *a: subprocess.run(list(a), check=False).returncode
     run("git", "config", "user.name", "github-actions[bot]"); run("git", "config", "user.email", "41898282+github-actions[bot]@users.noreply.github.com")
-    refresh_mix(run)
-    run("git", "add", "-f", *PUBLISH_FILES)
-    if run("git", "diff", "--staged", "--quiet"):
-        run("git", "commit", "-m", "chore(cpr-swing): live update")
-        for _ in range(3):
-            if run("git", "pull", "--rebase", "-X", "theirs") == 0 and run("git", "push") == 0: break
-            time.sleep(3)
+    own = PUBLISH_FILES[:4]
+    _clean(own); run("git", "add", "-f", *own)
+    if run("git", "diff", "--staged", "--quiet"): run("git", "commit", "-m", "chore(cpr-swing): live update")
+    # commit first, then pull: no autostash, so no conflict markers. In a rebase "-X theirs" keeps OUR fresh scan.
+    if run("git", "pull", "--rebase", "-X", "theirs") != 0: run("git", "rebase", "--abort"); run("git", "reset", "--hard", "origin/main"); return
+    refresh_mix(run); _clean(PUBLISH_FILES); run("git", "add", "-f", *PUBLISH_FILES)
+    if run("git", "diff", "--staged", "--quiet"): run("git", "commit", "-m", "chore(cpr-swing): mix update")
+    for _ in range(3):
+        if run("git", "push") == 0: break
+        if run("git", "pull", "--rebase", "-X", "theirs") != 0: run("git", "rebase", "--abort")
+        time.sleep(3)
 
 def run_once(a):
     if a.source == "dhan":

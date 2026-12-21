@@ -88,7 +88,10 @@ def update(frames, s2, nifty, now, s1=(), s3=(), setups=None):
     """s1: Strategy 1 signals; s3: [(symbol, side, date, entry time)]; setups: {symbol: trades of live_setups.symbol_trades}"""
     """frames: {symbol: 5-minute candles, last row may be forming}; s2: Strategy 2 signals; nifty: prepared NIFTY frame"""
     if len(frames) < 100: print(f"[TREND] only {len(frames)} stocks, keeping the last file"); return
-    top = json.loads(TOP.read_text()); src = json.loads(CTX.read_text()); ctx = src.get("daily_ctx") or {}
+    top = json.loads(TOP.read_text())
+    try: src = json.loads(CTX.read_text())
+    except Exception as e: print(f"[TREND] {CTX} unreadable ({e!r}); daily trend skipped this scan"); src = {}   # one broken file must not stop the whole tab
+    ctx = src.get("daily_ctx") or {}
     try: old_ = json.loads(OUT.read_text()); hist, log = old_["history"], old_.get("strong", [])
     except Exception: hist, log = [], []
     F, ride, cand, nxt = {s: arrays(d) for s, d in frames.items()}, [], [], []; nc = nifty.groupby("date")["close"].last(); prev = {str(a): float(b) for a, b in zip(nc.index[1:], nc.iloc[:-1])}; nt, nv = nifty["datetime"], nifty["close"].to_numpy(float)

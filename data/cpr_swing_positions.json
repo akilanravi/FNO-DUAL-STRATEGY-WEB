@@ -1,37 +1,6 @@
 {
  "open": [
   {
-<<<<<<< Updated upstream
-   "symbol": "SUNPHARMA",
-   "direction": "CE",
-   "entry": 2173.1,
-   "sl": 2154.03,
-   "t1": 2211.24,
-   "t2": 2230.31,
-   "score": 97,
-   "opened": "2026-12-21 10:00",
-   "grade": "A",
-   "alerts": [],
-   "price": 2160.9,
-   "pnl_pct": -0.56,
-   "days": 1
-  },
-  {
-   "symbol": "AUROPHARMA",
-   "direction": "CE",
-   "entry": 1965.0,
-   "sl": 1928.29,
-   "t1": 2038.42,
-   "t2": 2075.13,
-   "score": 93,
-   "opened": "2026-12-21 10:55",
-   "grade": "B",
-   "alerts": [
-    "Near Daily HIGH - book partial"
-   ],
-   "price": 1947.6,
-   "pnl_pct": -0.89,
-=======
    "symbol": "SUZLON",
    "direction": "PE",
    "entry": 32.67,
@@ -44,7 +13,6 @@
    "alerts": [],
    "price": 32.68,
    "pnl_pct": 0.0,
->>>>>>> Stashed changes
    "days": 1
   }
  ],
