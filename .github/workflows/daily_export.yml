@@ -2,7 +2,7 @@ name: Export daily candles (5 years, research)
 on:
   workflow_dispatch:
 permissions:
-  contents: read
+  contents: write
 jobs:
   run:
     runs-on: ubuntu-latest
@@ -20,8 +20,9 @@ jobs:
           restore-keys: candles-5y-
           fail-on-cache-miss: true
       - run: python -u research/export_daily.py cache_5y
-      - uses: actions/upload-artifact@v4
-        with:
-          name: daily-5y
-          path: daily_5y.csv.gz
-          retention-days: 7
+      - name: Push to the research-data branch (not main)
+        run: |
+          mkdir /tmp/out && mv daily_5y.csv.gz /tmp/out/
+          cd /tmp/out && git init -q -b research-data && git add daily_5y.csv.gz
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -q -m "daily candles 5y"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" research-data
