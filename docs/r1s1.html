@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>R1/S1 + RSI (NIFTY)</title>
+<style>
+:root{--panel:#1e293b;--alt:#273549;--border:#334155;--text:#f8fafc;--muted:#a3b1c6;--green:#4ade80;--red:#f87171;--amber:#fbbf24}
+*{box-sizing:border-box;margin:0}body{background:#0f172a;color:var(--text);font:15px/1.5 -apple-system,"Segoe UI",Roboto,sans-serif}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:16px;margin-bottom:16px}.warn{border-color:#92701f}
+h2{font-size:1.1rem;margin-bottom:6px}.mu{color:var(--muted);font-size:.85rem}.g{color:var(--green)}.r{color:var(--red)}.a{color:var(--amber)}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}button,select{background:var(--alt);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:9px 14px;font:inherit;min-height:44px;cursor:pointer}
+button.on{background:#2563eb;border-color:#3b82f6;font-weight:600}button:disabled{opacity:.4;cursor:default}button:focus-visible,select:focus-visible{outline:2px solid #60a5fa;outline-offset:2px}
+.k{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}.k div{background:var(--alt);border-radius:10px;padding:11px 13px}.k span{display:block;color:var(--muted);font-size:.8rem}.k b{font-size:1.15rem;font-variant-numeric:tabular-nums}
+.cal{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}.cal .h{color:var(--muted);font-size:.8rem;text-align:center}
+.d{background:var(--alt);border:1px solid var(--border);border-radius:8px;min-height:62px;padding:6px;text-align:left;font-size:.8rem;color:var(--muted);overflow:hidden}.d b{display:block;font-size:.88rem;font-variant-numeric:tabular-nums}
+.d.w{background:rgba(34,197,94,.16);border-color:rgba(34,197,94,.45)}.d.l{background:rgba(239,68,68,.16);border-color:rgba(239,68,68,.45)}.d.sel{outline:2px solid #60a5fa}.d.e{background:none;border:0;cursor:default}
+.wrap{overflow-x:auto}@media(max-width:520px){th,td{padding:8px 6px!important}table{font-size:.82rem!important}}table{border-collapse:collapse;width:100%;font-size:.88rem;font-variant-numeric:tabular-nums}th,td{padding:8px 9px;border-bottom:1px solid var(--border);text-align:right;white-space:nowrap}th{color:var(--muted);font-weight:500}th:first-child,td:first-child{text-align:left}
+ul{padding-left:18px}li{margin:4px 0}@media(max-width:520px){.d{padding:4px;font-size:.72rem;min-height:56px}.d b{font-size:.76rem}.card{padding:13px}}
+</style></head><body>
+<div class="card warn"><h2>R1/S1 + RSI (NIFTY) <span class="a">Paper test only</span></h2>
+<p>This is a backtest on real NIFTY option prices. It is not proven, and this tab does not give live signals.</p><p class="mu" id="stamp">Loading...</p></div>
+<div id="main" hidden>
+<div class="card"><h2>Result, 1 lot, after costs</h2><div class="bar" id="rng" role="group" aria-label="Backtest period"></div><div class="k" id="kpi"></div></div>
+<div class="card"><h2>Year by year</h2><div class="wrap"><table id="yr"></table></div></div>
+<div class="card"><h2>P&amp;L calendar</h2><div class="bar"><button id="pv" aria-label="Previous month">&larr;</button><select id="mon" aria-label="Month"></select><button id="nx" aria-label="Next month">&rarr;</button><span id="mt"></span></div><div class="cal" id="cal"></div><p class="mu" style="margin-top:8px">Tap a day to see its trades.</p></div>
+<div class="card"><h2 id="tt">Trades</h2><div class="bar"><select id="side" aria-label="Side"><option value="">CE and PE</option><option>CE</option><option>PE</option></select><select id="res" aria-label="Result"><option value="">Wins and losses</option><option value="w">Wins</option><option value="l">Losses</option></select><button id="clr" hidden>Show all days</button></div><div class="wrap"><table id="tr"></table></div><div class="bar"><button id="more" hidden></button></div></div>
+<div class="card"><h2>Rules</h2><ul>
+<li><b class="g">CE:</b> a 3-minute candle closes above R1 and RSI(14) is above 70.</li><li><b class="r">PE:</b> a 3-minute candle closes below S1 and RSI(14) is below 30.</li>
+<li>Entry is the first candle where both become true, bought at the next minute's open. Last entry 14:30. After a gap above 0.7%, no entry before 9:45.</li>
+<li>Strike: nearest weekly expiry, premium closest to 1% of NIFTY (NIFTY 25,000 means about ₹250).</li><li>Stop: 15% of the premium. After each 15% gain, the stop moves up a step.</li><li>Exit after 3 hours, or at 15:15.</li></ul></div>
+<div class="card"><h2>Why it is not proven</h2><ul id="why"></ul></div></div>
+<script>
+const $=i=>document.getElementById(i),P=n=>(n<0?"-":"")+"₹"+Math.round(Math.abs(n)).toLocaleString("en-IN"),c=n=>n>0?"g":n<0?"r":"",MN="Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split(" ");
+const dm=s=>+s.slice(8)+" "+MN[+s.slice(5,7)-1]+" "+s.slice(0,4),mm=s=>MN[+s.slice(5,7)-1]+" "+s.slice(0,4);
+let B,yrs=1,mon,day="",shown=30,ALL=[];
+const from=()=>yrs>=5?B.data_from:(+B.data_to.slice(0,4)-yrs)+B.data_to.slice(4);
+const rows=()=>{const f=from();return ALL.filter(t=>yrs>=5||t.d>f)};
+function stats(T){let n=0,w=0,cost=0,run=0,lr=0,win=0,loss=0;const D={};for(const t of T){n+=t.n;cost+=t.c;D[t.d]=(D[t.d]||0)+t.n;if(t.n>0){w++;run=0;win+=t.n}else{lr=Math.max(lr,++run);loss-=t.n}}
+ let e=0,pk=0,dd=0;for(const k of Object.keys(D).sort()){e+=D[k];pk=Math.max(pk,e);dd=Math.max(dd,pk-e)}return{k:T.length,n,w,cost,lr,dd,pf:loss?win/loss:0}}
+function draw(){
+ $("rng").innerHTML=[1,2,3,4,5].map(y=>`<button data-y="${y}" class="${y===yrs?"on":""}" aria-pressed="${y===yrs}">${y} year${y>1?"s":""}</button>`).join("");
+ $("rng").querySelectorAll("button").forEach(b=>b.onclick=()=>{yrs=+b.dataset.y;day="";shown=30;months();draw()});
+ const T=rows(),s=stats(T),K=(l,v,k="")=>`<div><span>${l}</span><b class="${k}">${v}</b></div>`;
+ $("kpi").innerHTML=K("Net P&L",P(s.n),c(s.n))+K("Trades",s.k)+K("Win rate",(100*s.w/s.k).toFixed(1)+"%")+K("Average per trade",P(s.n/s.k),c(s.n))+K("Costs paid",P(s.cost))+K("Worst drawdown",P(s.dd),"r")+K("Longest losing run",s.lr+" trades")+K("Profit factor",s.pf.toFixed(2));
+ cal();trades();size()}
+function months(){const M=[...new Set(rows().map(t=>t.d.slice(0,7)))].sort();$("mon").innerHTML=M.map(m=>`<option value="${m}">${mm(m+"-01")}</option>`).join("");if(!M.includes(mon))mon=M[M.length-1];$("mon").value=mon}
+function cal(){const D={};let sum=0;rows().forEach(t=>{if(t.d.slice(0,7)===mon){const x=D[t.d]||(D[t.d]={n:0,k:0});x.n+=t.n;x.k++;sum+=t.n}});
+ const O=[...$("mon").options].map(o=>o.value),i=O.indexOf(mon);$("pv").disabled=i<=0;$("nx").disabled=i>=O.length-1;$("mt").innerHTML=`<b class="${c(sum)}">${P(sum)}</b>`;
+ const [y,m]=mon.split("-").map(Number),N=new Date(y,m,0).getDate();let h=["Mon","Tue","Wed","Thu","Fri"].map(x=>`<div class="h">${x}</div>`).join(""),first=true;
+ for(let d=1;d<=N;d++){const w=new Date(y,m-1,d).getDay(),k=`${mon}-${String(d).padStart(2,"0")}`,x=D[k];if((w===0||w===6)&&!x)continue;const col=w===0||w===6?5:w;
+  const st=first?`style="grid-column:${col}"`:"";first=false;h+=x?`<button class="d ${x.n>0?"w":"l"} ${day===k?"sel":""}" ${st} data-d="${k}">${d}<b class="${c(x.n)}">${P(x.n)}</b>${x.k} trade${x.k>1?"s":""}</button>`:`<div class="d" ${st}>${d}</div>`}
+ $("cal").innerHTML=h;$("cal").querySelectorAll("[data-d]").forEach(b=>b.onclick=()=>{day=day===b.dataset.d?"":b.dataset.d;shown=30;cal();trades();size()})}
+function trades(){const sd=$("side").value,rs=$("res").value,T=rows().filter(t=>(!day||t.d===day)&&(!sd||t.s===sd)&&(!rs||(rs==="w")===(t.n>0))).reverse();
+ $("tt").textContent=`Trades${day?" on "+dm(day):""} (${T.length})`;$("clr").hidden=!day;
+ $("tr").innerHTML=`<thead><tr><th>Date</th><th>Option</th><th>Net</th><th>Buy</th><th>Sell</th><th>Exit</th><th>Qty</th></tr></thead><tbody>`+(T.slice(0,shown).map(t=>`<tr><td>${dm(t.d)}</td><td>${t.k} <span class="${t.s==="CE"?"g":"r"}">${t.s}</span></td><td class="${c(t.n)}">${P(t.n)}</td><td>${t.i} at ${t.b.toFixed(2)}</td><td>${t.o} at ${t.x.toFixed(2)}</td><td>${B.reasons[t.r]}</td><td>${t.q}</td></tr>`).join("")||`<tr><td colspan="7">No trades for this selection.</td></tr>`)+"</tbody>";
+ $("more").hidden=T.length<=shown;$("more").textContent=`Show more (${T.length-shown} left)`}
+function size(){if(parent!==window)parent.postMessage({r1s1H:document.body.scrollHeight+10},"*")}
+$("pv").onclick=()=>step(-1);$("nx").onclick=()=>step(1);function step(k){const O=[...$("mon").options].map(o=>o.value);mon=O[O.indexOf(mon)+k];$("mon").value=mon;cal();size()}
+$("mon").onchange=()=>{mon=$("mon").value;cal();size()};["side","res"].forEach(i=>$(i).onchange=()=>{shown=30;trades();size()});$("clr").onclick=()=>{day="";cal();trades();size()};$("more").onclick=()=>{shown+=50;trades();size()};addEventListener("resize",size);
+fetch("r1s1_bt.json?t="+Date.now()).then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{B=j;ALL=j.trades.map(a=>({d:a[0],s:a[1],k:a[2],i:a[3],b:a[4],o:a[5],x:a[6],r:a[7],q:a[8],c:a[9],n:a[10]}));
+ $("stamp").textContent=`Tested on ${B.days.toLocaleString("en-IN")} days, ${dm(B.data_from)} to ${dm(B.data_to)}. These numbers do not update by themselves.`;
+ const Y=[...new Set(ALL.map(t=>t.d.slice(0,4)))],a=stats(ALL);$("yr").innerHTML=`<thead><tr><th>Year</th><th>Trades</th><th>Win %</th><th>Net</th><th>Worst drawdown</th></tr></thead><tbody>`+Y.map(y=>{const s=stats(ALL.filter(t=>t.d.startsWith(y)));return`<tr><td>${y}</td><td>${s.k}</td><td>${(100*s.w/s.k).toFixed(1)}%</td><td class="${c(s.n)}">${P(s.n)}</td><td>${P(s.dd)}</td></tr>`}).join("")+"</tbody>";
+ $("why").innerHTML=[`Its confidence score is ${B.score}. It needs 3 or more, because many strategies were tried.`,`The profit is thin: ${P(a.n/a.k)} per trade. With 1% slippage each side instead of 0.5%, the 5-year profit falls from ${P(a.n)} to ${P(B.slip1_net)}.`,"The rule comes from a podcast (Dhan Tamil). The speaker did not give an exact entry, so the trigger and the PE side are readings of what he said.",`For comparison, random entries with the same exits lost ${P(-B.random_avg)} per trade.`,"Past results do not promise future profit. Paper trade it for at least 2 months before using money."].map(x=>`<li>${x}</li>`).join("");
+ $("main").hidden=false;months();draw()}).catch(()=>{$("stamp").textContent="Could not load the results. Refresh the page to try again.";size()});
+</script></body></html>
