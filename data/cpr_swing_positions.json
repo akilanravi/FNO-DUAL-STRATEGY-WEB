@@ -11,9 +11,24 @@
    "opened": "2026-12-21 12:35",
    "grade": "A",
    "alerts": [],
-   "price": 31.29,
-   "pnl_pct": 4.22,
+   "price": 31.23,
+   "pnl_pct": 4.41,
    "days": 2
+  },
+  {
+   "symbol": "GLENMARK",
+   "direction": "CE",
+   "entry": 3331.7,
+   "sl": 3283.08,
+   "t1": 3428.94,
+   "t2": 3477.56,
+   "score": 96,
+   "opened": "2026-12-22 10:15",
+   "grade": "B",
+   "alerts": [],
+   "price": 3331.7,
+   "pnl_pct": 0.0,
+   "days": 1
   }
  ],
  "closed": []
