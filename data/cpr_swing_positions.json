@@ -11,8 +11,8 @@
    "opened": "2026-12-21 12:35",
    "grade": "A",
    "alerts": [],
-   "price": 31.16,
-   "pnl_pct": 4.62,
+   "price": 31.12,
+   "pnl_pct": 4.74,
    "days": 2
   },
   {
@@ -25,11 +25,9 @@
    "score": 96,
    "opened": "2026-12-22 10:15",
    "grade": "B",
-   "alerts": [
-    "Near Daily R1 - book partial"
-   ],
-   "price": 3331.6,
-   "pnl_pct": -0.0,
+   "alerts": [],
+   "price": 3343.2,
+   "pnl_pct": 0.35,
    "days": 1
   }
  ],
