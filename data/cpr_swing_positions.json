@@ -13,8 +13,8 @@
    "alerts": [
     "1:2 RR reached - consider booking profit"
    ],
-   "price": 30.72,
-   "pnl_pct": 5.97,
+   "price": 30.7,
+   "pnl_pct": 6.03,
    "days": 2
   },
   {
@@ -30,8 +30,8 @@
    "alerts": [
     "Near Daily HIGH - book partial"
    ],
-   "price": 3324.3,
-   "pnl_pct": -0.22,
+   "price": 3320.0,
+   "pnl_pct": -0.35,
    "days": 1
   }
  ],
