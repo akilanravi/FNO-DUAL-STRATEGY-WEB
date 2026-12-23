@@ -1,0 +1,38 @@
+A atr random entry: CE -0.0615 PE -0.0218 option CE -2.36 PE -1.20
+A s random entry: CE -0.0619 PE -0.0214 option CE -2.37 PE -1.18
+B atr random entry: CE -0.0615 PE -0.0218 option CE -2.36 PE -1.20
+B s random entry: CE -0.0619 PE -0.0214 option CE -2.37 PE -1.18
+C atr random entry: CE -0.0615 PE -0.0218 option CE -2.36 PE -1.20
+C s random entry: CE -0.0619 PE -0.0214 option CE -2.37 PE -1.18
+D atr random entry: CE -0.0623 PE -0.0214 option CE -2.38 PE -1.20
+D s random entry: CE -0.0627 PE -0.0210 option CE -2.38 PE -1.18
+
+== _Aatr enough trades 50433 | train>0 3118 test>0 9081 both 1734 | opt>0 train 192 both 40 | corr 0.363 | avg -0.023 -0.0216
+ patterns 256 chosen 96 train net 0.0244 opt -0.02 win 0.394 | test net 0.0122 opt -0.36 win 0.409 test>0: 80
+ stock match 210 train 0.0814 test net 0.0083 opt -0.32 win 0.409 positive on test 99 of 210
+
+== _Batr enough trades 49413 | train>0 7285 test>0 18747 both 4871 | opt>0 train 3766 both 774 | corr -0.056 | avg -0.0196 -0.0213
+ patterns 255 chosen 96 train net 0.0356 opt 0.52 win 0.390 | test net 0.0229 opt 0.10 win 0.400 test>0: 79
+ stock match 210 train 0.1732 test net 0.0260 opt 0.08 win 0.403 positive on test 113 of 210
+
+== _Catr enough trades 47933 | train>0 8504 test>0 10311 both 3538 | opt>0 train 4882 both 352 | corr 0.289 | avg -0.0194 -0.0277
+ patterns 253 chosen 96 train net 0.0452 opt 0.66 win 0.393 | test net 0.0074 opt -0.18 win 0.393 test>0: 89
+ stock match 210 train 0.1974 test net 0.0148 opt 0.05 win 0.393 positive on test 110 of 210
+
+== _Datr enough trades 49005 | train>0 3073 test>0 15144 both 1992 | opt>0 train 2154 both 172 | corr 0.206 | avg -0.0233 -0.0113
+ patterns 255 chosen 96 train net 0.0241 opt 0.01 win 0.400 | test net 0.0094 opt -0.45 win 0.414 test>0: 33
+ stock match 211 train 0.0753 test net 0.0165 opt -0.25 win 0.416 positive on test 104 of 210
+atr cuts 2021-10-21 ['2022-10-25', '2023-11-08', '2024-11-25', '2025-12-05'] 2026-12-18 choose on first 3 of 5
+ all 96 by period: net [ 0.0212 -0.0035  0.072   0.0166  0.0129] option [-0.27 -0.32  1.33 -0.12 -0.22]
+atr 96: 96 train 0.0316 test 0.0148 opt 0.28 -0.17 win 40.7 n 1.551051e+06 test>0 94 both 94
+ID         A       B       C       D
+mean  0.0123  0.0266  0.0050  0.0137
+max   0.0166  0.0318  0.0148  0.0210
+stocks 210 train 0.1348 win 44.6 -> test 0.0137 opt -0.18 win 41.3 both+ 105 opt both+ 89 n test 8692.0
+s cuts 2021-10-21 ['2022-10-25', '2023-11-08', '2024-11-25', '2025-12-05'] 2026-12-18 choose on first 3 of 5
+ all 96 by period: net [-0.0266 -0.0178  0.0024 -0.0211 -0.0386] option [-1.38 -1.52 -0.62 -1.17 -1.67]
+s 96: 96 train -0.0134 test -0.0296 opt -1.15 -1.41 win 37.3 n 696783.0 test>0 0 both 0
+ID         A       B       C       D
+mean -0.0322 -0.0173 -0.0190 -0.0552
+max  -0.0277 -0.0110 -0.0088 -0.0358
+stocks 165 train 0.0386 win 40.9 -> test -0.0133 opt -0.89 win 37.8 both+ 42 opt both+ 34 n test 3447.0
