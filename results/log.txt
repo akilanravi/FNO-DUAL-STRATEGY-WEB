@@ -1,0 +1,573 @@
+cc1: warning: ‘-mavx10.1’ is aliased to 512 bit since GCC14.3 and GCC15.1 while ‘-mavx10.1-256’ and ‘-mavx10.1-512’ will be deprecated in GCC 16 due to all machines 512 bit vector size supported
+cc1: warning: ‘-mavx10.1’ is aliased to 512 bit since GCC14.3 and GCC15.1 while ‘-mavx10.1-256’ and ‘-mavx10.1-512’ will be deprecated in GCC 16 due to all machines 512 bit vector size supported
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:100: RuntimeWarning: invalid value encountered in divide
+  rsi=100-100/(1+rma(np.maximum(g,0),14)/np.maximum(rma(np.maximum(-g,0),14),1e-12)),hist=mac-ema(mac,9),rv=(v/v.rolling(20).mean().shift(1)).fillna(0).values,roc=(c-np.r_[np.full(10,np.nan),c[:-10]])/a,dr=dr,bu=bu,bd=bd),mp
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+A atr random entry: CE -0.0677 PE -0.0299 option CE -2.29 PE -1.24
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:100: RuntimeWarning: invalid value encountered in divide
+  rsi=100-100/(1+rma(np.maximum(g,0),14)/np.maximum(rma(np.maximum(-g,0),14),1e-12)),hist=mac-ema(mac,9),rv=(v/v.rolling(20).mean().shift(1)).fillna(0).values,roc=(c-np.r_[np.full(10,np.nan),c[:-10]])/a,dr=dr,bu=bu,bd=bd),mp
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+A s random entry: CE -0.0680 PE -0.0296 option CE -2.30 PE -1.23
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:100: RuntimeWarning: invalid value encountered in divide
+  rsi=100-100/(1+rma(np.maximum(g,0),14)/np.maximum(rma(np.maximum(-g,0),14),1e-12)),hist=mac-ema(mac,9),rv=(v/v.rolling(20).mean().shift(1)).fillna(0).values,roc=(c-np.r_[np.full(10,np.nan),c[:-10]])/a,dr=dr,bu=bu,bd=bd),mp
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:100: RuntimeWarning: invalid value encountered in divide
+  rsi=100-100/(1+rma(np.maximum(g,0),14)/np.maximum(rma(np.maximum(-g,0),14),1e-12)),hist=mac-ema(mac,9),rv=(v/v.rolling(20).mean().shift(1)).fillna(0).values,roc=(c-np.r_[np.full(10,np.nan),c[:-10]])/a,dr=dr,bu=bu,bd=bd),mp
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+B atr random entry: CE -0.0677 PE -0.0299 option CE -2.29 PE -1.24
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:100: RuntimeWarning: invalid value encountered in divide
+  rsi=100-100/(1+rma(np.maximum(g,0),14)/np.maximum(rma(np.maximum(-g,0),14),1e-12)),hist=mac-ema(mac,9),rv=(v/v.rolling(20).mean().shift(1)).fillna(0).values,roc=(c-np.r_[np.full(10,np.nan),c[:-10]])/a,dr=dr,bu=bu,bd=bd),mp
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:100: RuntimeWarning: invalid value encountered in divide
+  rsi=100-100/(1+rma(np.maximum(g,0),14)/np.maximum(rma(np.maximum(-g,0),14),1e-12)),hist=mac-ema(mac,9),rv=(v/v.rolling(20).mean().shift(1)).fillna(0).values,roc=(c-np.r_[np.full(10,np.nan),c[:-10]])/a,dr=dr,bu=bu,bd=bd),mp
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+B s random entry: CE -0.0680 PE -0.0296 option CE -2.30 PE -1.23
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:100: RuntimeWarning: invalid value encountered in divide
+  rsi=100-100/(1+rma(np.maximum(g,0),14)/np.maximum(rma(np.maximum(-g,0),14),1e-12)),hist=mac-ema(mac,9),rv=(v/v.rolling(20).mean().shift(1)).fillna(0).values,roc=(c-np.r_[np.full(10,np.nan),c[:-10]])/a,dr=dr,bu=bu,bd=bd),mp
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:100: RuntimeWarning: invalid value encountered in divide
+  rsi=100-100/(1+rma(np.maximum(g,0),14)/np.maximum(rma(np.maximum(-g,0),14),1e-12)),hist=mac-ema(mac,9),rv=(v/v.rolling(20).mean().shift(1)).fillna(0).values,roc=(c-np.r_[np.full(10,np.nan),c[:-10]])/a,dr=dr,bu=bu,bd=bd),mp
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+C atr random entry: CE -0.0677 PE -0.0299 option CE -2.29 PE -1.24
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:100: RuntimeWarning: invalid value encountered in divide
+  rsi=100-100/(1+rma(np.maximum(g,0),14)/np.maximum(rma(np.maximum(-g,0),14),1e-12)),hist=mac-ema(mac,9),rv=(v/v.rolling(20).mean().shift(1)).fillna(0).values,roc=(c-np.r_[np.full(10,np.nan),c[:-10]])/a,dr=dr,bu=bu,bd=bd),mp
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:100: RuntimeWarning: invalid value encountered in divide
+  rsi=100-100/(1+rma(np.maximum(g,0),14)/np.maximum(rma(np.maximum(-g,0),14),1e-12)),hist=mac-ema(mac,9),rv=(v/v.rolling(20).mean().shift(1)).fillna(0).values,roc=(c-np.r_[np.full(10,np.nan),c[:-10]])/a,dr=dr,bu=bu,bd=bd),mp
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+C s random entry: CE -0.0680 PE -0.0296 option CE -2.30 PE -1.23
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:100: RuntimeWarning: invalid value encountered in divide
+  rsi=100-100/(1+rma(np.maximum(g,0),14)/np.maximum(rma(np.maximum(-g,0),14),1e-12)),hist=mac-ema(mac,9),rv=(v/v.rolling(20).mean().shift(1)).fillna(0).values,roc=(c-np.r_[np.full(10,np.nan),c[:-10]])/a,dr=dr,bu=bu,bd=bd),mp
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+D atr random entry: CE -0.0683 PE -0.0295 option CE -2.31 PE -1.24
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:100: RuntimeWarning: invalid value encountered in divide
+  rsi=100-100/(1+rma(np.maximum(g,0),14)/np.maximum(rma(np.maximum(-g,0),14),1e-12)),hist=mac-ema(mac,9),rv=(v/v.rolling(20).mean().shift(1)).fillna(0).values,roc=(c-np.r_[np.full(10,np.nan),c[:-10]])/a,dr=dr,bu=bu,bd=bd),mp
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+/home/runner/work/FNO-DUAL-STRATEGY-WEB/FNO-DUAL-STRATEGY-WEB/combo.py:97: RuntimeWarning: invalid value encountered in divide
+  up=np.r_[0,np.diff(h)];dn=-np.r_[0,np.diff(l)];q=rma(np.where((up>dn)&(up>0),up,0),14)/a;r=rma(np.where((dn>up)&(dn>0),dn,0),14)/a
+D s random entry: CE -0.0686 PE -0.0292 option CE -2.31 PE -1.23
+
+== _Aatr enough trades 50433 | train>0 64 test>0 763 both 0 | opt>0 train 112 both 0 | corr 0.117 | avg -0.0383 -0.033
+ patterns 256 chosen 96 train net -0.0055 opt -0.45 win 0.451 | test net -0.0101 opt -0.74 win 0.451 test>0: 30
+ stock match 210 train 0.0908 test net 0.0019 opt -0.40 win 0.456 positive on test 99 of 210
+
+== _Batr enough trades 49413 | train>0 1639 test>0 7364 both 160 | opt>0 train 414 both 0 | corr -0.181 | avg -0.0357 -0.0327
+ patterns 255 chosen 96 train net 0.0142 opt 0.09 win 0.465 | test net -0.0111 opt -0.68 win 0.456 test>0: 4
+ stock match 192 train 0.1577 test net -0.0140 opt -0.78 win 0.457 positive on test 82 of 191
+
+== _Catr enough trades 47933 | train>0 3214 test>0 3094 both 76 | opt>0 train 1434 both 0 | corr 0.233 | avg -0.0366 -0.0367
+ patterns 253 chosen 96 train net 0.0319 opt 0.35 win 0.475 | test net -0.0255 opt -1.09 win 0.450 test>0: 3
+ stock match 159 train 0.1301 test net 0.0100 opt -0.28 win 0.466 positive on test 75 of 158
+
+== _Datr enough trades 49005 | train>0 260 test>0 472 both 0 | opt>0 train 124 both 0 | corr 0.071 | avg -0.0384 -0.0253
+ patterns 255 chosen 96 train net 0.0061 opt -0.18 win 0.447 | test net -0.0210 opt -0.86 win 0.442 test>0: 0
+ stock match 210 train 0.0659 test net -0.0137 opt -0.64 win 0.444 positive on test 77 of 208
+atr cuts 2021-10-21 ['2022-10-25', '2023-11-08', '2024-11-25', '2025-12-05'] 2026-12-18 choose on first 3 of 5
+ all 96 by period: net [-0.0217 -0.0244  0.0353 -0.0139 -0.0205] option [-0.89 -0.72  0.52 -0.63 -0.74]
+atr 96: 96 train -0.0025 test -0.0172 opt -0.34 -0.69 win 45.0 n 1.709608e+06 test>0 0 both 0
+ID         A       B       C       D
+mean -0.0179 -0.0101 -0.0192 -0.0218
+max  -0.0158 -0.0078 -0.0148 -0.0172
+stocks 210 train 0.1332 win 52.6 -> test -0.0155 opt -0.66 win 44.9 both+ 81 opt both+ 73 n test 7297.0
+s cuts 2021-10-21 ['2022-10-25', '2023-11-08', '2024-11-25', '2025-12-05'] 2026-12-18 choose on first 3 of 5
+ all 96 by period: net [-0.0343 -0.0418 -0.0311 -0.0346 -0.0455] option [-1.42 -1.63 -1.35 -1.45 -1.64]
+s 96: 96 train -0.0356 test -0.0399 opt -1.46 -1.54 win 42.7 n 1.659862e+06 test>0 0 both 0
+ID         A       B       C       D
+mean -0.0468 -0.0355 -0.0338 -0.0426
+max  -0.0429 -0.0309 -0.0218 -0.0383
+stocks 209 train 0.116 win 51.9 -> test -0.0413 opt -1.52 win 43.1 both+ 65 opt both+ 50 n test 6739.0
+221
