@@ -13,8 +13,8 @@
    "alerts": [
     "Near Daily TC - book partial"
    ],
-   "price": 31.39,
-   "pnl_pct": 3.92,
+   "price": 31.44,
+   "pnl_pct": 3.76,
    "days": 3
   },
   {
@@ -27,11 +27,9 @@
    "score": 93,
    "opened": "2026-12-22 13:10",
    "grade": "A",
-   "alerts": [
-    "Near Daily TC - book partial"
-   ],
-   "price": 203.59,
-   "pnl_pct": -1.32,
+   "alerts": [],
+   "price": 203.92,
+   "pnl_pct": -1.49,
    "days": 2
   }
  ],
