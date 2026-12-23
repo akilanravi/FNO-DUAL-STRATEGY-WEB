@@ -1,7 +1,7 @@
 """Trade list of the mixes that were best in years 1-3 (chosen by the test, not by hand). Entry at the next open, and again one candle later."""
 import sys,json,re,os,glob
 import pandas as pd,numpy as np
-rows=[];ex={'t15':(.5,1.5),'t20':(.8,2.),'t30':(1.,3.)}
+os.makedirs('results/check',exist_ok=True);rows=[];ex={'t15':(.5,1.5),'t20':(.8,2.),'t30':(1.,3.)}
 import subprocess
 want=[]
 for t in ('t20','t30'):
