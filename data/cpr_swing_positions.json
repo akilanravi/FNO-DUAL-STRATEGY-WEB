@@ -10,10 +10,12 @@
    "score": 98,
    "opened": "2026-12-21 12:35",
    "grade": "A",
-   "alerts": [],
-   "price": 31.02,
-   "pnl_pct": 5.05,
-   "days": 2
+   "alerts": [
+    "Near Daily TC - book partial"
+   ],
+   "price": 31.48,
+   "pnl_pct": 3.64,
+   "days": 3
   },
   {
    "symbol": "JIOFIN",
@@ -25,10 +27,12 @@
    "score": 93,
    "opened": "2026-12-22 13:10",
    "grade": "A",
-   "alerts": [],
-   "price": 201.8,
-   "pnl_pct": -0.43,
-   "days": 1
+   "alerts": [
+    "Near Daily TC - book partial"
+   ],
+   "price": 202.99,
+   "pnl_pct": -1.03,
+   "days": 2
   }
  ],
  "closed": []
