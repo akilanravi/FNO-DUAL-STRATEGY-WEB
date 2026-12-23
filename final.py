@@ -3,6 +3,7 @@ from ana import nb,v
 from itertools import product
 TFN={'A':'All 5-min','B':'Trend+momentum 15-min, rest 5-min','C':'Trend 60, momentum 15, rest 5-min','D':'All 15-min'}
 G=['Trend','Momentum','Direction','Retest']
+import os;OUT=os.environ.get('OUT','results')
 MN=int(sys.argv[1]);SM=int(sys.argv[2])
 def go(suf,mn=MN,per=24,sm=SM):
     S=[];TRs=[];TEs=[];Y=[]
@@ -34,4 +35,5 @@ def go(suf,mn=MN,per=24,sm=SM):
     print(s.groupby(s.ID.str[0]).a2.agg(['mean','max']).round(4).T.to_string())
     print('stocks',len(R),'train',round(w(R,'a1','n1'),4),'win',round(w(R,'w1','n1'),1),'-> test',round(w(R,'a2','n2'),4),'opt',round(w(R,'o2','n2'),2),'win',round(w(R,'w2','n2'),1),'both+',((R.a1>0)&(R.a2>0)).sum(),'opt both+',((R.o1>0)&(R.o2>0)).sum(),'n test',R.n2.sum())
     return s,R
-s,R=go('atr');s.to_csv('results/strategies_96.csv',index=False);R.to_csv('results/stock_match.csv',index=False);go('s')
+s,R=go('atr');s.to_csv(OUT+'/strategies_96.csv',index=False);R.to_csv(OUT+'/stock_match.csv',index=False);go('s')
+R.to_csv(OUT+'/stock_match.csv',index=False)

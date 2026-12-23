@@ -7,6 +7,13 @@ permissions:
 jobs:
   run:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {n: t15, sl: 0.5, tp: 1.5}
+          - {n: t20, sl: 0.8, tp: 2.0}
+          - {n: t30, sl: 1.0, tp: 3.0}
     timeout-minutes: 180
     steps:
       - uses: actions/checkout@v4
@@ -21,14 +28,13 @@ jobs:
           restore-keys: candles-5y-
           fail-on-cache-miss: true
       - shell: bash
-        run: bash run.sh . cache_5y 8000 30 2>&1 | tee results/log.txt
+        run: bash run.sh . cache_5y 3000 30 ${{ matrix.sl }} ${{ matrix.tp }} results/${{ matrix.n }} > log.txt 2>&1 || (tail -30 log.txt; exit 1)
       - name: Save results on this branch only
         if: always()
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          ls cache_5y | wc -l >> results/log.txt || true
           git add results
           git diff --staged --quiet && exit 0
-          git commit -m "chore: 5-year combo results [skip ci]"
-          git push origin HEAD:combo-5y-test
+          git commit -m "chore: 5-year combo results ${{ matrix.n }} [skip ci]"
+          for i in 1 2 3 4 5; do git pull --rebase origin combo-5y-test && git push origin HEAD:combo-5y-test && exit 0; sleep 7; done; exit 1
