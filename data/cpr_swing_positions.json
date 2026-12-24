@@ -11,10 +11,10 @@
    "opened": "2026-12-22 13:10",
    "grade": "A",
    "alerts": [
-    "Near Daily PIVOT - book partial"
+    "Near Daily BC - book partial"
    ],
-   "price": 203.89,
-   "pnl_pct": -1.47,
+   "price": 203.5,
+   "pnl_pct": -1.28,
    "days": 3
   },
   {
@@ -27,11 +27,9 @@
    "score": 90,
    "opened": "2026-12-24 09:50",
    "grade": "B",
-   "alerts": [
-    "Near Daily TC - book partial"
-   ],
-   "price": 31.31,
-   "pnl_pct": -0.35,
+   "alerts": [],
+   "price": 31.24,
+   "pnl_pct": -0.13,
    "days": 1
   }
  ],
