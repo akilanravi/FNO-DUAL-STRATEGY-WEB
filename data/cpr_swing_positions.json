@@ -13,26 +13,9 @@
    "alerts": [
     "Near Daily PIVOT - book partial"
    ],
-   "price": 203.87,
-   "pnl_pct": -1.46,
+   "price": 203.74,
+   "pnl_pct": -1.4,
    "days": 3
-  },
-  {
-   "symbol": "SUZLON",
-   "direction": "PE",
-   "entry": 31.2,
-   "sl": 31.41,
-   "t1": 30.79,
-   "t2": 30.58,
-   "score": 90,
-   "opened": "2026-12-24 09:50",
-   "grade": "B",
-   "alerts": [
-    "Near Daily TC - book partial"
-   ],
-   "price": 31.33,
-   "pnl_pct": -0.42,
-   "days": 1
   }
  ],
  "closed": [
@@ -54,6 +37,25 @@
    "days": 3,
    "exit_reason": "Maximum 3 trading days completed",
    "closed": "2026-12-23 16:00"
+  },
+  {
+   "symbol": "SUZLON",
+   "direction": "PE",
+   "entry": 31.2,
+   "sl": 31.41,
+   "t1": 30.79,
+   "t2": 30.58,
+   "score": 90,
+   "opened": "2026-12-24 09:50",
+   "grade": "B",
+   "alerts": [
+    "Near Daily TC - book partial"
+   ],
+   "price": 31.41,
+   "pnl_pct": -0.67,
+   "days": 1,
+   "exit_reason": "Stop-loss hit",
+   "closed": "2026-12-24 11:30"
   }
  ]
 }
