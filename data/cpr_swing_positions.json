@@ -13,9 +13,24 @@
    "alerts": [
     "Near Daily PIVOT - book partial"
    ],
-   "price": 203.74,
-   "pnl_pct": -1.4,
+   "price": 203.9,
+   "pnl_pct": -1.48,
    "days": 3
+  },
+  {
+   "symbol": "ASHOKLEY",
+   "direction": "PE",
+   "entry": 141.37,
+   "sl": 142.02,
+   "t1": 140.07,
+   "t2": 139.42,
+   "score": 97,
+   "opened": "2026-12-24 11:35",
+   "grade": "B",
+   "alerts": [],
+   "price": 141.37,
+   "pnl_pct": 0.0,
+   "days": 1
   }
  ],
  "closed": [
