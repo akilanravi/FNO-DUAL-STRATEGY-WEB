@@ -13,9 +13,24 @@
    "alerts": [
     "Near Daily BC - book partial"
    ],
-   "price": 203.65,
-   "pnl_pct": -1.35,
+   "price": 203.67,
+   "pnl_pct": -1.36,
    "days": 3
+  },
+  {
+   "symbol": "SUZLON",
+   "direction": "PE",
+   "entry": 31.2,
+   "sl": 31.41,
+   "t1": 30.79,
+   "t2": 30.58,
+   "score": 90,
+   "opened": "2026-12-24 09:50",
+   "grade": "B",
+   "alerts": [],
+   "price": 31.2,
+   "pnl_pct": 0.0,
+   "days": 1
   }
  ],
  "closed": [
