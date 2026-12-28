@@ -1,0 +1,14 @@
+{
+  "date": "2026-12-29",
+  "expiry": "2027-01-25",
+  "levels": [
+    {"symbol": "SONACOMS", "side": "CE", "level": 1008, "next": 1013, "strike": 1000},
+    {"symbol": "ETERNAL", "side": "CE", "level": 414, "strike": 410},
+    {"symbol": "ICICIBANK", "side": "CE", "level": 1653, "strike": 1650},
+    {"symbol": "MAXHEALTH", "side": "CE", "level": 1121, "next": 1143, "strike": 1120},
+    {"symbol": "DRREDDY", "side": "CE", "level": 1366, "strike": 1360},
+    {"symbol": "DRREDDY", "side": "PE", "level": 1334, "strike": 1340},
+    {"symbol": "SHRIRAMFIN", "side": "PE", "level": 857, "next": 854, "strike": 860},
+    {"symbol": "MCX", "side": "PE", "level": 3820, "strike": 3800}
+  ]
+}
