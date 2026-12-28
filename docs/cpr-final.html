@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>CPR Final Rule</title>
+<style>
+:root{--panel:#1e293b;--alt:#273549;--border:#334155;--text:#f8fafc;--muted:#a3b1c6;--green:#4ade80;--red:#f87171;--amber:#fbbf24}
+*{box-sizing:border-box;margin:0}[hidden]{display:none!important}body{background:#0f172a;color:var(--text);font:15px/1.5 -apple-system,"Segoe UI",Roboto,sans-serif}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:16px;margin-bottom:16px}.warn{border-color:#92701f}
+h2{font-size:1.1rem;margin-bottom:6px}.mu{color:var(--muted);font-size:.85rem}.g{color:var(--green)}.r{color:var(--red)}.a{color:var(--amber)}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}button,select{background:var(--alt);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:9px 14px;font:inherit;min-height:44px;cursor:pointer}
+button.on{background:#2563eb;border-color:#3b82f6;font-weight:600}button:focus-visible,select:focus-visible{outline:2px solid #60a5fa;outline-offset:2px}
+.k{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:10px}.k div{background:var(--alt);border-radius:10px;padding:11px 13px}.k span{display:block;color:var(--muted);font-size:.8rem}.k b{font-size:1.12rem;font-variant-numeric:tabular-nums}
+.wrap{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:.88rem;font-variant-numeric:tabular-nums}th,td{padding:8px 9px;border-bottom:1px solid var(--border);text-align:right;white-space:nowrap}th{color:var(--muted);font-weight:500}th:first-child,td:first-child{text-align:left}
+ol{padding-left:20px}li{margin:5px 0}.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.chips span{background:var(--alt);border-radius:8px;padding:6px 10px;font-size:.85rem}
+@media(max-width:520px){.card{padding:13px}th,td{padding:8px 6px}table{font-size:.82rem}}
+</style></head><body>
+<div class="card warn"><h2>CPR Final Rule <span class="a">Paper test only</span></h2>
+<p id="lead">This rule has not made a profit in the backtest. No real orders are placed from here.</p><p class="mu" id="stamp">Loading...</p></div>
+<div class="bar" role="group" aria-label="View"><button data-v="live" class="on" aria-pressed="true">Live signals</button><button data-v="paper" aria-pressed="false">Paper trades</button><button data-v="bt" aria-pressed="false">Backtest</button><button data-v="rules" aria-pressed="false">Rules</button></div>
+<div id="live">
+<div class="card"><h2>Paper trades open now</h2><div class="wrap"><table id="open"></table></div><p class="mu" id="note"></p></div>
+<div class="card"><h2>All signals today</h2><p class="mu">Every stock where all the rules agreed. Only the ones marked “Paper” were taken, because the rule holds one trade at a time.</p><div class="bar"><select id="side" aria-label="Side"><option value="">CE and PE</option><option>CE</option><option>PE</option></select><select id="sec" aria-label="Sector"></select></div><div class="wrap"><table id="sig"></table></div></div>
+<div class="card"><h2>Sector index side now</h2><p class="mu">Above or below its own daily CPR. Banks use BANKNIFTY, financials and insurance use FINNIFTY. The others are built from their own F&amp;O stocks.</p><div class="chips" id="secs"></div></div></div>
+<div id="paper" hidden><div class="card"><h2>Paper result, 1 lot</h2><div class="k" id="pk"></div></div><div class="card"><h2>Day by day</h2><div class="wrap"><table id="pd"></table></div></div><div class="card"><h2>Paper trades</h2><div class="wrap"><table id="pt"></table></div></div></div>
+<div id="bt" hidden><div class="card"><h2>Backtest, 1 lot, one trade at a time</h2><p class="mu" id="bs"></p><div class="k" id="bk"></div></div><div class="card"><h2>Month by month</h2><div class="wrap"><table id="bm"></table></div></div><div class="card"><h2>By sector</h2><div class="wrap"><table id="bc"></table></div></div><div class="card"><h2>Trades</h2><div class="wrap"><table id="bx"></table></div><div class="bar"><button id="more" hidden>Show more</button></div></div></div>
+<div id="rules" hidden><div class="card"><h2>Rules</h2><ol>
+<li><b>Weekly CPR:</b> no range bound week. The name is still Trending, or price is beyond weekly R1 (CE) or S1 (PE).</li>
+<li><b>Daily CPR:</b> no range bound day (Wide, Outside, Overlap, or the first hour fully inside the CPR).</li>
+<li><b>Entry:</b> from 09:30 to 14:30, a 5-minute candle closes above the daily CPR or R1 for <span class="g">CE</span>, or below the CPR or S1 for <span class="r">PE</span>. Buy at the next candle's open.</li>
+<li><b>Filters:</b> EMA 9 and 21 on the same side, RSI 14 above 65 for CE or below 45 for PE, and the stock's own sector index on the same side of its daily CPR.</li>
+<li><b>Stop loss:</b> 5 × ATR of the 5-minute candle. Skipped if that is more than ₹4,000 on 1 lot.</li>
+<li><b>During the trade:</b> exit at the next open if the sector index moves 0.3% against. The stop is cut to half after half the target move.</li>
+<li><b>Target:</b> the move worth ₹3,000 on 1 lot, then the stop trails 0.2% behind the best price. A trade can be carried overnight.</li>
+<li><b>Each day:</b> one trade at a time, smallest rupee risk first, one trade per stock, 5 trades at most, stop after 2 losses in a row.</li></ol></div>
+<div class="card"><h2>What the rupees mean</h2><p>Stock prices are real 5-minute candles from Dhan. Option profit and loss is an estimate for one at-the-money lot with 15 days to expiry, after 0.5% slippage each side and charges. Real option prices, spreads and volatility will differ. ₹4,000 is not a hard limit, because an overnight gap can jump over the stop.</p></div></div>
+<script>
+const $=i=>document.getElementById(i),P=n=>n==null?"–":(n<0?"−":"")+"₹"+Math.round(Math.abs(n)).toLocaleString("en-IN"),c=n=>n>0?"g":n<0?"r":"",E=s=>String(s??"").replace(/[&<>"]/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[m])),MN="Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split(" ");
+const dm=s=>+s.slice(8,10)+" "+MN[+s.slice(5,7)-1],dt=s=>s?dm(s)+" "+s.slice(11,16):"–",N=n=>Number(n).toLocaleString("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2});
+let L=null,J=null,B=null,shown=40,view="live";
+const T=(id,h,R,none)=>{$(id).innerHTML=`<thead><tr>${h.map(x=>`<th>${x}</th>`).join("")}</tr></thead><tbody>${R.length?R.map(r=>`<tr>${r.map(x=>`<td>${x}</td>`).join("")}</tr>`).join(""):`<tr><td colspan="${h.length}">${none}</td></tr>`}</tbody>`};
+const sd=t=>`${E(t.symbol)} <span class="${t.side==="CE"?"g":"r"}">${t.side}</span>`,rs=t=>`<span class="${c(t.rs)}">${P(t.rs)}</span>`;
+const K=(s,extra="")=>!s||!s.trades?"<div><span>Closed trades</span><b>0</b></div>":[["Total",P(s.net),c(s.net)],["Trades",s.trades,""],["Closed in profit",s.win+"%",""],["Reached target",s.hit+"%",""],["Average per trade",P(s.avg),c(s.avg)],["Average win",P(s.avg_win),"g"],["Average loss",P(s.avg_loss),"r"],["Worst day",P(s.worst),c(s.worst)],["Biggest fall from the top",P(s.drawdown),"r"]].map(x=>`<div><span>${x[0]}</span><b class="${x[2]}">${x[1]}</b></div>`).join("");
+const cols=["Stock","Sector","Entry time","Entry","Stop","Target","Exit time","Result","P&L"],line=t=>[sd(t),E(t.sector),dt(t.time),N(t.entry),N(t.stop),N(t.target),dt(t.exit_time),E(t.status),rs(t)];
+function live(){const O=J?J.trades.filter(t=>t.open):[];T("open",["Stock","Entry time","Entry","Now","Stop now","Target","Risk","Status","P&L now"],O.map(t=>[sd(t),dt(t.time),N(t.entry),N(t.now),N(t.stop_now),N(t.target),P(t.risk),E(t.status),rs(t)]),"No paper trade is open.");
+ $("note").textContent=L&&L.note?`No more entries on ${dm(L.date)}: ${L.note}.`:"";if(!L){T("sig",["Stock"],[],"Live signals start on the next market day.");return}
+ const S=[...new Set(L.signals.map(t=>t.sector))].sort(),k=$("sec").value;$("sec").innerHTML='<option value="">All sectors</option>'+S.map(x=>`<option>${E(x)}</option>`).join("");$("sec").value=S.includes(k)?k:"";
+ const a=$("side").value,b=$("sec").value;T("sig",["Stock","Paper","Time","Entry","Stop","Target","Risk","Weekly","Daily","Status","P&L"],L.signals.filter(t=>(!a||t.side===a)&&(!b||t.sector===b)).map(t=>[sd(t),t.paper?'<b class="a">Paper</b>':"–",t.time.slice(11,16),N(t.entry),N(t.stop),`${N(t.target)} (${t.target_pct}%)`,P(t.risk),E(t.weekly),E(t.daily),E(t.status),rs(t)]),"No signal yet for this selection.");
+ $("secs").innerHTML=L.sectors.map(s=>`<span>${E(s.sector)} <b class="${s.side>0?"g":s.side<0?"r":""}">${s.side>0?"above":s.side<0?"below":"inside"}</b> ${s.chg>0?"+":""}${s.chg}%</span>`).join("")}
+function paper(){const A=J?J.trades:[];$("pk").innerHTML=K(J&&J.all);const D={};A.forEach(t=>{const d=t.time.slice(0,10),x=D[d]||(D[d]={n:0,w:0,r:0,o:0});x.n++;x.r+=t.rs;if(t.open)x.o++;else if(t.rs>0)x.w++});
+ T("pd",["Day","Trades","In profit","Open","P&L"],Object.keys(D).sort().reverse().map(d=>[dm(d),D[d].n,D[d].w,D[d].o,`<span class="${c(D[d].r)}">${P(D[d].r)}</span>`]),"Paper trading starts on the next market day.");T("pt",cols,A.slice().reverse().slice(0,300).map(line),"No paper trades yet.")}
+function back(){if(!B)return;$("bs").textContent=`${B.signals.toLocaleString("en-IN")} signals from ${dm(B.data_from)} to ${dm(B.data_to)} ${B.data_to.slice(0,4)}. These numbers do not update by themselves.`;$("bk").innerHTML=K(B.all);
+ const s=x=>[x.trades,x.trades?x.win+"%":"–",x.trades?P(x.avg):"–",x.trades?`<span class="${c(x.net)}">${P(x.net)}</span>`:"–"];T("bm",["Month","Trades","In profit","Per trade","Total"],Object.entries(B.months).map(([m,x])=>[MN[+m.slice(5)-1]+" "+m.slice(0,4),...s(x)]),"");T("bc",["Sector","Trades","In profit","Per trade","Total"],Object.entries(B.sectors).map(([m,x])=>[E(m),...s(x)]),"");
+ T("bx",cols,B.trades.slice().reverse().slice(0,shown).map(line),"");$("more").hidden=shown>=B.trades.length}
+function draw(){live();paper();back();size()}
+function size(){if(parent!==window)parent.postMessage({cprFinalH:document.body.scrollHeight+10},"*")}
+function show(v){view=v;document.querySelectorAll("[data-v]").forEach(b=>{const o=b.dataset.v===v;b.classList.toggle("on",o);b.setAttribute("aria-pressed",o)});["live","paper","bt","rules"].forEach(x=>$(x).hidden=x!==v);size()}
+document.querySelectorAll("[data-v]").forEach(b=>b.onclick=()=>show(b.dataset.v));["side","sec"].forEach(i=>$(i).onchange=()=>{live();size()});$("more").onclick=()=>{shown+=80;back();size()};addEventListener("resize",size);
+const get=f=>fetch(f+"?t="+Date.now()).then(r=>r.ok?r.json():null).catch(()=>null);
+async function load(first){const[a,b,d]=await Promise.all([get("cpr_final_live.json"),get("cpr_final_paper.json"),first?get("cpr_final_bt.json"):B]);L=a||L;J=b||J;B=d||B;
+ $("stamp").textContent=L?`Last scan ${dt(L.updated_ist)} IST, candle ${L.candle}, ${L.symbols} symbols. Updates about every 5 minutes in market hours.`:"Live signals and paper trades start on the next market day.";
+ if(B)$("lead").textContent=`In the backtest this rule ${B.all.net<0?"lost":"made"} ${P(Math.abs(B.all.net))} on ${B.all.trades} trades, 1 lot. It is not proven. No real orders are placed from here.`;draw()}
+load(true);setInterval(()=>{if(!document.hidden)load(false)},60000);
+</script></body></html>

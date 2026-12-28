@@ -257,6 +257,7 @@
     <button class="tab-btn first-sig-tab" data-key="r1s1">R1/S1 + RSI (NIFTY)</button>
     <button class="tab-btn first-sig-tab" data-key="order_flow">Order Flow</button>
     <button class="tab-btn first-sig-tab" data-key="cpr_strategy">CPR Strategy</button>
+    <button class="tab-btn first-sig-tab" data-key="cpr_final">CPR Final Rule (Paper)</button>
     <button class="tab-btn first-sig-tab" data-key="breakouts">Good Stocks + Breakouts</button>
     <button class="tab-btn first-sig-tab" data-key="options_radar">Options Radar</button>
     <button class="tab-btn first-sig-tab" data-key="s2_good">S2 Good Stocks (Backtest)</button>
@@ -282,6 +283,8 @@
   <!-- TOP 3 TAB (docs/top3.html; rules docs/top3_strategies.json, live matches docs/top3_live.json, built by top3_live.py) -->
   <!-- CPR STRATEGY TAB (docs/cpr-strategy.html; built by cpr_atr_strategy.py: picks, live, paper, 1-year backtest) -->
   <div id="cprStratSection" style="display:none;"><iframe id="cprStratFrame" title="CPR Strategy" style="width:100%;height:1400px;border:0;background:transparent"></iframe></div>
+  <!-- CPR FINAL RULE TAB (docs/cpr-final.html; live signals, paper trades and backtest from cpr_final_rule.py) -->
+  <div id="cprFinalSection" style="display:none;"><iframe id="cprFinalFrame" title="CPR Final Rule" style="width:100%;height:1600px;border:0;background:transparent"></iframe></div>
   <!-- R1/S1 + RSI TAB (docs/r1s1.html on docs/r1s1_bt.json; backtest from repo backtest_dhan, branch podcast-strategies) -->
   <div id="r1s1Section" style="display:none;"><iframe id="r1s1Frame" title="R1/S1 + RSI (NIFTY)" style="width:100%;height:1800px;border:0;background:transparent"></iframe></div>
   <div id="top3Section" style="display:none;"><iframe id="top3Frame" title="Top 3 Strategy" style="width:100%;height:1400px;border:0;background:transparent"></iframe></div>
@@ -998,9 +1001,10 @@ function renderAll() {
   const isCprS = activeKey === "cpr_strategy";
   const isOF = activeKey === "order_flow";
   const isR1 = activeKey === "r1s1";
+  const isFinal = activeKey === "cpr_final";
 
   document.getElementById("githubSignalsSection").style.display = isGhTab ? "block" : "none";
-  document.getElementById("regularDashboard").style.display = (!isGhTab && !isAll1y && !isCpr && !isBo && !isRadar && !isTop3 && !isCprS && !isOF && !isR1) ? "block" : "none";
+  document.getElementById("regularDashboard").style.display = (!isGhTab && !isAll1y && !isCpr && !isBo && !isRadar && !isTop3 && !isCprS && !isOF && !isR1 && !isFinal) ? "block" : "none";
   document.getElementById("all1ySection").style.display = isAll1y ? "block" : "none";
   document.getElementById("cprSwingSection").style.display = isCpr ? "block" : "none";
   document.getElementById("radarSection").style.display = isRadar ? "block" : "none";
@@ -1008,6 +1012,12 @@ function renderAll() {
   document.getElementById("cprStratSection").style.display = isCprS ? "block" : "none";
   document.getElementById("orderFlowSection").style.display = isOF ? "block" : "none";
   document.getElementById("r1s1Section").style.display = isR1 ? "block" : "none";
+  document.getElementById("cprFinalSection").style.display = isFinal ? "block" : "none";
+  if (isFinal) {
+    const fr = document.getElementById("cprFinalFrame");
+    if (!fr.getAttribute("src")) fr.setAttribute("src", "cpr-final.html");
+    return;
+  }
   if (isR1) {
     const fr = document.getElementById("r1s1Frame");
     if (!fr.getAttribute("src")) fr.setAttribute("src", "r1s1.html");
@@ -1377,6 +1387,7 @@ document.querySelectorAll(".tab-btn").forEach(btn => {
 window.addEventListener("message", e => {
   if (e.data && e.data.cprH) document.getElementById("cprFrame").style.height = Math.max(600, e.data.cprH) + "px";
   if (e.data && e.data.cprStratH) document.getElementById("cprStratFrame").style.height = Math.max(600, e.data.cprStratH) + "px";
+  if (e.data && e.data.cprFinalH) document.getElementById("cprFinalFrame").style.height = Math.max(600, e.data.cprFinalH) + "px";
   if (e.data && e.data.r1s1H) document.getElementById("r1s1Frame").style.height = Math.max(600, e.data.r1s1H) + "px";
   if (e.data && e.data.top3H) document.getElementById("top3Frame").style.height = Math.max(600, e.data.top3H) + "px";
   if (e.data && e.data.radarH) document.getElementById("radarFrame").style.height = Math.max(600, e.data.radarH) + "px";

@@ -2152,6 +2152,12 @@ def main():
             git_push_updates(f"chore: CPR strategy live {datetime.now(IST).strftime('%H:%M IST')} [skip ci]")
         except Exception as e4:
             print(f"[WARN] CPR strategy tab not updated: {e4!r}")
+        try:                                                          # CPR Final Rule tab (cpr_final_rule.py): live signals + paper trades, no real orders
+            import cpr_final_rule
+            cpr_final_rule.update(top3_frames, inst_map, fetch_dhan_intraday_5m, datetime.now(IST))
+            git_push_updates(f"chore: CPR final rule {datetime.now(IST).strftime('%H:%M IST')} [skip ci]")
+        except Exception as e5:
+            print(f"[WARN] CPR final rule tab not updated: {e5!r}")
 
     def execute_scan_cycle(days_back: int, send_live_alerts: bool = False, overwrite_csv: bool = False, use_chunked_1y: bool = False):
         cycle_now = datetime.now(IST)

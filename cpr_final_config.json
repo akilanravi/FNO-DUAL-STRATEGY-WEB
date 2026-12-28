@@ -1,0 +1,877 @@
+{
+"note": "F&O lot sizes and prices of 24 Dec 2026, used by the backtest and as a fallback when Dhan gives no lot size",
+"lots": {
+"360ONE": {
+"lot": 500,
+"price": 1253.7
+},
+"ABB": {
+"lot": 125,
+"price": 7556.5
+},
+"ABCAPITAL": {
+"lot": 1550,
+"price": 403.45
+},
+"ACUTAAS": {
+"lot": 150,
+"price": 4499.9
+},
+"ADANIENSOL": {
+"lot": 675,
+"price": 1249.8
+},
+"ADANIENT": {
+"lot": 309,
+"price": 2286.4
+},
+"ADANIGREEN": {
+"lot": 600,
+"price": 1059.5
+},
+"ADANIPORTS": {
+"lot": 475,
+"price": 1794.9
+},
+"ADANIPOWER": {
+"lot": 3550,
+"price": 191.38
+},
+"ALKEM": {
+"lot": 125,
+"price": 5310.0
+},
+"AMBER": {
+"lot": 100,
+"price": 6340.5
+},
+"AMBUJACEM": {
+"lot": 1200,
+"price": 326.85
+},
+"ANANDRATHI": {
+"lot": 250,
+"price": 2483.7
+},
+"ANGELONE": {
+"lot": 2500,
+"price": 380.55
+},
+"APARINDS": {
+"lot": 50,
+"price": 15103.0
+},
+"APLAPOLLO": {
+"lot": 350,
+"price": 1607.0
+},
+"APOLLOHOSP": {
+"lot": 125,
+"price": 9478.5
+},
+"ASHOKLEY": {
+"lot": 5000,
+"price": 140.99
+},
+"ASIANPAINT": {
+"lot": 250,
+"price": 2486.2
+},
+"ASTRAL": {
+"lot": 425,
+"price": 1125.0
+},
+"ATHERENERG": {
+"lot": 375,
+"price": 2167.6
+},
+"AUBANK": {
+"lot": 500,
+"price": 955.8
+},
+"AUROPHARMA": {
+"lot": 550,
+"price": 1932.3
+},
+"AXISBANK": {
+"lot": 625,
+"price": 1394.3
+},
+"BAJAJ-AUTO": {
+"lot": 75,
+"price": 10386.0
+},
+"BAJAJFINSV": {
+"lot": 300,
+"price": 1819.3
+},
+"BAJFINANCE": {
+"lot": 750,
+"price": 1076.0
+},
+"BANDHANBNK": {
+"lot": 3600,
+"price": 151.33
+},
+"BANKBARODA": {
+"lot": 2925,
+"price": 293.8
+},
+"BANKINDIA": {
+"lot": 5200,
+"price": 163.98
+},
+"BDL": {
+"lot": 425,
+"price": 1119.4
+},
+"BEL": {
+"lot": 1425,
+"price": 414.5
+},
+"BHARATFORG": {
+"lot": 500,
+"price": 1854.1
+},
+"BHARTIARTL": {
+"lot": 475,
+"price": 1937.5
+},
+"BHEL": {
+"lot": 2625,
+"price": 447.15
+},
+"BIOCON": {
+"lot": 2500,
+"price": 420.2
+},
+"BLUESTARCO": {
+"lot": 325,
+"price": 1617.1
+},
+"BOSCHLTD": {
+"lot": 500,
+"price": 2930.0
+},
+"BPCL": {
+"lot": 1975,
+"price": 293.8
+},
+"BRITANNIA": {
+"lot": 125,
+"price": 4688.5
+},
+"BSE": {
+"lot": 200,
+"price": 4298.0
+},
+"CAMS": {
+"lot": 825,
+"price": 724.1
+},
+"CANBK": {
+"lot": 6750,
+"price": 123.85
+},
+"CDSL": {
+"lot": 475,
+"price": 1373.3
+},
+"CGPOWER": {
+"lot": 850,
+"price": 780.2
+},
+"CHOLAFIN": {
+"lot": 625,
+"price": 1759.5
+},
+"CIPLA": {
+"lot": 425,
+"price": 1546.8
+},
+"COALINDIA": {
+"lot": 1350,
+"price": 383.75
+},
+"COCHINSHIP": {
+"lot": 400,
+"price": 1069.9
+},
+"COFORGE": {
+"lot": 475,
+"price": 2217.3
+},
+"COLPAL": {
+"lot": 275,
+"price": 1607.1
+},
+"CONCOR": {
+"lot": 1250,
+"price": 400.35
+},
+"COROMANDEL": {
+"lot": 300,
+"price": 2093.3
+},
+"CROMPTON": {
+"lot": 2150,
+"price": 217.35
+},
+"CUB": {
+"lot": 2325,
+"price": 198.53
+},
+"CUMMINSIND": {
+"lot": 100,
+"price": 4275.3
+},
+"DABUR": {
+"lot": 1250,
+"price": 379.4
+},
+"DATAPATTNS": {
+"lot": 125,
+"price": 5213.1
+},
+"DELHIVERY": {
+"lot": 2075,
+"price": 460.9
+},
+"DIVISLAB": {
+"lot": 100,
+"price": 12816.0
+},
+"DIXON": {
+"lot": 50,
+"price": 12401.0
+},
+"DLF": {
+"lot": 950,
+"price": 785.55
+},
+"DMART": {
+"lot": 150,
+"price": 3406.1
+},
+"DRREDDY": {
+"lot": 625,
+"price": 1341.5
+},
+"EICHERMOT": {
+"lot": 100,
+"price": 8385.5
+},
+"ENRIN": {
+"lot": 175,
+"price": 3334.0
+},
+"ETERNAL": {
+"lot": 2425,
+"price": 406.25
+},
+"FEDERALBNK": {
+"lot": 2500,
+"price": 342.85
+},
+"FORCEMOT": {
+"lot": 25,
+"price": 26500.0
+},
+"FORTIS": {
+"lot": 775,
+"price": 907.05
+},
+"GAIL": {
+"lot": 3550,
+"price": 180.74
+},
+"GLENMARK": {
+"lot": 375,
+"price": 3307.5
+},
+"GMRAIRPORT": {
+"lot": 6975,
+"price": 91.98
+},
+"GODFRYPHLP": {
+"lot": 275,
+"price": 1610.0
+},
+"GODREJCP": {
+"lot": 500,
+"price": 852.0
+},
+"GODREJPROP": {
+"lot": 325,
+"price": 1795.6
+},
+"GRASIM": {
+"lot": 250,
+"price": 3118.4
+},
+"GVT&D": {
+"lot": 125,
+"price": 4048.0
+},
+"HAL": {
+"lot": 150,
+"price": 5719.0
+},
+"HAVELLS": {
+"lot": 500,
+"price": 1018.6
+},
+"HCLTECH": {
+"lot": 400,
+"price": 1393.2
+},
+"HDFCAMC": {
+"lot": 300,
+"price": 2628.6
+},
+"HDFCBANK": {
+"lot": 650,
+"price": 859.45
+},
+"HDFCLIFE": {
+"lot": 1100,
+"price": 587.75
+},
+"HEROMOTOCO": {
+"lot": 150,
+"price": 5249.0
+},
+"HINDALCO": {
+"lot": 700,
+"price": 921.8
+},
+"HINDPETRO": {
+"lot": 2025,
+"price": 392.5
+},
+"HINDUNILVR": {
+"lot": 300,
+"price": 2128.0
+},
+"HINDZINC": {
+"lot": 1225,
+"price": 534.9
+},
+"HYUNDAI": {
+"lot": 275,
+"price": 1828.4
+},
+"ICICIBANK": {
+"lot": 700,
+"price": 1630.0
+},
+"ICICIGI": {
+"lot": 325,
+"price": 1658.8
+},
+"ICICILIFE": {
+"lot": 925,
+"price": 447.55
+},
+"IDEA": {
+"lot": 71475,
+"price": 10.82
+},
+"IDFCFIRSTB": {
+"lot": 9275,
+"price": 79.93
+},
+"INDHOTEL": {
+"lot": 1000,
+"price": 879.85
+},
+"INDIANB": {
+"lot": 1000,
+"price": 875.35
+},
+"INDIGO": {
+"lot": 150,
+"price": 5472.0
+},
+"INDUSINDBK": {
+"lot": 700,
+"price": 1026.1
+},
+"INDUSTOWER": {
+"lot": 1700,
+"price": 361.4
+},
+"INFY": {
+"lot": 400,
+"price": 1085.9
+},
+"INOXWIND": {
+"lot": 6400,
+"price": 53.44
+},
+"IOC": {
+"lot": 4875,
+"price": 146.06
+},
+"IRFC": {
+"lot": 5425,
+"price": 77.07
+},
+"ITC": {
+"lot": 1725,
+"price": 298.6
+},
+"JINDALSTEL": {
+"lot": 625,
+"price": 1081.1
+},
+"JIOFIN": {
+"lot": 2350,
+"price": 203.99
+},
+"JSWENERGY": {
+"lot": 1075,
+"price": 477.85
+},
+"JSWSTEEL": {
+"lot": 675,
+"price": 1313.2
+},
+"JUBLFOOD": {
+"lot": 1250,
+"price": 412.0
+},
+"KALYANKJIL": {
+"lot": 1350,
+"price": 720.75
+},
+"KARURVYSYA": {
+"lot": 1550,
+"price": 308.4
+},
+"KAYNES": {
+"lot": 150,
+"price": 2710.0
+},
+"KEI": {
+"lot": 175,
+"price": 3534.4
+},
+"KFINTECH": {
+"lot": 575,
+"price": 968.75
+},
+"KOTAKBANK": {
+"lot": 2000,
+"price": 510.55
+},
+"KPITTECH": {
+"lot": 775,
+"price": 555.35
+},
+"LAURUSLABS": {
+"lot": 425,
+"price": 2914.0
+},
+"LICHSGFIN": {
+"lot": 1000,
+"price": 563.55
+},
+"LICI": {
+"lot": 1400,
+"price": 402.6
+},
+"LODHA": {
+"lot": 625,
+"price": 1218.1
+},
+"LT": {
+"lot": 175,
+"price": 4236.3
+},
+"LTF": {
+"lot": 2250,
+"price": 260.25
+},
+"LTM": {
+"lot": 150,
+"price": 4122.3
+},
+"LUPIN": {
+"lot": 425,
+"price": 2131.3
+},
+"M&M": {
+"lot": 200,
+"price": 3480.0
+},
+"MAHABANK": {
+"lot": 6500,
+"price": 88.6
+},
+"MANAPPURAM": {
+"lot": 3000,
+"price": 264.05
+},
+"MANKIND": {
+"lot": 250,
+"price": 2841.7
+},
+"MARICO": {
+"lot": 1200,
+"price": 950.1
+},
+"MARUTI": {
+"lot": 50,
+"price": 13315.0
+},
+"MAXHEALTH": {
+"lot": 525,
+"price": 1105.4
+},
+"MAZDOCK": {
+"lot": 225,
+"price": 1879.0
+},
+"MCX": {
+"lot": 225,
+"price": 3970.1
+},
+"MFSL": {
+"lot": 400,
+"price": 1405.7
+},
+"MOTHERSON": {
+"lot": 6150,
+"price": 163.87
+},
+"MOTILALOFS": {
+"lot": 775,
+"price": 1297.1
+},
+"MPHASIS": {
+"lot": 275,
+"price": 2318.0
+},
+"MUTHOOTFIN": {
+"lot": 275,
+"price": 2502.7
+},
+"NAM-INDIA": {
+"lot": 625,
+"price": 980.3
+},
+"NATIONALUM": {
+"lot": 1875,
+"price": 292.35
+},
+"NAUKRI": {
+"lot": 550,
+"price": 1190.6
+},
+"NAVINFLUOR": {
+"lot": 75,
+"price": 11993.0
+},
+"NBCC": {
+"lot": 6500,
+"price": 72.47
+},
+"NESTLEIND": {
+"lot": 500,
+"price": 1285.0
+},
+"NHPC": {
+"lot": 6950,
+"price": 76.67
+},
+"NMDC": {
+"lot": 6750,
+"price": 65.22
+},
+"NTPC": {
+"lot": 1500,
+"price": 316.55
+},
+"NYKAA": {
+"lot": 3125,
+"price": 377.9
+},
+"OBEROIRLTY": {
+"lot": 350,
+"price": 1764.4
+},
+"OFSS": {
+"lot": 50,
+"price": 9434.5
+},
+"OIL": {
+"lot": 1400,
+"price": 416.4
+},
+"ONGC": {
+"lot": 2250,
+"price": 215.4
+},
+"PAGEIND": {
+"lot": 20,
+"price": 29210.0
+},
+"PATANJALI": {
+"lot": 1075,
+"price": 298.0
+},
+"PAYTM": {
+"lot": 725,
+"price": 1623.5
+},
+"PERSISTENT": {
+"lot": 125,
+"price": 6064.0
+},
+"PETRONET": {
+"lot": 1900,
+"price": 339.4
+},
+"PFC": {
+"lot": 1300,
+"price": 303.15
+},
+"PGEL": {
+"lot": 950,
+"price": 539.65
+},
+"PHOENIXLTD": {
+"lot": 350,
+"price": 2289.1
+},
+"PIDILITIND": {
+"lot": 500,
+"price": 1592.6
+},
+"PIIND": {
+"lot": 175,
+"price": 1286.4
+},
+"PNB": {
+"lot": 8000,
+"price": 143.33
+},
+"PNBHOUSING": {
+"lot": 650,
+"price": 1095.7
+},
+"POLICYBZR": {
+"lot": 350,
+"price": 1222.1
+},
+"POLYCAB": {
+"lot": 125,
+"price": 7082.0
+},
+"POWERGRID": {
+"lot": 1900,
+"price": 267.05
+},
+"POWERINDIA": {
+"lot": 25,
+"price": 30565.0
+},
+"PREMIERENE": {
+"lot": 650,
+"price": 705.35
+},
+"PRESTIGE": {
+"lot": 450,
+"price": 1667.8
+},
+"RADICO": {
+"lot": 150,
+"price": 4229.7
+},
+"RBLBANK": {
+"lot": 3175,
+"price": 413.75
+},
+"RECLTD": {
+"lot": 1575,
+"price": 280.55
+},
+"RELIANCE": {
+"lot": 500,
+"price": 1227.3
+},
+"RVNL": {
+"lot": 1925,
+"price": 185.15
+},
+"SAGILITY": {
+"lot": 12000,
+"price": 40.54
+},
+"SAIL": {
+"lot": 4700,
+"price": 154.91
+},
+"SBICARD": {
+"lot": 800,
+"price": 544.5
+},
+"SBILIFE": {
+"lot": 375,
+"price": 1745.0
+},
+"SBIN": {
+"lot": 750,
+"price": 1090.5
+},
+"SHREECEM": {
+"lot": 25,
+"price": 21940.0
+},
+"SHRIRAMFIN": {
+"lot": 825,
+"price": 875.2
+},
+"SIEMENS": {
+"lot": 175,
+"price": 3725.3
+},
+"SOLARINDS": {
+"lot": 25,
+"price": 19420.0
+},
+"SONACOMS": {
+"lot": 1225,
+"price": 979.05
+},
+"SRF": {
+"lot": 200,
+"price": 2447.9
+},
+"SUNPHARMA": {
+"lot": 350,
+"price": 2141.4
+},
+"SUPREMEIND": {
+"lot": 175,
+"price": 2892.6
+},
+"SUZLON": {
+"lot": 12700,
+"price": 31.23
+},
+"SWIGGY": {
+"lot": 1825,
+"price": 207.76
+},
+"SYRMA": {
+"lot": 325,
+"price": 1677.2
+},
+"TATACONSUM": {
+"lot": 550,
+"price": 1143.0
+},
+"TATAELXSI": {
+"lot": 125,
+"price": 3784.8
+},
+"TATAPOWER": {
+"lot": 1450,
+"price": 315.05
+},
+"TATASTEEL": {
+"lot": 2750,
+"price": 159.27
+},
+"TCS": {
+"lot": 225,
+"price": 2464.1
+},
+"TECHM": {
+"lot": 1200,
+"price": 896.1
+},
+"TIINDIA": {
+"lot": 200,
+"price": 1996.8
+},
+"TITAN": {
+"lot": 175,
+"price": 4803.3
+},
+"TMPV": {
+"lot": 1600,
+"price": 253.0
+},
+"TORNTPHARM": {
+"lot": 125,
+"price": 5112.5
+},
+"TRENT": {
+"lot": 225,
+"price": 3205.9
+},
+"TVSMOTOR": {
+"lot": 175,
+"price": 4266.6
+},
+"UJJIVANSFB": {
+"lot": 8000,
+"price": 51.77
+},
+"ULTRACEMCO": {
+"lot": 50,
+"price": 11745.0
+},
+"UNIONBANK": {
+"lot": 4425,
+"price": 196.61
+},
+"UNITDSPR": {
+"lot": 400,
+"price": 1336.1
+},
+"UNOMINDA": {
+"lot": 550,
+"price": 1328.1
+},
+"UPL": {
+"lot": 1355,
+"price": 481.3
+},
+"VBL": {
+"lot": 1275,
+"price": 424.5
+},
+"VEDL": {
+"lot": 1150,
+"price": 222.04
+},
+"VMM": {
+"lot": 4850,
+"price": 83.77
+},
+"VOLTAS": {
+"lot": 375,
+"price": 1138.8
+},
+"WAAREEENER": {
+"lot": 175,
+"price": 1929.4
+},
+"WIPRO": {
+"lot": 3000,
+"price": 182.12
+},
+"YESBANK": {
+"lot": 31100,
+"price": 19.09
+},
+"ZYDUSLIFE": {
+"lot": 450,
+"price": 1322.7
+}
+}
+}
