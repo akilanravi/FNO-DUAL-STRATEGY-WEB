@@ -1,14 +1,14 @@
 {
-  "date": "2026-12-29",
+  "date": "2026-12-30",
   "expiry": "2027-01-25",
   "levels": [
-    {"symbol": "SONACOMS", "side": "CE", "level": 1008, "next": 1013, "strike": 1000},
-    {"symbol": "ETERNAL", "side": "CE", "level": 414, "strike": 410},
-    {"symbol": "ICICIBANK", "side": "CE", "level": 1653, "strike": 1650},
-    {"symbol": "MAXHEALTH", "side": "CE", "level": 1121, "next": 1143, "strike": 1120},
-    {"symbol": "DRREDDY", "side": "CE", "level": 1366, "strike": 1360},
-    {"symbol": "DRREDDY", "side": "PE", "level": 1334, "strike": 1340},
-    {"symbol": "SHRIRAMFIN", "side": "PE", "level": 857, "next": 854, "strike": 860},
-    {"symbol": "MCX", "side": "PE", "level": 3820, "strike": 3800}
+    {"symbol": "LAURUSLABS", "side": "CE", "level": 2873, "next": 2931, "strike": 2880},
+    {"symbol": "TRENT", "side": "CE", "level": 3264, "strike": 3250},
+    {"symbol": "DIVISLAB", "side": "CE", "level": 13280, "strike": 13300},
+    {"symbol": "KALYANKJIL", "side": "CE", "level": 727.5, "next": 734, "strike": 720},
+    {"symbol": "SBIN", "side": "PE", "level": 1078, "next": 1062, "strike": 1080},
+    {"symbol": "BEL", "side": "PE", "level": 397.8, "strike": 400},
+    {"symbol": "HINDALCO", "side": "PE", "level": 900, "next": 891, "strike": 900},
+    {"symbol": "SHRIRAMFIN", "side": "PE", "level": 846.9, "strike": 860}
   ]
 }
