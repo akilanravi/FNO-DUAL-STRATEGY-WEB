@@ -13,10 +13,10 @@
    "alerts": [
     "1:2 RR reached - consider booking profit",
     "1:3 RR reached",
-    "Near Daily BC - book partial"
+    "Near Prev-month S1 - book partial"
    ],
-   "price": 139.25,
-   "pnl_pct": 1.5,
+   "price": 139.01,
+   "pnl_pct": 1.67,
    "days": 3
   },
   {
@@ -33,9 +33,9 @@
     "1:2 RR reached - consider booking profit",
     "1:3 RR reached"
    ],
-   "price": 1591.3,
-   "pnl_pct": 0.64,
-   "days": 1
+   "price": 1590.1,
+   "pnl_pct": 0.71,
+   "days": 2
   }
  ],
  "closed": [
