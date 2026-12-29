@@ -13,11 +13,11 @@
    "alerts": [
     "1:2 RR reached - consider booking profit",
     "1:3 RR reached",
-    "Near Prev-month S1 - book partial"
+    "Near Daily LOW - book partial"
    ],
-   "price": 139.01,
-   "pnl_pct": 1.67,
-   "days": 3
+   "price": 138.84,
+   "pnl_pct": 1.79,
+   "days": 1
   },
   {
    "symbol": "COLPAL",
@@ -33,8 +33,8 @@
     "1:2 RR reached - consider booking profit",
     "1:3 RR reached"
    ],
-   "price": 1590.1,
-   "pnl_pct": 0.71,
+   "price": 1589.8,
+   "pnl_pct": 0.73,
    "days": 2
   }
  ],
