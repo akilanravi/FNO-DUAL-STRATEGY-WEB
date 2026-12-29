@@ -12,11 +12,10 @@
    "grade": "B",
    "alerts": [
     "1:2 RR reached - consider booking profit",
-    "1:3 RR reached",
-    "Near Daily S1 - book partial"
+    "1:3 RR reached"
    ],
-   "price": 137.8,
-   "pnl_pct": 2.53,
+   "price": 137.53,
+   "pnl_pct": 2.72,
    "days": 3
   },
   {
@@ -33,8 +32,8 @@
     "1:2 RR reached - consider booking profit",
     "1:3 RR reached"
    ],
-   "price": 1586.0,
-   "pnl_pct": 0.97,
+   "price": 1587.0,
+   "pnl_pct": 0.91,
    "days": 2
   }
  ],
