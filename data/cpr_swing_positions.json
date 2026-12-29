@@ -12,11 +12,10 @@
    "grade": "B",
    "alerts": [
     "1:2 RR reached - consider booking profit",
-    "1:3 RR reached",
-    "Near Daily PIVOT - book partial"
+    "Near Daily TC - book partial"
    ],
-   "price": 139.38,
-   "pnl_pct": 1.41,
+   "price": 139.52,
+   "pnl_pct": 1.31,
    "days": 3
   },
   {
@@ -30,10 +29,10 @@
    "opened": "2026-12-28 14:20",
    "grade": "A",
    "alerts": [
-    "Near Daily LOW - book partial"
+    "Near Weekly LOW - book partial"
    ],
-   "price": 1596.7,
-   "pnl_pct": 0.3,
+   "price": 1595.6,
+   "pnl_pct": 0.37,
    "days": 2
   }
  ],
