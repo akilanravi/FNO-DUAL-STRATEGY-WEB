@@ -9,7 +9,7 @@ import pandas as pd, pytz, requests
 
 IST = pytz.timezone("Asia/Kolkata")
 BASE = "https://api.dhan.co/v2"
-POLL_SEC = 3                       # Dhan allows 1 quote request per second for the whole account; other workflows use it too
+POLL_SEC = 5                       # Dhan allows 1 quote request per second for the whole account; other workflows use it too
 HDR = {"Content-Type": "application/json", "access-token": os.environ.get("DHAN_ACCESS_TOKEN", "").strip(), "client-id": os.environ.get("DHAN_CLIENT_ID", "").strip()}
 
 
