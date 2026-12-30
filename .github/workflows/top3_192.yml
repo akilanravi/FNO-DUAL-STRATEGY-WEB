@@ -1,9 +1,11 @@
-name: Top 3 of 192 strategies (5 years, 1-minute exits)
+name: Dhan 1-minute candles (5 years)
 on:
   push:
     branches: [top3-192-test]
+    paths: [dl.py, .github/workflows/top3_192.yml]
 permissions:
   contents: write
+concurrency: dhan-1m-download
 jobs:
   run:
     runs-on: ubuntu-latest
@@ -13,26 +15,21 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-      - run: pip install -q numpy pandas numba pyarrow requests
+      - run: pip install -q numpy pandas pyarrow requests
       - name: Download 1-minute candles from Dhan
         env:
           DHAN_ACCESS_TOKEN: ${{ secrets.DHAN_ACCESS_TOKEN }}
           DHAN_CLIENT_ID: ${{ secrets.DHAN_CLIENT_ID }}
         shell: bash
-        run: python -u dl.py 2>&1 | tee results/download_log.txt
-      - name: Save progress
+        run: python -u dl.py 2>&1 | tee results/download_log.txt; cp files.json c1/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: candles-1m
+          path: c1/
+          compression-level: 0
+          retention-days: 3
+      - name: Save the log
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add results && git commit -q -m "download log [skip ci]" && git push origin HEAD:top3-192-test || true
-      - name: Backtest
-        shell: bash
-        run: |
-          if [ -f ok1 ]; then python -u bt.py --cache c1 --files files.json --base 1 --out results 2>&1 | tee results/log.txt; python look.py results | tee results/summary.txt
-          else echo "no 1-minute data" | tee results/log.txt; fi
-      - name: Save results on this branch only
-        if: always()
-        run: |
-          git add results; git diff --staged --quiet && exit 0
-          git commit -q -m "192-strategy results [skip ci]"
-          for i in 1 2 3; do git push origin HEAD:top3-192-test && exit 0; git pull --rebase origin top3-192-test; sleep 5; done; exit 1
+          git add results && git commit -q -m "download log [skip ci]" && git pull -q --rebase origin top3-192-test && git push origin HEAD:top3-192-test
