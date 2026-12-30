@@ -1,0 +1,20 @@
+name: Strategy board - 5 years of trades
+on:
+  workflow_dispatch:
+  push: { branches: [five] }
+permissions: { contents: write }
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11", cache: pip }
+      - run: pip install -q -r requirements.txt pyarrow numba scikit-learn yfinance lxml openpyxl
+      - uses: actions/cache/restore@v4
+        with: { path: cache_5y, key: candles-5y-none, restore-keys: candles-5y-, fail-on-cache-miss: true }
+      - run: python -u -W ignore research/board_5y.py --cache cache_5y
+      - run: |
+          git config user.name "github-actions[bot]"; git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add docs/board && git commit -qm "5 years of trades [skip ci]" && git push origin HEAD:five
