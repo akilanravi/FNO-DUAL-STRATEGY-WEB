@@ -1,0 +1,12 @@
+name: Dhan limits probe (one-off)
+on: { push: { branches: [lim] } }
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11", cache: pip }
+      - run: pip install -q -r requirements.txt pyarrow
+      - env: { DHAN_CLIENT_ID: "${{ secrets.DHAN_CLIENT_ID }}", DHAN_ACCESS_TOKEN: "${{ secrets.DHAN_ACCESS_TOKEN }}" }
+        run: python -u probe_lim.py
