@@ -106,3 +106,22 @@ def attach(day, rows, budget=70):
                 if p: r[14] = float(p)
                 r[15] = net(r[1], r[12], r[13], r[14])
     print(f"[OPT] {day}: {len(todo)} rows to price, {used} requests, {sum(len(r) >= 18 for r in rows)} of {len(rows)} done", flush=True); return rows
+
+
+def atm(px, now):
+    """docs/board/atm.json: ATM strike, lot, CE and PE premium of every stock and index. px: {stock: price now}
+    Of the 5 strikes nearest to the price it takes the nearest one whose CE and PE prices agree with each other (put-call parity within 1.5%);
+    a strike that nobody trades keeps an old price and would show a wrong premium."""
+    import json
+    from pathlib import Path
+    need = str(now.date() + timedelta(days=3)); C = {}; q = {}
+    for s, p in px.items():
+        m = next((x for x in master().get(s, []) if x[0] >= need), None)
+        if m and p: C[s] = (m, sorted((k for k, t in m[2] if t == "CE" and (k, "PE") in m[2]), key=lambda k: abs(k - p))[:5])
+    ids = [int(m[2][(k, t)]) for m, K in C.values() for k in K for t in ("CE", "PE")]
+    for i in range(0, len(ids), 900): time.sleep(1.1 if i else 0); q.update(((_post("/marketfeed/ltp", {"NSE_FNO": ids[i:i + 900]}) or {}).get("data") or {}).get("NSE_FNO") or {})
+    f = lambda i: float((q.get(str(i)) or {}).get("last_price") or 0) or None; rows = {}
+    for s, (m, K) in C.items():
+        z = [(k, f(m[2][(k, "CE")]), f(m[2][(k, "PE")])) for k in K]; good = [x for x in z if x[1] and x[2] and abs(x[1] - x[2] - (px[s] - x[0])) <= .015 * px[s]]; x = (good or [(K[0], None, None)])[0]; rows[s] = [x[0], m[1], x[1], x[0], x[2], m[0]]
+    if sum(r[2] is not None for r in rows.values()) < 50: print("[OPT] ATM prices not updated"); return
+    Path("docs/board/atm.json").write_text(json.dumps(dict(updated_ist=now.strftime("%Y-%m-%d %H:%M"), cols="ce_strike lot ce pe_strike pe expiry".split(), rows=rows), separators=(",", ":"))); print(f"[OPT] ATM prices of {len(rows)} stocks, no fair price for {[s for s, r in rows.items() if r[2] is None]}", flush=True)

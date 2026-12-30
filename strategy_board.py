@@ -178,11 +178,24 @@ def live(frames, now, start=None):
     print(f"[BOARD] order flow: {sum(r['k'] == 'flow' and r['date'] == today for r in sig.values())} entries today, {len(wait)} waiting", flush=True)
 
 
+def signal_options():
+    """live.json: the ATM option bought at each signal, taken from the priced day files"""
+    J = _load("board/live.json"); D = {}
+    for r in J.get("signals", []):
+        if r["date"] not in D: D[r["date"]] = {tuple(x[:4]): x for x in _load(f"board/{r['date']}.json").get("rows", [])}
+        x = D[r["date"]].get((r["k"], r["s"], r["side"], r["time"][:4] + ("0" if r["time"][4] < "5" else "5")))
+        if x and len(x) >= 18 and x[13]: r["atm"] = [x[11], x[12], x[13], x[16]]
+    if J: (OUT / "live.json").write_text(json.dumps(J, separators=(",", ":")))
+
+
 def update(frames, now, budget=70):
     """Called by the live engine after every scan; frames = {stock: newest candles}. Also finishes earlier days that still have open trades."""
     today = now.strftime("%Y-%m-%d"); candles = {}
     try: live(frames, now)
     except Exception as x: print(f"[BOARD] order flow entries not updated: {x!r}")
+    try:
+        import option_premium; option_premium.atm({s: float(d["close"].iloc[-1]) for s, d in frames.items() if d is not None and len(d)}, now)
+    except Exception as x: print(f"[BOARD] ATM prices not updated: {x!r}")
     want = [today] + [d for d, a in _load("board/index.json").get("days", {}).items() if d != today and (any(x[4] + x[5] for x in a.values()) or d >= (now - timedelta(days=4)).strftime("%Y-%m-%d"))]
     for day in want:
         old = _load(f"board/{day}.json").get("rows", []); keys = signals(day)
@@ -193,6 +206,7 @@ def update(frames, now, budget=70):
         try: import option_premium; option_premium.attach(day, rows, budget)
         except Exception as x: print(f"[BOARD] option prices not updated: {x!r}")
         save(day, rows, now); print(f"[BOARD] {day}: {len(rows)} trades, {sum(r[7] == 'NODATA' for r in rows)} without candles", flush=True)
+    signal_options()
 
 
 def backfill(days_back):
