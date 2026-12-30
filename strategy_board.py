@@ -116,7 +116,7 @@ def totals(rows):
         x = a.setdefault(r[0], [0, 0, 0, 0, 0, 0, 0.0, 0, 0.0, 0, 0.0, 0, 0.0, 0, 0, 0, 0.0, 0.0]); x[0] += 1; x[{"TARGET": 1, "STOP": 2, "EOD": 3, "OPEN": 4}.get(r[7], 5)] += 1; x[6] += r[10]
         if r[2] == "CE": x[7] += 1; x[8] += r[10]
         if len(r) >= 21 and r[13] and r[14] and r[16] in "RL": x[9] += 1; x[10] += (r[14] - r[13]) * r[12]; x[11] += r[15]; x[12] += r[13] * r[12]; x[13] += r[15] * (r[2] == "CE"); x[14] += r[15] > 0; x[16] += r[18]; x[17] += r[18] * (r[2] == "CE")
-        elif len(r) >= 21 and r[16] == "N": x[15] += 1
+        elif len(r) >= 21 and r[16] in "NX": x[15] += 1
     return {k: [*x[:6], round(x[6], 3), x[7], round(x[8], 3), x[9], round(x[10]), round(x[11]), round(x[12]), round(x[13]), x[14], x[15], round(x[16]), round(x[17])] for k, x in a.items()}
 
 

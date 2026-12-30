@@ -14,7 +14,7 @@ import requests
 import strategy_board as B, option_premium as P
 
 _L = threading.Lock(); _T = [0.0]; CALLS = Counter(); UP = {}; STOCK = {}; LOCKS = {}
-GAP, THREADS = .23, 4
+GAP, THREADS = [.3], 3          # seconds between requests: slower after every refusal, slowly faster again
 
 
 class TokenDead(Exception): pass
@@ -22,15 +22,16 @@ class TokenDead(Exception): pass
 
 def post(path, body):
     import scanner_engine_time_filtered as eng
-    for k in range(7):
-        with _L: w = max(_T[0] - time.time(), 0); _T[0] = max(_T[0], time.time()) + GAP
+    for k in range(10):
+        with _L: w = max(_T[0] - time.time(), 0); _T[0] = max(_T[0], time.time()) + GAP[0]
         time.sleep(w)
         try: r = requests.post(f"{eng.DHAN_BASE_URL}{path}", headers={**eng.dhan_headers(), "client-id": eng.DHAN_CLIENT_ID}, json=body, timeout=30)
         except requests.RequestException: CALLS["net"] += 1; time.sleep(2); continue
         CALLS[r.status_code] += 1
-        if r.status_code == 200: return r.json()
+        if r.status_code == 200:
+            GAP[0] = max(.27, GAP[0] * .998); return r.json()
         if r.status_code == 429 or "DH-904" in r.text:
-            with _L: _T[0] = max(_T[0], time.time() + 2 + 2 * k)
+            with _L: GAP[0] = min(1.5, GAP[0] * 1.08); _T[0] = max(_T[0], time.time() + 1 + k)
             continue
         if r.status_code in (401, 403) or "DH-901" in r.text or "Token" in r.text: raise TokenDead(r.text[:200])
         if "DH-907" in r.text: return {}                                  # Dhan has no data for this request
@@ -97,7 +98,7 @@ def group(job):
         left, want = [], Counter()
         for dy, r in miss:
             at = A.get(dy, {}); t = B.MIN(r[3]); near = next((m for m in range(t, t - 6, -1) if m in at), None) or next((m for m in range(t, t + 5) if m in at), None)
-            if near is None: out.append((r, [None, 0, None, None, 0, "N", exp, 0, "", ""])); continue
+            if near is None: out.append((r, [None, 0, None, None, 0, "N" if at else "X", exp, 0, "", ""])); continue          # X: Dhan has no prices of this option
             k = at[near][2]; f = P.fill(M[(dy, k)], r, S.get(dy)); sp = at[near][3] / r[4] if at[near][3] else 1; lot = round(lot0 / sp) if abs(sp - 1) > .2 else lot0          # the stock was split later: same contract value
             gap = needed(r, f) - set(M[(dy, k)]); up = [m for m in gap if m in at and at[m][2] < k]; dn = [m for m in gap if m in at and at[m][2] > k]
             if gap and (up or dn) and len(done) < 4: left.append((dy, r)); want["ATM+1" if bool(up) == UP.get(side, True) else "ATM-1"] += 1; continue
@@ -173,7 +174,7 @@ def main(minutes, since=None, to=None, only=None, do_push=False, audit=None):
             if z is None: n["no answer"] += 1; continue
             for r, f in z: r[11:] = f; n[f[5]] += 1
         for x in pair: wr(x, F[x]); ch.add(x)
-        print(f"[HIST] {pair} real {sum(len(r) >= 21 and r[16] == 'R' for x in pair for r in F[x])} no trade {sum(len(r) >= 21 and r[16] == 'N' for x in pair for r in F[x])} of {sum(map(len, F.values()))}, {dict(CALLS)}, {time.time() - t0:.0f}s", flush=True)
+        print(f"[HIST] {pair} real {sum(len(r) >= 21 and r[16] == 'R' for x in pair for r in F[x])} no trade {sum(len(r) >= 21 and r[16] == 'N' for x in pair for r in F[x])} of {sum(map(len, F.values()))}, {dict(CALLS)}, gap {GAP[0]:.2f}, {time.time() - t0:.0f}s", flush=True)
     print("[HIST] done", dict(n), dict(CALLS), "oldest", min(used) if used else "-", flush=True)
     if do_push and ch: push(sorted(ch))
     if not do_push: B.reindex()

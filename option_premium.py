@@ -8,7 +8,7 @@ Prices come from 1-minute candles and only minutes with real trades (volume > 0)
   the stock reached target or stop before anyone traded the option = no price
   no trade in those minutes = no price ("N"); nothing is guessed.
 Net = (sell - buy) x lot - charges(). The bid/ask spread is NOT in net; its usual cost is kept beside it, so the page can switch it on.
-A board row gets 10 more fields: strike, lot, buy, sell (now, while open), net rupees, kind, expiry, usual spread cost, buy minute, sell minute.   kind: R real, L real and still open, N no real price, E old estimate (never counted)"""
+A board row gets 10 more fields: strike, lot, buy, sell (now, while open), net rupees, kind, expiry, usual spread cost, buy minute, sell minute.   kind: R real, L real and still open, N nobody traded it, X Dhan has no prices"""
 from __future__ import annotations
 import io, time
 from datetime import date, datetime, timedelta, timezone
