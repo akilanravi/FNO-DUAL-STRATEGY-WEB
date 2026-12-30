@@ -1,0 +1,17 @@
+name: CPR Swing on real option prices (one-off)
+on: { push: { branches: [swing], paths: [".github/workflows/swing_real.yml"] } }
+permissions: { contents: write }
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+      - run: pip install -q -r requirements.txt pyarrow numba
+      - env: { DHAN_CLIENT_ID: "${{ secrets.DHAN_CLIENT_ID }}", DHAN_ACCESS_TOKEN: "${{ secrets.DHAN_ACCESS_TOKEN }}" }
+        run: python -u research/cpr_swing_real.py && python -u option_history.py --minutes 60 --only cpr_swing
+      - run: |
+          git config user.name "github-actions[bot]"; git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add docs/board && git commit -qm "chore: CPR Swing on real option prices [skip ci]" && git pull -q --rebase origin swing && git push origin HEAD:swing
