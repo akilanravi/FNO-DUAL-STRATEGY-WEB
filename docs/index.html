@@ -66,7 +66,7 @@ details{margin-top:22px;background:var(--box);border:1px solid var(--ln);padding
 .bar{display:grid;grid-template-columns:1fr 1fr;gap:8px}.bar .seg{grid-column:1/-1}.seg button{flex:1;padding:0 4px;white-space:nowrap;font-size:.95rem}.bar label,.bar select,.bar input{min-width:0;width:100%}.sum{grid-template-columns:repeat(3,minmax(0,1fr))}.sum div{padding:8px}.sum b{font-size:1.15rem}
 .tr .r{padding:2px 6px;white-space:normal;overflow-wrap:anywhere}.tr td{overflow-wrap:anywhere;min-width:0}.tr td:last-child:not(:first-child){grid-column:1/-1}.tr td:first-child{font-size:1rem;overflow-wrap:normal}.tr tr{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr) minmax(0,1fr)}.sum div:nth-child(5):last-child{grid-column:span 2}.bar .seg{order:-2}.bar label:has(#dt),.bar h2{grid-column:1/-1;order:-1;min-width:0}}
 .spw{display:flex;align-items:center;gap:8px;font-size:.9rem;color:var(--mu)}.spw .seg{color:var(--ink)}
-@media(max-width:620px){.spw{grid-column:1/-1;order:-2;justify-content:space-between}.bar .spw .seg{flex:0 1 62%;order:0}}
+@media(max-width:620px){.spw{grid-column:1/-1;order:-2;justify-content:space-between}.seg:has(.q){display:grid;grid-template-columns:repeat(4,1fr)}.seg:has(.q) button:nth-child(n+5){border-top:1px solid var(--ln)}.bar .spw .seg{flex:0 1 62%;order:0}}
 </style>
 </head>
 <body><div class="w">
@@ -82,7 +82,8 @@ details{margin-top:22px;background:var(--box);border:1px solid var(--ln);padding
 <p><b>Bid/ask spread</b> is an estimate of what you lose because you buy at the seller's price and sell at the buyer's price. It is off at first. Switch it on at the top to see its effect.</p>
 <p>All premiums are real trades from Dhan. Nothing is estimated from a formula. For expiries that are over, Dhan gives the prices in a different data feed, which is slightly less exact.</p>
 <p><b>Order Flow</b> enters when all 4 flow checks agree, the score is 85 or more, price is within 0.5% of the zone and the target is at least as far as the stop. <b>70% Strong</b> enters when 8 of 11 votes agree.</p>
-<p>Results up to 21 December 2026 replay the same rules on past candles. From 22 December they are the signals this site showed, except Order Flow and 70% Strong, which are replayed up to 30 December. Top3 has no trades on 21 December, and CPR Final has none from 21 to 24 December. Candle patterns start on 22 December. Rules that were tuned on this same year can look better here than they will in future.</p>
+<p>Results up to 21 December 2026 replay each strategy's own code on past candles, up to 5 years back. From 22 December they are the signals this site showed, except Order Flow and 70% Strong, which are replayed up to 30 December.</p>
+<p><b>What the 5 years cannot show:</b> only stocks that are in F&amp;O today are tested. Top3 and other rules were tuned on these same years, so their past looks better than their future will. CPR Swing and Strategy 3 come from tests that already limit positions and capital, so they have fewer trades than their live lists, and Strategy 3 has long gaps.</p>
 <p>The same stock can appear in more than one strategy, so "All strategies" adds those trades more than once.</p></details>
 <details><summary>What was merged or removed</summary>
 <p>Strategy 1 is merged into Strategy 2: 96% of Strategy 2's trades were also Strategy 1 trades. Trend ride is removed: every trade was already a Strategy 2 trade. The S2 Good Stocks, All Entries, CPR mix and GitHub Signals tabs repeated the same trades.</p>
@@ -111,7 +112,7 @@ const months=()=>[...new Set(D.map(d=>d.slice(0,7)))];
 const back=(l,n)=>`${+l.slice(0,4)-n}${l.slice(4)}`,yrs=()=>{const l=D[D.length-1],o=[["y1","1 year"]];for(let n=2;n<=5;n++)if(new Date(l)-new Date(D[0])>(n-1+.1)*365.25*864e5)o.push(["y"+n,n+" years"]);return o},isY=()=>S.per[0]==="y";
 function span(){const l=D[D.length-1];return S.per==="day"?[l]:S.per==="week"?D.slice(-5):S.per==="month"?D.filter(d=>d.slice(0,7)===l.slice(0,7)):D.filter(d=>d>back(l,+S.per.slice(1)||1))}
 const ready=ds=>{if(S.mode!=="opt")return"";const a=add(ds,""),n=a.n-a.x,m=a.k+a.none;return m>=n?"":`<div class="msg sm" style="margin:0 0 12px"><b>Real option prices are ready for ${m.toLocaleString("en-IN")} of ${n.toLocaleString("en-IN")} trades in this view.</b> The P&amp;L counts only those. The rest are loading from Dhan, newest day first.</div>`};
-const seg=(k,o)=>`<div class="seg" role="group">${o.map(([v,t])=>`<button data-k="${k}" data-x="${v}" aria-pressed="${String(S[k])===String(v)}">${t}</button>`).join("")}</div>`;
+const seg=(k,o)=>`<div class="seg" role="group">${o.map(([v,t],i,a)=>`<button${a.length>5?' class="q"':""} data-k="${k}" data-x="${v}" aria-pressed="${String(S[k])===String(v)}">${t}</button>`).join("")}</div>`;
 const pick=(k,l,o)=>`<label>${l}<select data-k="${k}">${o.map(([v,t])=>`<option value="${v}"${String(S[k])===String(v)?" selected":""}>${E(t)}</option>`).join("")}</select></label>`;
 const cost=()=>S.mode==="opt"?pick("cost","Brokerage and taxes",[[80,"Included"],[0,"Not included"]]):pick("cost","Charges per trade",[[0,"No charges"],[80,"₹80, stock intraday"],[150,"₹150, higher cost"]]);
 const names=()=>[["","All strategies"],...I.strategies.map(s=>[s.id,s.name])];
@@ -213,5 +214,5 @@ document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)r
  else if(x.day){S.v="e";S.date=x.day;S.st=S.cst;S.side=S.res=S.q="";scrollTo(0,0)}else if(x.m){S.cal="d";S.mon=x.m}else if(x.y)S.cal="m";else return;draw()});
 document.addEventListener("change",e=>{const x=e.target;if(x.dataset.k){MO={};S[x.dataset.k]=x.dataset.k==="cost"?+x.value:x.value;x.blur();draw()}else if(x.id==="dt"&&x.value){const p=D.filter(d=>d<=x.value);S.date=p[p.length-1]||D[0];x.blur();draw()}});
 let tm;document.addEventListener("input",e=>{const id=e.target.id;if(id!=="q"&&id!=="tq")return;clearTimeout(tm);tm=setTimeout(async()=>{S[id]=$(id).value;await draw();const q=$(id);q.focus();q.setSelectionRange(q.value.length,q.value.length)},250)});
-if(!"tlsec".includes(S.v)||!S.v)S.v="t";if(S.per==="all")S.per="y1";if("tl".includes(S.v))draw();get();setInterval(get,60000);
+if(!"tlsec".includes(S.v)||!S.v)S.v="t";if(S.per==="all")S.per="y1";if("tl".includes(S.v))draw();get();let mins=0;setInterval(()=>{if(document.hidden)return;if(++mins%5===0||!I)get();else if("tl".includes(S.v)&&!/^(INPUT|SELECT)$/.test(document.activeElement.tagName))draw()},60000);
 </script></body></html>

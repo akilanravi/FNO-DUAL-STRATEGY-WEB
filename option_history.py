@@ -9,6 +9,7 @@ from bisect import bisect_left
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date, datetime, timedelta
+from pathlib import Path
 import requests
 import strategy_board as B, option_premium as P
 
@@ -108,28 +109,48 @@ def group(job):
         done.add(nxt[0]); miss = left
 
 
-def push(msg):
-    g = lambda *a: subprocess.run(["git", *a], capture_output=True, text=True)
-    g("add", "docs/board"); 
-    if g("diff", "--cached", "--quiet").returncode == 0: return
-    g("commit", "-qm", msg)
-    for _ in range(4):
-        g("pull", "-q", "--rebase", "-X", "theirs", "origin", "main")
-        if g("push", "origin", "HEAD:main").returncode == 0: print("[GIT] pushed", flush=True); return
-        time.sleep(8)
-    print("[GIT] push failed", flush=True)
+def push(days):
+    """saves the finished days on main; the totals are rebuilt after the pull, so nothing written meanwhile gets lost"""
+    def g(*a):
+        r = subprocess.run(["git", *a], capture_output=True, text=True)
+        if r.returncode and a[0] not in ("diff",): print("[GIT]", a[0], (r.stderr or r.stdout)[-300:].strip(), flush=True)
+        return r.returncode == 0
+    keep = {d: (B.OUT / f"{d}.json").read_text() for d in days}
+    for _ in range(6):
+        if g("fetch", "-q", "origin", "main") and g("reset", "-q", "--hard", "origin/main"):
+            for d, x in keep.items(): (B.OUT / f"{d}.json").write_text(x)
+            B.reindex(); g("add", "docs/board")
+            if g("diff", "--cached", "--quiet"): return
+            g("commit", "-qm", "chore: real option prices for past days [skip ci]")
+            if g("push", "origin", "HEAD:main"): print(f"[GIT] saved {len(keep)} days", flush=True); return
+        time.sleep(10)
+    print("[GIT] could not save", flush=True)
+
+
+def extras():
+    """trades that were missing on days of the past year (research/board_5y.py) join their day once"""
+    f = Path("research/board_extra.json"); out = []
+    if not f.exists(): return out
+    for d, X in json.loads(f.read_text()).items():
+        p = B.OUT / f"{d}.json"; R = json.loads(p.read_text())["rows"]; have = {tuple(r[:4]) for r in R}; new = [r for r in X if tuple(r[:4]) not in have]
+        if new: p.write_text(json.dumps(dict(date=d, rows=sorted(R + new, key=lambda r: (r[3], r[1], r[0]), reverse=True)), separators=(",", ":"))); out.append(d)
+    return out
 
 
 def main(minutes, since=None, to=None, only=None, do_push=False, audit=None):
     import scanner_engine_time_filtered as eng
+    now = datetime.now(P.IST); stop = now.replace(hour=8, minute=25, second=0)          # never while the live scanners need Dhan
+    if now.weekday() < 5 and 505 <= now.hour * 60 + now.minute < 945 and not audit: print("[HIST] market hours: not started"); return
+    stop = next(x for x in (stop + timedelta(days=k) for k in range(5)) if x > now and x.weekday() < 5); minutes = min(minutes, (stop - now).total_seconds() / 60)
     t0 = tp = time.time(); inst = eng.load_dhan_instrument_map(eng.WATCHLIST); days = sorted(f.stem for f in B.OUT.glob("20*.json")); ex = expiries(days); today = str(datetime.now(P.IST).date()); con = P.master(); n = Counter(); dead = ""
     buy = lambda d: next(x for x in ex if x >= str(date.fromisoformat(d) + timedelta(days=3))); code = lambda d: [x for x in ex if x >= d].index(buy(d)) + 1
     listed = {v[0][0] for v in con.values()}; first = min(listed) if listed else "9999"
     rd = lambda d: json.loads((B.OUT / f"{d}.json").read_text())["rows"]; wr = lambda d, R: (B.OUT / f"{d}.json").write_text(json.dumps(dict(date=d, rows=R), separators=(",", ":")))
     need = lambda r: r[7] in ("TARGET", "STOP", "EOD") and len(r) < 21 and (not only or r[0] == only); todo = [d for d in reversed(days) if (not since or d >= since) and (not to or d <= to) and d <= today]
     if audit: return check(audit, inst, buy(audit), code(audit), rd(audit))
-    used = set()
+    used = set(); ch = set(extras()); print("[HIST] days with added trades", len(ch), flush=True)
     for d in todo:
+        if do_push and time.time() - tp > 900 and ch: push(sorted(ch)); ch = set(); tp = time.time()
         if d in used: continue
         if time.time() - t0 > minutes * 60: break
         if buy(d) >= first:                                            # the contract is still listed
@@ -137,7 +158,7 @@ def main(minutes, since=None, to=None, only=None, do_push=False, audit=None):
             if any(need(r) for r in R):
                 try: post("/marketfeed/ltp", {"IDX_I": [13]})              # is the token alive?
                 except TokenDead as x: dead = str(x); break
-                P.attach(d, R, 9999); wr(d, R); n["direct"] += sum(len(r) >= 21 for r in R)
+                P.attach(d, R, 9999); wr(d, R); ch.add(d); n["direct"] += sum(len(r) >= 21 for r in R)
             used.add(d); continue
         prev = str(date.fromisoformat(d) - timedelta(days=1)); pair = [prev, d] if prev in days and prev in todo and code(prev) == code(d) and buy(prev) == buy(d) else [d]; used |= set(pair); F = {x: rd(x) for x in pair}; G = {}
         for x in pair:
@@ -151,11 +172,11 @@ def main(minutes, since=None, to=None, only=None, do_push=False, audit=None):
         for z in res:
             if z is None: n["no answer"] += 1; continue
             for r, f in z: r[11:] = f; n[f[5]] += 1
-        for x in pair: wr(x, F[x])
+        for x in pair: wr(x, F[x]); ch.add(x)
         print(f"[HIST] {pair} real {sum(len(r) >= 21 and r[16] == 'R' for x in pair for r in F[x])} no trade {sum(len(r) >= 21 and r[16] == 'N' for x in pair for r in F[x])} of {sum(map(len, F.values()))}, {dict(CALLS)}, {time.time() - t0:.0f}s", flush=True)
-        if do_push and time.time() - tp > 2400: B.reindex(); push("chore: real option prices for past days [skip ci]"); tp = time.time()
-    B.reindex(); print("[HIST] done", dict(n), dict(CALLS), "oldest", min(used) if used else "-", flush=True)
-    if do_push: push("chore: real option prices for past days [skip ci]")
+    print("[HIST] done", dict(n), dict(CALLS), "oldest", min(used) if used else "-", flush=True)
+    if do_push and ch: push(sorted(ch))
+    if not do_push: B.reindex()
     if dead: raise SystemExit("[HIST] STOPPED: the Dhan token is not valid any more. Renew DHAN_ACCESS_TOKEN and start again; finished days are kept. " + dead)
 
 
