@@ -30,6 +30,9 @@ STRATS = {
     "s3": ("Strategy 3 (SMC)", "Fair value gap or order block; paper trades only"),
     "cpr_final": ("CPR Final", "Weekly and daily CPR, with the stock's sector index"),
     "cpr_fade": ("CPR range fade", "Fades the edge of a wide CPR"),
+    "cpr_swing": ("CPR Swing", "Weekly and daily CPR agree, then a 5-minute breakout and retest"),
+    "flow": ("Order Flow", "Flow checks agree and price is back at the zone"),
+    "strong": ("70% Strong", "8 or more of the 11 votes give the same side"),
 }
 MIN = lambda t: int(t[:2]) * 60 + int(t[3:5])
 HM = lambda m: f"{m // 60:02d}:{m % 60:02d}"
@@ -60,6 +63,9 @@ def signals(day):
         if r["date"] == day: add("candle", r["symbol"], r["side"], r["time"], r["entry"])
     for r in _load("cpr_final_live.json").get("signals", []):
         if r["time"][:10] == day: add("cpr_final", r["symbol"], r["side"], r["time"][11:16], r["entry"])
+    for r in _load("cpr_swing_scanner.json").get("history", {}).get(day, {}).get("signals", []): add("cpr_swing", r["symbol"], r["direction"], r["time"][:4] + ("0" if r["time"][4] < "5" else "5"), r["entry"])
+    for r in _load("board/live.json").get("signals", []):
+        if r["date"] == day and r["k"] in ("flow", "strong"): add(r["k"], r["s"], r["side"], r["time"], r["entry"])
     C = _load("cpr_strategy_live.json")
     if C.get("date") == day:
         for r in C["rows"]: add("cpr_fade", r["symbol"], r["side"], r["entry_time"], r["entry"])
@@ -90,24 +96,27 @@ def replay(bars, side, t, e, over):
 
 def score(keys, candles, day, now, old=()):
     """-> rows [strategy, stock, side, entry time, entry, target, stop, result, exit time, exit price, move %]; a finished result never changes."""
-    done = {tuple(r[:4]): r for r in old if r[7] in ("TARGET", "STOP", "EOD")}; over = day < now.strftime("%Y-%m-%d") or now.hour * 60 + now.minute >= 930; rows = []
+    was = {tuple(r[:4]): r for r in old}; done = {tuple(r[:4]): r for r in old if r[7] in ("TARGET", "STOP", "EOD")}; over = day < now.strftime("%Y-%m-%d") or now.hour * 60 + now.minute >= 930; rows = []
     for k, e in {**{tuple(r[:4]): r[4] for r in old}, **keys}.items():          # a signal once shown stays on the board
         if k in done and abs(done[k][4] / e - 1) < 2e-4: rows.append(done[k]); continue
         z = 1 if k[2] == "CE" else -1; b = candles.get(k[1], {}).get(day, []); r = replay(b, k[2], k[3], e, over) if b else None
         res, tx, px = r or ("NODATA", "", e)
-        rows.append([*k, e, round(e * (1 + z * TP / 100), 2), round(e * (1 - z * SL / 100), 2), res, tx, round(px, 2), round((px / e - 1) * 100 * z, 3)])
+        if not b and k in was and was[k][7] == "OPEN": rows.append(was[k]); continue          # no fresh candles in this scan
+        ext = was[k][11:] if k in was and len(was[k]) >= 18 and was[k][16] == "L" else []          # the option bought at entry stays the same
+        rows.append([*k, e, round(e * (1 + z * TP / 100), 2), round(e * (1 - z * SL / 100), 2), res, tx, round(px, 2), round((px / e - 1) * 100 * z, 3), *ext])
     return sorted(rows, key=lambda r: (r[3], r[1], r[0]), reverse=True)
 
 
-TOT = "trades target stop eod open nodata move ce_trades ce_move".split()          # order of the numbers kept per day and strategy in index.json
+TOT = "trades target stop eod open nodata move ce_trades ce_move opt_trades opt_gross opt_net opt_paid opt_ce_net opt_wins opt_est".split()          # order of the numbers kept per day and strategy in index.json
 
 
 def totals(rows):
     a = {}
     for r in rows:
-        x = a.setdefault(r[0], [0, 0, 0, 0, 0, 0, 0.0, 0, 0.0]); x[0] += 1; x[{"TARGET": 1, "STOP": 2, "EOD": 3, "OPEN": 4}.get(r[7], 5)] += 1; x[6] += r[10]
+        x = a.setdefault(r[0], [0, 0, 0, 0, 0, 0, 0.0, 0, 0.0, 0, 0.0, 0, 0.0, 0, 0, 0]); x[0] += 1; x[{"TARGET": 1, "STOP": 2, "EOD": 3, "OPEN": 4}.get(r[7], 5)] += 1; x[6] += r[10]
         if r[2] == "CE": x[7] += 1; x[8] += r[10]
-    return {k: [*x[:6], round(x[6], 3), x[7], round(x[8], 3)] for k, x in a.items()}
+        if len(r) >= 18 and r[13] and r[14]: x[9] += 1; x[10] += (r[14] - r[13]) * r[12]; x[11] += r[15]; x[12] += r[13] * r[12]; x[13] += r[15] * (r[2] == "CE"); x[14] += r[15] > 0; x[15] += r[16] == "E"
+    return {k: [*x[:6], round(x[6], 3), x[7], round(x[8], 3), x[9], round(x[10]), round(x[11]), round(x[12]), *x[13:]] for k, x in a.items()}
 
 
 def write_index(days, now):
@@ -125,16 +134,65 @@ def reindex():
     write_index({f.stem: totals(json.loads(f.read_text())["rows"]) for f in sorted(OUT.glob("20*.json"))}, datetime.now(IST))
 
 
-def update(frames, now):
+def own_result(sig, bars, days, over):
+    """Result with the signal's own stop and target: same day for Order Flow, up to 3 trading days for CPR Swing. -> [status, when, price]"""
+    s = 1 if sig["side"] == "CE" else -1; ds = [d for d in days if d >= sig["date"]][:3 if sig["k"] == "cpr_swing" else 1]; last = None
+    for d in ds:
+        for m, o, h, l, c in bars.get(d, []):
+            if d == sig["date"] and m < MIN(sig["time"]): continue
+            if sig["k"] != "cpr_swing" and m >= LAST: return ["15:15 exit", "15:15", o]
+            lo, hi = (l, h) if s > 0 else (h, l); at = ("" if d == sig["date"] else d[8:] + " Dec " if d[5:7] == "12" else d[5:] + " ") + HM(m); last = (at, c)
+            if (lo - sig["stop"]) * s <= 0: return ["Stop loss", at, sig["stop"]]
+            if sig["target"] and (hi - sig["target"]) * s >= 0: return ["Target", at, sig["target"]]
+    if last is None: return ["New", "", sig["entry"]]
+    full = len(ds) == (3 if sig["k"] == "cpr_swing" else 1) and (ds[-1] < days[-1] or over); return ["Time exit" if full else "Open", last[0] if full else "", last[1]]
+
+
+def live(frames, now, start=None):
+    """docs/board/live.json: Order Flow entries and stocks to wait for, plus every CPR Swing and Order Flow signal of the last 15 days with its own stop, target and result."""
+    import flow_entry as fe
+    today = now.strftime("%Y-%m-%d"); J = _load("board/live.json"); sig = {(r["k"], r["date"], r["s"], r["side"], r["time"]): r for r in J.get("signals", [])}; wait = []; B = {}; days = set()
+    for s, d in frames.items():
+        if d is None or not len(d): continue
+        B[s] = bars_of(d); days |= set(B[s])
+        if s in ("NIFTY", "BANKNIFTY", "FINNIFTY"): continue
+        a, m, day = fe.split(d); op = {(x, b[0]): b[1] for x, v in bars_of(d.assign(is_forming=False)).items() for b in v}          # opens, the candle that just started included
+        for dd in ([x for x in sorted(set(day)) if x >= start] if start else [today]):
+            have = {r["side"] for k, r in sig.items() if k[0] == "flow" and k[1] == dd and k[2] == s}; E, last = fe.day_entries(a, m, day, dd, 0 if start else now.hour * 60 + now.minute - 25)
+            for side, t, x, i in E:
+                if side in have: continue
+                e = op.get((dd, t)); have.add(side); sig[("flow", dd, s, side, HM(t))] = dict(k="flow", date=dd, s=s, side=side, time=HM(t), entry=round(e or x["px"], 2), stop=x["stop"], target=x["target"], score=x["score"], zone=x["zone"], sure=e is not None)
+            for r in sig.values():
+                if r["k"] == "flow" and r["date"] == dd and r["s"] == s and not r.get("sure", True) and op.get((dd, MIN(r["time"]))): r["entry"], r["sure"] = round(op[(dd, MIN(r["time"]))], 2), True
+            if dd == today and last and last["state"] == "WAIT" and last["side"] not in have: wait.append(dict(s=s, **{k: last[k] for k in ("side", "score", "px", "edge", "zone", "stop", "target", "rr", "away", "why")}))
+    for dd, h in _load("cpr_swing_scanner.json").get("history", {}).items():
+        for r in h.get("signals", []): sig.setdefault(("cpr_swing", dd, r["symbol"], r["direction"], r["time"]), dict(k="cpr_swing", date=dd, s=r["symbol"], side=r["direction"], time=r["time"], entry=r["entry"], stop=r["sl"], target=r["t1"], score=r["score"], opt=r.get("option") and [r["option"].get("strike"), r["option"].get("premium"), r["option"].get("expiry")]))
+    for r in _load("trend_live.json").get("strong", []):                          # entry = the candle in which the 8th vote came
+        if not r.get("at") or r["n"] < 8: continue
+        e = {b[0]: b[1] for b in B.get(r["symbol"], {}).get(r["date"], [])}.get(MIN(r["at"])); z = 1 if r["side"] == "CE" else -1; key = ("strong", r["date"], r["symbol"], r["side"], r["at"])
+        if e and key not in sig: sig[key] = dict(k="strong", date=r["date"], s=r["symbol"], side=r["side"], time=r["at"], entry=round(e, 2), stop=round(e * (1 - z * SL / 100), 2), target=round(e * (1 + z * TP / 100), 2), score=r["pct"])
+    days = sorted(days); cut = (now - timedelta(days=15)).strftime("%Y-%m-%d"); over = now.hour * 60 + now.minute >= 930 or (days and days[-1] < today)
+    for r in sig.values():
+        if (r.get("res") or ["Open"])[0] in ("Open", "New") and r["s"] in B and r["date"] in B[r["s"]]: r["res"] = own_result(r, B[r["s"]], days, over)
+    OUT.mkdir(parents=True, exist_ok=True); (OUT / "live.json").write_text(json.dumps(dict(updated_ist=now.strftime("%Y-%m-%d %H:%M"), session=today, wait=sorted(wait, key=lambda x: (x["away"] > .5, -x["score"])), signals=sorted((r for r in sig.values() if r["date"] >= cut), key=lambda r: (r["date"], r["time"]), reverse=True)), separators=(",", ":")))
+    print(f"[BOARD] order flow: {sum(r['k'] == 'flow' and r['date'] == today for r in sig.values())} entries today, {len(wait)} waiting", flush=True)
+
+
+def update(frames, now, budget=70):
     """Called by the live engine after every scan; frames = {stock: newest candles}. Also finishes earlier days that still have open trades."""
     today = now.strftime("%Y-%m-%d"); candles = {}
-    want = [today] + [d for d, a in _load("board/index.json").get("days", {}).items() if d != today and any(x[4] + x[5] for x in a.values())]
+    try: live(frames, now)
+    except Exception as x: print(f"[BOARD] order flow entries not updated: {x!r}")
+    want = [today] + [d for d, a in _load("board/index.json").get("days", {}).items() if d != today and (any(x[4] + x[5] for x in a.values()) or d >= (now - timedelta(days=4)).strftime("%Y-%m-%d"))]
     for day in want:
         old = _load(f"board/{day}.json").get("rows", []); keys = signals(day)
         if not old and not keys: continue
         for s in {k[1] for k in keys} | {r[1] for r in old}:
             if s not in candles: candles[s] = bars_of(frames.get(s))
-        rows = score(keys, candles, day, now, old); save(day, rows, now); print(f"[BOARD] {day}: {len(rows)} trades, {sum(r[7] == 'NODATA' for r in rows)} without candles", flush=True)
+        rows = score(keys, candles, day, now, old)
+        try: import option_premium; option_premium.attach(day, rows, budget)
+        except Exception as x: print(f"[BOARD] option prices not updated: {x!r}")
+        save(day, rows, now); print(f"[BOARD] {day}: {len(rows)} trades, {sum(r[7] == 'NODATA' for r in rows)} without candles", flush=True)
 
 
 def backfill(days_back):
