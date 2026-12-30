@@ -25,7 +25,7 @@ def roll(inst, side, code, a, b, strike):
     return out
 
 
-def main(minutes, since=None):
+def main(minutes, since=None, only=None):
     import scanner_engine_time_filtered as eng
     t0 = time.time(); inst = eng.load_dhan_instrument_map(eng.WATCHLIST); days = sorted(f.stem for f in B.OUT.glob("20*.json")); ex = expiries(days); todo = [d for d in reversed(days) if not since or d >= since]; done = real = calls = 0; used = set()
     exp = lambda d: next(i for i, x in enumerate([x for x in ex if x >= d]) if [x for x in ex if x >= d][i] >= str(date.fromisoformat(d) + timedelta(days=3)))
@@ -35,7 +35,7 @@ def main(minutes, since=None):
         F = {x: json.loads((B.OUT / f"{x}.json").read_text())["rows"] for x in pair}; G = {}
         for x in pair:
             for r in F[x]:
-                if r[7] in ("TARGET", "STOP", "EOD") and (len(r) < 18 or r[16] in "E") and r[1] in inst: G.setdefault((r[1], r[2]), []).append((x, r))
+                if r[7] in ("TARGET", "STOP", "EOD") and (len(r) < 18 or r[16] in "E") and r[1] in inst and (not only or r[0] == only): G.setdefault((r[1], r[2]), []).append((x, r))
         if not G: continue
         a = pair[0]; b = pair[-1] if len(pair) == 2 else str(date.fromisoformat(a) + timedelta(days=1)); full = True; x_ = [x for x in ex if x >= a][exp(a)]
         for (s, side), L in sorted(G.items(), key=lambda z: -len(z[1])):
@@ -65,4 +65,4 @@ def main(minutes, since=None):
 
 
 if __name__ == "__main__":
-    a = argparse.ArgumentParser(); a.add_argument("--minutes", type=float, default=150); a.add_argument("--from", dest="since"); a = a.parse_args(); main(a.minutes, a.since)
+    a = argparse.ArgumentParser(); a.add_argument("--minutes", type=float, default=150); a.add_argument("--from", dest="since"); a.add_argument("--only", help="one strategy id, e.g. cpr_swing"); a = a.parse_args(); main(a.minutes, a.since, a.only)

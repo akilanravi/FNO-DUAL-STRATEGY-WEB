@@ -106,3 +106,15 @@ def attach(day, rows, budget=70):
                 if p: r[14] = float(p)
                 r[15] = net(r[1], r[12], r[13], r[14])
     print(f"[OPT] {day}: {len(todo)} rows to price, {used} requests, {sum(len(r) >= 18 for r in rows)} of {len(rows)} done", flush=True); return rows
+
+
+def atm(px, now):
+    """docs/board/atm.json: ATM strike, lot, CE and PE premium of every stock and index, in one request. px: {stock: price now}"""
+    import json
+    from pathlib import Path
+    day = now.strftime("%Y-%m-%d"); C = {s: (contract(s, "CE", p, day), contract(s, "PE", p, day)) for s, p in px.items() if p}; C = {s: c for s, c in C.items() if c[0] and c[1]}
+    ids = [int(x[3]) for c in C.values() for x in c]; q = {}
+    for i in range(0, len(ids), 900): q.update(((_post("/marketfeed/ltp", {"NSE_FNO": ids[i:i + 900]}) or {}).get("data") or {}).get("NSE_FNO") or {})
+    p = lambda x: float((q.get(str(x[3])) or {}).get("last_price") or 0) or None; rows = {s: [a[2], a[1], p(a), b[2], p(b), a[0]] for s, (a, b) in C.items()}
+    if sum(r[2] is not None for r in rows.values()) < 50: print("[OPT] ATM prices not updated"); return
+    Path("docs/board/atm.json").write_text(json.dumps(dict(updated_ist=now.strftime("%Y-%m-%d %H:%M"), cols="ce_strike lot ce pe_strike pe expiry".split(), rows=rows), separators=(",", ":"))); print(f"[OPT] ATM prices of {len(rows)} stocks", flush=True)

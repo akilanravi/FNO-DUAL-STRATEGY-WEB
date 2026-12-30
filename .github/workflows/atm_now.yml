@@ -1,0 +1,24 @@
+name: ATM prices (one-off)
+on: { push: { branches: [atm] } }
+permissions: { contents: write }
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+      - run: pip install -q -r requirements.txt pyarrow
+      - env: { DHAN_CLIENT_ID: "${{ secrets.DHAN_CLIENT_ID }}", DHAN_ACCESS_TOKEN: "${{ secrets.DHAN_ACCESS_TOKEN }}" }
+        run: |
+          python -u - <<'P'
+          import json, option_premium as P, strategy_board as B
+          from datetime import datetime
+          px = {r["s"]: r["px"] for r in json.load(open("docs/board/levels.json"))["rows"]}
+          for r in json.load(open("docs/order_flow.json"))["stocks"]: px.setdefault(r["s"], r["px"])
+          P.atm(px, datetime.now(B.IST)); B.signal_options()
+          P
+      - run: |
+          git config user.name "github-actions[bot]"; git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add docs/board && git commit -qm "chore: ATM option prices [skip ci]" && git push origin HEAD:atm
