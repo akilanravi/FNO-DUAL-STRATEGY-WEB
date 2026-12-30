@@ -1,0 +1,19 @@
+name: Option price probe (one-off)
+on: { push: { branches: [pnl] } }
+permissions: { contents: write }
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11", cache: pip }
+      - run: pip install -q -r requirements.txt pyarrow
+      - env: { DHAN_CLIENT_ID: "${{ secrets.DHAN_CLIENT_ID }}", DHAN_ACCESS_TOKEN: "${{ secrets.DHAN_ACCESS_TOKEN }}" }
+        run: |
+          python -u option_history.py --audit 2026-12-29
+          python -u option_history.py --minutes 30 --from 2026-12-23
+      - run: |
+          git config user.name "github-actions[bot]"; git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add docs/board && git commit -qm "new prices test [skip ci]" && git push origin HEAD:pnl

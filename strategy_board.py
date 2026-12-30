@@ -102,21 +102,22 @@ def score(keys, candles, day, now, old=()):
         z = 1 if k[2] == "CE" else -1; b = candles.get(k[1], {}).get(day, []); r = replay(b, k[2], k[3], e, over) if b else None
         res, tx, px = r or ("NODATA", "", e)
         if not b and k in was and was[k][7] == "OPEN": rows.append(was[k]); continue          # no fresh candles in this scan
-        ext = was[k][11:] if k in was and len(was[k]) >= 18 and was[k][16] == "L" else []          # the option bought at entry stays the same
+        ext = was[k][11:] if k in was and len(was[k]) >= 21 and was[k][16] == "L" else []          # the option bought at entry stays the same
         rows.append([*k, e, round(e * (1 + z * TP / 100), 2), round(e * (1 - z * SL / 100), 2), res, tx, round(px, 2), round((px / e - 1) * 100 * z, 3), *ext])
     return sorted(rows, key=lambda r: (r[3], r[1], r[0]), reverse=True)
 
 
-TOT = "trades target stop eod open nodata move ce_trades ce_move opt_trades opt_gross opt_net opt_paid opt_ce_net opt_wins opt_est".split()          # order of the numbers kept per day and strategy in index.json
+TOT = "trades target stop eod open nodata move ce_trades ce_move opt_trades opt_gross opt_net opt_paid opt_ce_net opt_wins opt_none opt_spread opt_ce_spread".split()          # order of the numbers kept per day and strategy in index.json
 
 
 def totals(rows):
     a = {}
     for r in rows:
-        x = a.setdefault(r[0], [0, 0, 0, 0, 0, 0, 0.0, 0, 0.0, 0, 0.0, 0, 0.0, 0, 0, 0]); x[0] += 1; x[{"TARGET": 1, "STOP": 2, "EOD": 3, "OPEN": 4}.get(r[7], 5)] += 1; x[6] += r[10]
+        x = a.setdefault(r[0], [0, 0, 0, 0, 0, 0, 0.0, 0, 0.0, 0, 0.0, 0, 0.0, 0, 0, 0, 0.0, 0.0]); x[0] += 1; x[{"TARGET": 1, "STOP": 2, "EOD": 3, "OPEN": 4}.get(r[7], 5)] += 1; x[6] += r[10]
         if r[2] == "CE": x[7] += 1; x[8] += r[10]
-        if len(r) >= 18 and r[13] and r[14]: x[9] += 1; x[10] += (r[14] - r[13]) * r[12]; x[11] += r[15]; x[12] += r[13] * r[12]; x[13] += r[15] * (r[2] == "CE"); x[14] += r[15] > 0; x[15] += r[16] == "E"
-    return {k: [*x[:6], round(x[6], 3), x[7], round(x[8], 3), x[9], round(x[10]), round(x[11]), round(x[12]), *x[13:]] for k, x in a.items()}
+        if len(r) >= 21 and r[13] and r[14] and r[16] in "RL": x[9] += 1; x[10] += (r[14] - r[13]) * r[12]; x[11] += r[15]; x[12] += r[13] * r[12]; x[13] += r[15] * (r[2] == "CE"); x[14] += r[15] > 0; x[16] += r[18]; x[17] += r[18] * (r[2] == "CE")
+        elif len(r) >= 21 and r[16] == "N": x[15] += 1
+    return {k: [*x[:6], round(x[6], 3), x[7], round(x[8], 3), x[9], round(x[10]), round(x[11]), round(x[12]), round(x[13]), x[14], x[15], round(x[16]), round(x[17])] for k, x in a.items()}
 
 
 def write_index(days, now):
@@ -184,7 +185,7 @@ def signal_options():
     for r in J.get("signals", []):
         if r["date"] not in D: D[r["date"]] = {tuple(x[:4]): x for x in _load(f"board/{r['date']}.json").get("rows", [])}
         x = D[r["date"]].get((r["k"], r["s"], r["side"], r["time"][:4] + ("0" if r["time"][4] < "5" else "5")))
-        if x and len(x) >= 18 and x[13]: r["atm"] = [x[11], x[12], x[13], x[16]]
+        if x and len(x) >= 21 and x[13]: r["atm"] = [x[11], x[12], x[13], x[16]]
     if J: (OUT / "live.json").write_text(json.dumps(J, separators=(",", ":")))
 
 

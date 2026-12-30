@@ -1,9 +1,12 @@
 """Option side of the strategy board: 1 lot of the ATM option for every trade, at REAL traded prices from Dhan.
 
 Contract: strike nearest to the stock's entry price; nearest monthly expiry that is at least 3 days away.
-Entry premium = open of the option's 5-minute candle at the entry time (or its last trade before that); exit premium = close of the candle in which the stock
-reached target or stop, or the 15:15 open. Net = after brokerage, taxes and the stock's usual bid/ask gap.
-A board row gets 7 more fields: strike, lot, premium in, premium out (now, while open), net rupees, kind, expiry.   kind: R real, L real and still open, E estimated, N no option price"""
+Prices come from 1-minute candles and only minutes with real trades (volume > 0) count:
+  buy  = last traded price of the first minute with a trade, from the entry time up to 5 minutes later
+  sell = last traded price in the 5-minute candle where the stock reached target or stop (or the first trade up to 10 minutes later); at 15:15 the first trade from 15:15 to 15:29
+  no trade in those minutes = no price ("N"); nothing is guessed.
+Net = (sell - buy) x lot - charges(). The bid/ask spread is NOT in net; its usual cost is kept beside it, so the page can switch it on.
+A board row gets 10 more fields: strike, lot, buy, sell (now, while open), net rupees, kind, expiry, usual spread cost, buy minute, sell minute.   kind: R real, L real and still open, N no real price, E old estimate (never counted)"""
 from __future__ import annotations
 import io, time
 from datetime import date, datetime, timedelta, timezone
@@ -45,10 +48,15 @@ def gap(sym):
     return min(_G.get(sym, 1.5), 6.0)
 
 
-def net(sym, lot, a, b):
-    """rupees for 1 lot bought at a and sold at b, after charges and the bid/ask gap"""
-    import scanner_engine_time_filtered as eng
-    return round((b - a) * lot - eng.calc_indian_option_charges(a * lot, b * lot)["total_charges"] - gap(sym) / 100 * (a + b) / 2 * lot)
+def charges(buy, sell):
+    """Zerodha / Dhan charges in rupees for one option bought for `buy` and sold for `sell` (premium x quantity), rates of zerodha.com/charges since 1 April 2026"""
+    brokerage, stt, exch, sebi, stamp = 40.0, .0015 * sell, .0003553 * (buy + sell), 1e-6 * (buy + sell), 3e-5 * buy
+    return brokerage + stt + exch + sebi + stamp + .18 * (brokerage + exch + sebi)
+
+
+def money(sym, lot, a, b):
+    """-> (net rupees after charges, usual bid/ask spread cost)"""
+    return round((b - a) * lot - charges(a * lot, b * lot), 2), round(gap(sym) / 100 * (a + b) / 2 * lot, 2)
 
 
 def _post(path, body):
@@ -63,49 +71,63 @@ def _post(path, body):
 
 
 def candles(sid, day):
-    """-> {minute: (open, close)} of one contract on one day; Dhan stamps the first trade of a candle, so times are floored to 5 minutes"""
-    j = _post("/charts/intraday", dict(securityId=sid, exchangeSegment="NSE_FNO", instrument="OPTSTK", interval="5", oi=False, fromDate=day, toDate=str(date.fromisoformat(day) + timedelta(days=1)))) or {}; out = {}
-    for t, o, c in zip(j.get("timestamp") or [], j.get("open") or [], j.get("close") or []):
-        d = datetime.fromtimestamp(t, IST); m = (d.hour * 60 + d.minute) // 5 * 5
-        if str(d.date()) == day: out[m] = (out.get(m, (float(o),))[0], float(c))
+    """-> {minute: (last price, volume)} of one contract on one day, 1-minute candles; None when Dhan did not answer"""
+    j = _post("/charts/intraday", dict(securityId=sid, exchangeSegment="NSE_FNO", instrument="OPTSTK", interval="1", oi=False, fromDate=day, toDate=str(date.fromisoformat(day) + timedelta(days=1))))
+    if j is None: return None
+    out = {}
+    for t, c, v in zip(j.get("timestamp") or [], j.get("close") or [], j.get("volume") or []):
+        d = datetime.fromtimestamp(t, IST)
+        if str(d.date()) == day: out[d.hour * 60 + d.minute] = (float(c), float(v))
     return out
 
 
-def prices(b, r):
-    """(premium in, premium out) of a finished board row from candles {minute: (open, close)}; None where there was no trade within 30 minutes"""
-    def last(m, i):          # price of minute m, else the last close before it
-        if m in b: return b[m][i]
-        p = [x for x in b if m - 30 <= x < m]; return b[max(p)][1] if p else None
-    return last(MIN(r[3]), 0), (last(MIN(r[8]), 0 if r[7] == "EOD" else 1) if r[8] else None)
+def fill(b, r):
+    """-> (buy, buy minute, sell, sell minute) of a board row from {minute: (last price, volume)}; a side without a real trade is None"""
+    T = sorted(m for m, x in b.items() if x[1] > 0 and x[0] > 0); t = MIN(r[3]); i = next((m for m in T if t <= m < t + 5), None)
+    if i is None or not r[8] or r[7] not in ("TARGET", "STOP", "EOD"): return (b[i][0] if i is not None else None), i, None, None
+    x = MIN(r[8])
+    if r[7] == "EOD": o = next((m for m in T if 915 <= m < 930 and m > i), None)
+    else: o = max((m for m in T if x <= m < x + 5 and m > i), default=None) or next((m for m in T if x + 5 <= m < x + 15 and m > i), None)
+    return b[i][0], i, (b[o][0] if o else None), o
+
+
+HM = lambda m: f"{m // 60:02d}:{m % 60:02d}"
+
+
+def priced(sym, k, lot, f, x):
+    """the 10 option fields of a finished row"""
+    a, i, b, o = f
+    if not a or not b: return [k, lot, None, None, 0, "N", x, 0, "", ""]
+    n, g = money(sym, lot, a, b); return [k, lot, a, b, n, "R", x, g, HM(i), HM(o)]
 
 
 def attach(day, rows, budget=70):
     """Adds or finishes the option fields of a day's rows; at most `budget` candle requests per call, the rest follow at the next scan."""
-    todo = [r for r in rows if r[7] != "NODATA" and (len(r) < 18 or r[16] == "L")]
-    if not todo: return rows
-    memo, used = {}, 0
+    now = datetime.now(IST); nm = now.hour * 60 + now.minute if str(now.date()) == day else 9999
+    ready = lambda r: nm >= (MIN(r[3]) + 5 if r[7] == "OPEN" else 930 if r[7] == "EOD" else MIN(r[8]) + 5)
+    todo = [r for r in rows if r[7] != "NODATA" and (len(r) < 21 or r[16] == "L")]; memo, used = {}, 0
     for r in sorted(todo, key=lambda r: (r[7] == "OPEN", r[3])):
         c = contract(r[1], r[2], r[4], day)
-        if c is None: r[11:] = [None, 0, None, None, 0, "N", ""]; continue
+        if c is None: r[11:] = [None, 0, None, None, 0, "N", "", 0, "", ""]; continue
         x, lot, k, sid = c
-        if r[7] == "OPEN" and len(r) >= 18 and r[13]: continue              # entry already priced; the live price comes below
+        if r[7] == "OPEN" and len(r) >= 21 and r[13]: continue              # entry already priced; the live price comes below
         if sid not in memo:
             if used >= budget: continue
             memo[sid] = candles(sid, day); used += 1
-        a, b = prices(memo[sid], r)
+        if memo[sid] is None: continue                                      # no answer: try again at the next scan
+        f = fill(memo[sid], r)
         if r[7] == "OPEN":
-            if a: r[11:] = [k, lot, a, max(memo[sid].items())[1][1], 0, "L", x]
-        elif a and b: r[11:] = [k, lot, a, b, net(r[1], lot, a, b), "R", x]
-        elif memo[sid] is not None: r[11:] = [k, lot, None, None, 0, "N", x]
-    live = {contract(r[1], r[2], r[4], day)[3]: 0 for r in rows if len(r) >= 18 and r[16] == "L"}
+            if f[0]: r[11:] = [k, lot, f[0], f[0], 0, "L", x, 0, HM(f[1]), ""]
+        elif (f[0] and f[2]) or (ready(r) and nm >= (MIN(r[8]) + 15)): r[11:] = priced(r[1], k, lot, f, x)
+    live = {contract(r[1], r[2], r[4], day)[3]: 0 for r in rows if len(r) >= 21 and r[16] == "L"}
     if live:
         q = ((_post("/marketfeed/ltp", {"NSE_FNO": [int(s) for s in list(live)[:900]]}) or {}).get("data") or {}).get("NSE_FNO") or {}
         for r in rows:
-            if len(r) >= 18 and r[16] == "L":
+            if len(r) >= 21 and r[16] == "L":
                 p = (q.get(contract(r[1], r[2], r[4], day)[3]) or {}).get("last_price")
                 if p: r[14] = float(p)
-                r[15] = net(r[1], r[12], r[13], r[14])
-    print(f"[OPT] {day}: {len(todo)} rows to price, {used} requests, {sum(len(r) >= 18 for r in rows)} of {len(rows)} done", flush=True); return rows
+                r[15], r[18] = money(r[1], r[12], r[13], r[14])
+    print(f"[OPT] {day}: {len(todo)} rows to price, {used} requests, {sum(len(r) >= 21 for r in rows)} of {len(rows)} done", flush=True); return rows
 
 
 def atm(px, now):
