@@ -10,8 +10,25 @@
    "score": 86,
    "opened": "2026-12-30 09:55",
    "grade": "B",
+   "alerts": [
+    "Near Daily S1 - book partial"
+   ],
+   "price": 476.2,
+   "pnl_pct": 0.25,
+   "days": 1
+  },
+  {
+   "symbol": "RVNL",
+   "direction": "PE",
+   "entry": 179.45,
+   "sl": 180.75,
+   "t1": 176.85,
+   "t2": 175.55,
+   "score": 95,
+   "opened": "2026-12-30 10:00",
+   "grade": "A",
    "alerts": [],
-   "price": 477.4,
+   "price": 179.45,
    "pnl_pct": 0.0,
    "days": 1
   }
