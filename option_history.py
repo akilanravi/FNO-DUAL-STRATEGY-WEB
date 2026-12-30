@@ -1,68 +1,181 @@
-"""Replaces estimated option prices on the strategy board with REAL ones, newest day first (Dhan expired-options data: at most 2 days per request, so a year takes many evenings).
-python option_history.py --minutes 150 [--from 2026-12-21]"""
-import argparse, json, time
+"""Real option prices for the finished trades of the strategy board, newest day first.
+Contract still listed  -> its own 1-minute candles (option_premium.attach).
+Contract expired       -> Dhan's expired-options feed, 1-minute, at most 2 days per request. That feed follows the ATM strike, so its OPEN can belong to the strike before:
+                          only LAST prices of minutes with trades are used, and only of the strike that was bought (the feeds of ATM and its neighbours are put together per strike).
+python option_history.py --minutes 300 [--from 2025-12-29] [--to 2026-12-26] [--only cpr_swing] [--push]
+python option_history.py --audit 2026-12-28      prices the same trades with both sources and prints the difference; writes nothing"""
+import argparse, json, subprocess, threading, time
+from bisect import bisect_left
+from collections import Counter
+from concurrent.futures import ThreadPoolExecutor
 from datetime import date, datetime, timedelta
+import requests
 import strategy_board as B, option_premium as P
+
+_L = threading.Lock(); _T = [0.0]; CALLS = Counter(); UP = {}; STOCK = {}; LOCKS = {}
+GAP, THREADS = .23, 4
+
+
+class TokenDead(Exception): pass
+
+
+def post(path, body):
+    import scanner_engine_time_filtered as eng
+    for k in range(7):
+        with _L: w = max(_T[0] - time.time(), 0); _T[0] = max(_T[0], time.time()) + GAP
+        time.sleep(w)
+        try: r = requests.post(f"{eng.DHAN_BASE_URL}{path}", headers={**eng.dhan_headers(), "client-id": eng.DHAN_CLIENT_ID}, json=body, timeout=30)
+        except requests.RequestException: CALLS["net"] += 1; time.sleep(2); continue
+        CALLS[r.status_code] += 1
+        if r.status_code == 200: return r.json()
+        if r.status_code == 429 or "DH-904" in r.text:
+            with _L: _T[0] = max(_T[0], time.time() + 2 + 2 * k)
+            continue
+        if r.status_code in (401, 403) or "DH-901" in r.text or "Token" in r.text: raise TokenDead(r.text[:200])
+        if "DH-907" in r.text: return {}                                  # Dhan has no data for this request
+        CALLS[r.text[:90]] += 1; time.sleep(1)
+    return None
 
 
 def expiries(days):
-    """monthly stock-option expiries: last Tuesday, or the trading day before it when that is a holiday"""
-    out = []; a, z = date.fromisoformat(days[0]), date.fromisoformat(days[-1]) + timedelta(days=62); y, m = a.year, a.month
+    """monthly stock-option expiries: last Tuesday since September 2025, last Thursday before; the trading day before it when that is a holiday"""
+    out = []; have = set(days); a, z = date.fromisoformat(days[0]), date.fromisoformat(days[-1]) + timedelta(days=62); y, m = a.year, a.month
     while date(y, m, 1) <= z:
-        n = date(y + m // 12, m % 12 + 1, 1) - timedelta(days=1); n -= timedelta(days=(n.weekday() - 1) % 7)
-        while days[0] < str(n) < days[-1] and str(n) not in days: n -= timedelta(days=1)
+        n = date(y + m // 12, m % 12 + 1, 1) - timedelta(days=1); wd = 1 if (y, m) >= (2025, 9) else 3; n -= timedelta(days=(n.weekday() - wd) % 7)
+        while days[0] < str(n) < days[-1] and str(n) not in have: n -= timedelta(days=1)
         out.append({"2027-01-26": "2027-01-25"}.get(str(n), str(n))); y, m = y + m // 12, m % 12 + 1
     return out
 
 
 def roll(inst, side, code, a, b, strike):
-    """-> {day: {minute: (open, close, strike, spot)}} or None when Dhan refuses"""
-    j = P._post("/charts/rollingoption", dict(exchangeSegment="NSE_FNO", interval="5", securityId=int(inst["securityId"]), instrument="OPTIDX" if inst["instrument"] == "INDEX" else "OPTSTK", expiryFlag="MONTH", expiryCode=code, strike=strike,
-                                              drvOptionType="CALL" if side == "CE" else "PUT", requiredData=["open", "close", "strike", "spot"], fromDate=a, toDate=b))
+    """-> {day: {minute: (last price, volume, strike, spot)}} or None when Dhan did not answer"""
+    j = post("/charts/rollingoption", dict(exchangeSegment="NSE_FNO", interval="1", securityId=int(inst["securityId"]), instrument="OPTIDX" if inst["instrument"] == "INDEX" else "OPTSTK", expiryFlag="MONTH", expiryCode=code, strike=strike,
+                                           drvOptionType="CALL" if side == "CE" else "PUT", requiredData=["close", "volume", "strike", "spot"], fromDate=a, toDate=b))
     if j is None: return None
     d = (j.get("data") or {}).get("ce" if side == "CE" else "pe") or {}; out = {}
-    for t, o, c, k, s in zip(*[d.get(x) or [] for x in ("timestamp", "open", "close", "strike", "spot")]): x = datetime.fromtimestamp(t, P.IST); out.setdefault(str(x.date()), {})[(x.hour * 60 + x.minute) // 5 * 5] = (float(o), float(c), float(k), float(s))
+    for t, c, v, k, s in zip(*[d.get(x) or [] for x in ("timestamp", "close", "volume", "strike", "spot")]): x = datetime.fromtimestamp(t, P.IST); out.setdefault(str(x.date()), {})[x.hour * 60 + x.minute] = (float(c), float(v), float(k), float(s))
     return out
 
 
-def main(minutes, since=None, only=None):
+def needed(r, f):
+    """the minutes that must be known for a fill to be final"""
+    t, i, o, h = B.MIN(r[3]), f[1], f[3], f[4]; return set(range(t, (i if i is not None else t + 4) + 1)) | set(range(h, (o if o is not None else (929 if r[7] == "EOD" else h + 10)) + 1))
+
+
+def stock(s, inst, a, b):
+    """{day: {minute: (high, low, close)}}, fetched 60 days at a time and kept"""
+    with LOCKS.setdefault(s, threading.Lock()):
+        c = STOCK.get(s)
+        if not c or a < c[0]:
+            z = str(date.fromisoformat(b) - timedelta(days=60)); j = post("/charts/intraday", dict(securityId=str(inst["securityId"]), exchangeSegment=inst["exchangeSegment"], instrument=inst["instrument"], interval="1", oi=False, fromDate=z, toDate=str(date.fromisoformat(b) + timedelta(days=1))))
+            if j is None: return None
+            c = STOCK[s] = (z, {k: j.get(k) or [] for k in ("timestamp", "high", "low", "close")}, {})
+        for d in (a, b):
+            if d not in c[2]:
+                T = c[1]["timestamp"]; q0 = datetime.fromisoformat(d).replace(tzinfo=P.IST).timestamp(); x, y = bisect_left(T, q0), bisect_left(T, q0 + 86400); c[2][d] = P.minutes({k: v[x:y] for k, v in c[1].items()}).get(d, {})
+        return {d: c[2][d] for d in (a, b)}
+
+
+def group(job):
+    """all trades of one stock and side in a 2-day window -> [(row, option fields)] or None when Dhan did not answer"""
+    s, side, L, inst, code, a, b, exp = job; M, A, out, miss = {}, {}, [], L
+    lot0 = next((x[1] for x in P.master().get(s, [])), 0) or int(float(inst.get("lotSize") or 0))
+    def fetch(st):
+        q = roll(inst, side, code, a, b, st)
+        if q is None: return False
+        for dy, v in q.items():
+            if st == "ATM": A.setdefault(dy, {}).update(v)
+            for m, w in v.items():
+                M.setdefault((dy, w[2]), {})[m] = w[:2]
+                if st != "ATM" and m in A.get(dy, {}) and w[2] != A[dy][m][2]: UP[side] = (w[2] > A[dy][m][2]) == (st == "ATM+1")          # does +1 mean the higher strike?
+        return True
+    S = stock(s, inst, a, b if len({x[0] for x in L}) > 1 or b in {x[0] for x in L} else a)
+    if S is None or not fetch("ATM"): return None
+    done = {"ATM"}
+    while True:
+        left, want = [], Counter()
+        for dy, r in miss:
+            at = A.get(dy, {}); t = B.MIN(r[3]); near = next((m for m in range(t, t - 6, -1) if m in at), None) or next((m for m in range(t, t + 5) if m in at), None)
+            if near is None: out.append((r, [None, 0, None, None, 0, "N", exp, 0, "", ""])); continue
+            k = at[near][2]; f = P.fill(M[(dy, k)], r, S.get(dy)); sp = at[near][3] / r[4] if at[near][3] else 1; lot = round(lot0 / sp) if abs(sp - 1) > .2 else lot0          # the stock was split later: same contract value
+            gap = needed(r, f) - set(M[(dy, k)]); up = [m for m in gap if m in at and at[m][2] < k]; dn = [m for m in gap if m in at and at[m][2] > k]
+            if gap and (up or dn) and len(done) < 4: left.append((dy, r)); want["ATM+1" if bool(up) == UP.get(side, True) else "ATM-1"] += 1; continue
+            out.append((r, P.priced(s, k, lot, f, exp)))
+        if not left: return out
+        nxt = [w for w, _ in want.most_common() if w not in done] or [w for w in ("ATM+1", "ATM-1") if w not in done]
+        if not nxt: done.update(("x", "y")); miss = left; continue
+        if not fetch(nxt[0]): return None
+        done.add(nxt[0]); miss = left
+
+
+def push(msg):
+    g = lambda *a: subprocess.run(["git", *a], capture_output=True, text=True)
+    g("add", "docs/board"); 
+    if g("diff", "--cached", "--quiet").returncode == 0: return
+    g("commit", "-qm", msg)
+    for _ in range(4):
+        g("pull", "-q", "--rebase", "-X", "theirs", "origin", "main")
+        if g("push", "origin", "HEAD:main").returncode == 0: print("[GIT] pushed", flush=True); return
+        time.sleep(8)
+    print("[GIT] push failed", flush=True)
+
+
+def main(minutes, since=None, to=None, only=None, do_push=False, audit=None):
     import scanner_engine_time_filtered as eng
-    t0 = time.time(); inst = eng.load_dhan_instrument_map(eng.WATCHLIST); days = sorted(f.stem for f in B.OUT.glob("20*.json")); ex = expiries(days); todo = [d for d in reversed(days) if not since or d >= since]; done = real = calls = 0; used = set()
-    exp = lambda d: next(i for i, x in enumerate([x for x in ex if x >= d]) if [x for x in ex if x >= d][i] >= str(date.fromisoformat(d) + timedelta(days=3)))
+    t0 = tp = time.time(); inst = eng.load_dhan_instrument_map(eng.WATCHLIST); days = sorted(f.stem for f in B.OUT.glob("20*.json")); ex = expiries(days); today = str(datetime.now(P.IST).date()); con = P.master(); n = Counter(); dead = ""
+    buy = lambda d: next(x for x in ex if x >= str(date.fromisoformat(d) + timedelta(days=3))); code = lambda d: [x for x in ex if x >= d].index(buy(d)) + 1
+    listed = {v[0][0] for v in con.values()}; first = min(listed) if listed else "9999"
+    rd = lambda d: json.loads((B.OUT / f"{d}.json").read_text())["rows"]; wr = lambda d, R: (B.OUT / f"{d}.json").write_text(json.dumps(dict(date=d, rows=R), separators=(",", ":")))
+    need = lambda r: r[7] in ("TARGET", "STOP", "EOD") and len(r) < 21 and (not only or r[0] == only); todo = [d for d in reversed(days) if (not since or d >= since) and (not to or d <= to) and d <= today]
+    if audit: return check(audit, inst, buy(audit), code(audit), rd(audit))
+    used = set()
     for d in todo:
         if d in used: continue
-        prev = str(date.fromisoformat(d) - timedelta(days=1)); pair = [prev, d] if prev in days and prev in todo and exp(prev) == exp(d) else [d]; used |= set(pair)
-        F = {x: json.loads((B.OUT / f"{x}.json").read_text())["rows"] for x in pair}; G = {}
+        if time.time() - t0 > minutes * 60: break
+        if buy(d) >= first:                                            # the contract is still listed
+            R = rd(d)
+            if any(need(r) for r in R):
+                try: post("/marketfeed/ltp", {"IDX_I": [13]})              # is the token alive?
+                except TokenDead as x: dead = str(x); break
+                P.attach(d, R, 9999); wr(d, R); n["direct"] += sum(len(r) >= 21 for r in R)
+            used.add(d); continue
+        prev = str(date.fromisoformat(d) - timedelta(days=1)); pair = [prev, d] if prev in days and prev in todo and code(prev) == code(d) and buy(prev) == buy(d) else [d]; used |= set(pair); F = {x: rd(x) for x in pair}; G = {}
         for x in pair:
             for r in F[x]:
-                if r[7] in ("TARGET", "STOP", "EOD") and (len(r) < 18 or r[16] in "E") and r[1] in inst and (not only or r[0] == only): G.setdefault((r[1], r[2]), []).append((x, r))
+                if need(r) and r[1] in inst: G.setdefault((r[1], r[2]), []).append((x, r))
         if not G: continue
-        a = pair[0]; b = pair[-1] if len(pair) == 2 else str(date.fromisoformat(a) + timedelta(days=1)); full = True; x_ = [x for x in ex if x >= a][exp(a)]
-        for (s, side), L in sorted(G.items(), key=lambda z: -len(z[1])):
-            if time.time() - t0 > minutes * 60: full = False; break
-            M = {}; miss = L
-            for strike in ("ATM", "ATM+1", "ATM-1"):
-                q = roll(inst[s], side, exp(a) + 1, a, b, strike); calls += 1
-                if q is None: break
-                for dy, v in q.items():
-                    if strike == "ATM": M.setdefault((dy, "atm"), {}).update(v)
-                    for m, w in v.items(): M.setdefault((dy, w[2]), {})[m] = w[:2]
-                left = []
-                for dy, r in miss:
-                    at = M.get((dy, "atm"), {}); near = [m for m in at if B.MIN(r[3]) - 30 <= m <= B.MIN(r[3])]
-                    if not near: continue
-                    w = at[max(near)]; k = w[2]; p, o = P.prices(M.get((dy, k), {}), r)
-                    if p and o and (strike == "ATM-1" or B.MIN(r[8]) // 5 * 5 in M[(dy, k)]):
-                        f = w[3] / r[4] if w[3] else 1; lot = r[12] if len(r) >= 18 and r[12] else int(float(inst[s].get("lotSize") or 0)); lot = round(lot / f) if abs(f - 1) > .2 else lot          # the stock was split later: same contract value
-                        if lot > 1: r[11:] = [k, lot, p, o, P.net(s, lot, p, o), "R", x_]; real += 1; continue
-                    left.append((dy, r))
-                miss = left
-                if not miss: break
-        for x in pair: (B.OUT / f"{x}.json").write_text(json.dumps(dict(date=x, rows=F[x]), separators=(",", ":")))
-        done += len(pair); print(f"[HIST] {pair}: {sum(len(r) >= 18 and r[16] == 'R' for x in pair for r in F[x])} of {sum(map(len, F.values()))} real, {calls} requests, {time.time() - t0:.0f}s", flush=True)
-        if not full: break
-    B.reindex(); print(f"[HIST] {done} days, {real} trades got real prices, {calls} requests")
+        a = pair[0]; b = pair[-1] if len(pair) == 2 else str(date.fromisoformat(a) + timedelta(days=1))
+        try:
+          with ThreadPoolExecutor(THREADS) as ex_: res = list(ex_.map(group, [(s, side, L, inst[s], code(a), a, b, buy(a)) for (s, side), L in G.items()]))
+        except TokenDead as x: dead = str(x); break                      # nothing of this pair is saved
+        for z in res:
+            if z is None: n["no answer"] += 1; continue
+            for r, f in z: r[11:] = f; n[f[5]] += 1
+        for x in pair: wr(x, F[x])
+        print(f"[HIST] {pair} real {sum(len(r) >= 21 and r[16] == 'R' for x in pair for r in F[x])} no trade {sum(len(r) >= 21 and r[16] == 'N' for x in pair for r in F[x])} of {sum(map(len, F.values()))}, {dict(CALLS)}, {time.time() - t0:.0f}s", flush=True)
+        if do_push and time.time() - tp > 2400: B.reindex(); push("chore: real option prices for past days [skip ci]"); tp = time.time()
+    B.reindex(); print("[HIST] done", dict(n), dict(CALLS), "oldest", min(used) if used else "-", flush=True)
+    if do_push: push("chore: real option prices for past days [skip ci]")
+    if dead: raise SystemExit("[HIST] STOPPED: the Dhan token is not valid any more. Renew DHAN_ACCESS_TOKEN and start again; finished days are kept. " + dead)
+
+
+def check(day, inst, exp, code, rows):
+    """the same trades priced from the real contract and from the expired-options feed"""
+    import copy, statistics as S
+    rows = [r[:11] for r in rows if r[7] in ("TARGET", "STOP", "EOD") and r[1] in inst]; A, Z = copy.deepcopy(rows), {}; P.attach(day, A, 9999); G = {}
+    for r in rows: G.setdefault((r[1], r[2]), []).append((day, r))
+    with ThreadPoolExecutor(THREADS) as ex_:
+        for z in ex_.map(group, [(s, side, L, inst[s], code, day, str(date.fromisoformat(day) + timedelta(days=1)), exp) for (s, side), L in G.items()]):
+            for r, f in z or []: Z[tuple(r[:4])] = f
+    n = Counter(); db, ds, dn, big, ta, tz = [], [], [], [], 0, 0
+    for r in A:
+        f = Z.get(tuple(r[:4])); k = (r[16] if len(r) >= 21 else "-", f[5] if f else "-"); n[k] += 1
+        if k != ("R", "R"): continue
+        if r[11] != f[0]: n["other strike"] += 1; continue
+        db.append(abs(f[2] / r[13] - 1) * 100); ds.append(abs(f[3] / r[14] - 1) * 100); dn.append(f[4] - r[15]); ta += r[15]; tz += f[4]
+        if abs(f[4] - r[15]) > 1500: big.append((r[1], r[2], r[3], r[13:16], r[19:21], f[2:5], f[8:10]))
+    q = lambda v, p: round(sorted(v)[int(len(v) * p)], 2); print("[AUDIT]", day, "real contract / feed:", dict(n)); print("[AUDIT] buy diff % median, 90%, max", q(db, .5), q(db, .9), max(db), "| sell", q(ds, .5), q(ds, .9), max(ds), "| net per lot: contract", round(ta / len(dn), 1), "feed", round(tz / len(dn), 1), "mean diff", round(S.mean(dn), 1), "same to the rupee", sum(abs(x) < 1 for x in dn), "of", len(dn)); print("[AUDIT] biggest", big[:12], len(big), dict(CALLS))
 
 
 if __name__ == "__main__":
-    a = argparse.ArgumentParser(); a.add_argument("--minutes", type=float, default=150); a.add_argument("--from", dest="since"); a.add_argument("--only", help="one strategy id, e.g. cpr_swing"); a = a.parse_args(); main(a.minutes, a.since, a.only)
+    a = argparse.ArgumentParser(); a.add_argument("--minutes", type=float, default=150); a.add_argument("--from", dest="since"); a.add_argument("--to"); a.add_argument("--only"); a.add_argument("--push", action="store_true"); a.add_argument("--audit"); a = a.parse_args(); main(a.minutes, a.since, a.to, a.only, a.push, a.audit)

@@ -473,8 +473,8 @@ def get_strike_for_delta(spot: float, dte_days: float, iv: float, side: str, tar
 def calc_indian_option_charges(buy_val: float, sell_val: float) -> dict:
     brokerage = 40.0
     turnover  = buy_val + sell_val
-    stt       = round(sell_val * 0.001, 2)
-    exch_txn  = round(turnover * 0.0003503, 2)
+    stt       = round(sell_val * 0.0015, 2)          # 0.15% since 1 April 2026
+    exch_txn  = round(turnover * 0.0003553, 2)
     sebi_fee  = round(turnover * 0.000001, 2)
     stamp     = round(buy_val * 0.00003, 2)
     gst       = round((brokerage + exch_txn + sebi_fee) * 0.18, 2)
