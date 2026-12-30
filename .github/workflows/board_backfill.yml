@@ -1,0 +1,23 @@
+name: Strategy board backfill (one-off)
+on:
+  push:
+    branches: [new-page]
+    paths: [".github/workflows/board_backfill.yml", "strategy_board.py"]
+permissions:
+  contents: write
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+      - run: pip install -q -r requirements.txt pyarrow
+      - env:
+          DHAN_CLIENT_ID: ${{ secrets.DHAN_CLIENT_ID }}
+          DHAN_ACCESS_TOKEN: ${{ secrets.DHAN_ACCESS_TOKEN }}
+        run: python -u strategy_board.py --backfill 10
+      - run: |
+          git config user.name "github-actions[bot]"; git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add docs/board && git commit -qm "chore: strategy board backfill [skip ci]" && git push origin HEAD:new-page
