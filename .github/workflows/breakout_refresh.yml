@@ -1,0 +1,28 @@
+name: 30-minute breakout page (refresh by hand)
+# The live feed updates docs/breakout_live.json on every scan. Run this only to refresh the page outside the live feed.
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: breakout-refresh
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install -q -r requirements.txt pyarrow
+      - env:
+          DHAN_CLIENT_ID: ${{ secrets.DHAN_CLIENT_ID }}
+          DHAN_ACCESS_TOKEN: ${{ secrets.DHAN_ACCESS_TOKEN }}
+        run: python -u breakout_live.py
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/breakout_live.json; git diff --staged --quiet && exit 0
+          git commit -q -m "chore: breakout page refresh [skip ci]"
+          for i in 1 2 3; do git pull -q --rebase origin main && git push -q origin HEAD:main && exit 0; sleep 5; done; exit 1

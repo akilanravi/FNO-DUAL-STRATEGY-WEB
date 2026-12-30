@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>30-minute breakout</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anek+Latin:wdth,wght@75..125,400..700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#e9eef4;--box:#fff;--ink:#12233d;--mu:#55657c;--ln:#c3cedb;--up:#0a7350;--upb:#d5eee3;--dn:#b8283a;--dnb:#f8dde0;--ac:#2348b8;--acb:#dfe6fa;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--bg:#0f1b2d;--box:#182740;--ink:#eaf0f8;--mu:#a3b3c8;--ln:#344863;--up:#4fd1a0;--upb:#17473d;--dn:#ff8f98;--dnb:#552a3a;--ac:#9db6ff;--acb:#2a3e6b;color-scheme:dark}}
+*{box-sizing:border-box;margin:0}body{font:400 16px/1.45 "Anek Latin",system-ui,sans-serif;background:var(--bg);color:var(--ink);font-variant-numeric:tabular-nums}
+.w{max-width:1320px;margin:0 auto;padding:18px 16px 60px}header{display:flex;flex-wrap:wrap;gap:4px 20px;align-items:baseline;justify-content:space-between}
+h1{font-size:1.45rem;font-weight:700;font-stretch:88%}h2{font-size:1.15rem;font-weight:700;font-stretch:90%;margin:26px 0 8px}h2 span{font-weight:400}
+a{color:var(--ac)}.back{display:inline-block;padding:8px 0}.mu{color:var(--mu)}.sm{font-size:.88rem}.up{color:var(--up)}.dn{color:var(--dn)}
+.note{background:var(--box);border-left:8px solid var(--ac);padding:12px 16px;margin:12px 0}.note.bad{border-color:var(--dn)}
+.bar{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}.seg{display:flex;border:1px solid var(--ln);background:var(--box)}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0 16px;min-height:44px;border-right:1px solid var(--ln)}.seg button:last-child{border:0}button[aria-pressed=true]{background:var(--ac);color:var(--box);font-weight:600}:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+.sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:1px;background:var(--ln);border:1px solid var(--ln)}.sum div{background:var(--box);padding:10px 12px;font-size:.88rem;color:var(--mu)}.sum b{display:block;font-size:1.3rem;font-stretch:88%;color:var(--ink);line-height:1.25}.sum b.up{color:var(--up)}.sum b.dn{color:var(--dn)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:14px}
+.c{background:var(--box);border:1px solid var(--ln);border-top:6px solid var(--up);padding:14px 16px}.c.PE{border-top-color:var(--dn)}.c .h{display:flex;justify-content:space-between;gap:8px;align-items:baseline}.c .h b{font-size:1.2rem}
+dl{display:grid;grid-template-columns:1fr auto;gap:3px 12px;margin-top:8px}dt{color:var(--mu)}dd{margin:0;text-align:right;font-weight:600}
+.t{font-weight:600;padding:2px 8px;white-space:nowrap;background:var(--acb)}.t.CE,.t.TARGET{background:var(--upb);color:var(--up)}.t.PE,.t.STOP{background:var(--dnb);color:var(--dn)}
+.wrap{overflow-x:auto;background:var(--box);border:1px solid var(--ln)}table{border-collapse:collapse;width:100%;font-size:.95rem}th,td{padding:8px 10px;text-align:left;border-bottom:1px solid var(--ln);white-space:nowrap}th{color:var(--mu);font-weight:600}td.n,th.n{text-align:right}td.y{white-space:normal;min-width:170px}td:first-child{font-weight:600}
+.msg{background:var(--box);border:1px solid var(--ln);padding:16px}details{margin-top:14px;background:var(--box);border:1px solid var(--ln);padding:12px 16px}summary{cursor:pointer;font-weight:600;min-height:28px}details li,details p{max-width:75ch;margin-top:8px}ul{padding-left:20px}
+@media(max-width:620px){.w{padding:12px 10px 50px}.R thead{display:none}.R tr{display:grid;grid-template-columns:repeat(3,1fr);gap:3px 8px;padding:10px;border-bottom:1px solid var(--ln)}.R td{border:0;padding:0;text-align:left!important;white-space:normal;min-width:0}.R td::before{content:attr(data-l);display:block;font-size:.75rem;font-weight:400;color:var(--mu)}.R td.y{grid-column:1/-1}}
+</style>
+</head>
+<body><div class="w">
+<a class="back" href="index.html">Back to strategy board</a>
+<header><h1>30-minute breakout, NIFTY 50 stocks</h1><div class="mu sm" id="stamp" role="status">Loading</div></header>
+<main id="v"><div class="msg" style="margin-top:14px">Loading signals</div></main>
+<details open><summary>5-year test result: small profit, not proven</summary>
+<div class="wrap" style="margin-top:10px"><table><thead><tr><th>Period</th><th class="n">Trades</th><th class="n">Win %</th><th class="n">Net per trade</th></tr></thead><tbody>
+<tr><td>2022</td><td class="n">389</td><td class="n">37%</td><td class="n up">+₹50</td></tr><tr><td>2023</td><td class="n">455</td><td class="n">32%</td><td class="n dn">-₹55</td></tr><tr><td>2024</td><td class="n">521</td><td class="n">37%</td><td class="n up">+₹125</td></tr><tr><td>2025</td><td class="n">445</td><td class="n">36%</td><td class="n up">+₹71</td></tr><tr><td>2026</td><td class="n">520</td><td class="n">38%</td><td class="n up">+₹135</td></tr>
+<tr><td>All CE</td><td class="n">1,214</td><td class="n">38%</td><td class="n up">+₹144</td></tr><tr><td>All PE</td><td class="n">1,116</td><td class="n">34%</td><td class="n dn">-₹12</td></tr></tbody></table></div>
+<p>₹1,00,000 of stock per trade, after ₹100 cost. About 6 of 10 trades hit the stop loss. The average win was 1.9 times the average loss. Without the best 1% of trades there was no profit, so use this page for paper trading.</p>
+<p>These are stock prices. A CE or PE held for up to 3 days also loses time value, which is not counted.</p></details>
+<details><summary>The rule</summary><ul>
+<li>Range: the high and low from 9:15 to 9:45.</li><li>CE: a 5-minute candle closes above the range for the first time that day, and the next candle closes above the middle of that candle. PE is the reverse, below the range.</li>
+<li>The stock's volume so far today is at least 1.5 times its 20-day normal for that time.</li><li>NIFTY is above both its day open and its average price of today for CE, and below both for PE.</li><li>The signal must come by 11:00. Entry is at the open of the next candle.</li>
+<li>Stop loss is 3 times ATR(14) on 5-minute candles. Target is 3 times the stop distance.</li><li>Exit at stop, target, or 15:15 on the third market day. One open trade per stock.</li></ul></details>
+</div>
+<script>
+"use strict";
+const $=i=>document.getElementById(i),E=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let J=null,A=null,side="",fail=false;
+const N=v=>v==null?"-":(+v).toLocaleString("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2}),rs=v=>(v<0?"-":v>0?"+":"")+"₹"+Math.abs(Math.round(v)).toLocaleString("en-IN"),cl=v=>v>0?"up":v<0?"dn":"";
+const D=d=>d?new Date(d+"T00:00").toLocaleDateString("en-IN",{day:"numeric",month:"short"}):"",pnl=t=>((t.status==="OPEN"||t.status==="NEW"?t.now:t.exit)/t.entry-1)*(t.side==="CE"?1:-1)*1e5-100;
+const ist=()=>{const d=new Date(Date.now()+(330+new Date().getTimezoneOffset())*6e4);return{day:`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`,m:d.getHours()*60+d.getMinutes(),wd:![0,6].includes(d.getDay())}};
+const mm=t=>+t.slice(0,2)*60+ +t.slice(3,5),RES={STOP:"Stop loss",TARGET:"Target",TIME:"3-day exit"};
+const opt=t=>{const a=A&&A.rows[t.s];if(!a)return"";const k=t.side==="CE"?a[0]:a[3],p=t.side==="CE"?a[2]:a[4];return`<dt>ATM option now</dt><dd>${N(k).replace(".00","")} ${t.side}${p?` at ${N(p)}`:""}</dd>`};
+const tb=(h,r)=>`<div class="wrap R"><table><thead><tr>${h.map(x=>`<th class="${x[1]||""}">${x[0]}</th>`).join("")}</tr></thead><tbody>${r.map(c=>`<tr>${c.map((x,i)=>`<td class="${h[i][1]||""}" data-l="${h[i][0]}">${x}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`,none=x=>`<div class="msg mu">${x}</div>`;
+const card=t=>`<article class="c ${t.side}"><div class="h"><b>${E(t.s)}</b><span class="t ${t.side}">${t.side}</span></div><dl><dt>Entry</dt><dd>${t.wait?"Next candle, near ":""}${N(t.entry)}</dd><dt>Stop loss</dt><dd class="dn">${N(t.stop)}</dd><dt>Target</dt><dd class="up">${N(t.target)}</dd><dt>Stock price now</dt><dd>${N(t.now)}</dd><dt>P&amp;L on ₹1,00,000</dt><dd class="${cl(pnl(t))}">${rs(pnl(t))}</dd>${opt(t)}<dt>Entered</dt><dd>${D(t.date)}, ${t.time}</dd><dt>Market day</dt><dd>${t.sess} of 3</dd></dl></article>`;
+function draw(){
+ if(!J){$("v").innerHTML=`<div class="msg" style="margin-top:14px">${fail?"Could not load the signals. The page tries again every minute.":"Loading signals"}</div>`;return}
+ const n=ist(),open=n.wd&&n.m>=555&&n.m<930,today=J.session===n.day,age=today?n.m-mm(J.updated_ist.slice(11)):9999,f=x=>!side||x.side===side,L=J.log.filter(f),O=L.filter(t=>t.status==="OPEN"||t.status==="NEW"),fresh=O.filter(t=>open&&t.date===n.day&&n.m-mm(t.time)<=15),rest=O.filter(t=>!fresh.includes(t)),X=L.filter(t=>RES[t.status]);
+ $("stamp").textContent=`Updated ${D(J.updated_ist.slice(0,10))}, ${J.updated_ist.slice(11)} IST`;
+ let w="";if(open&&!today)w=`<div class="note bad"><b>No data for today yet.</b> These signals are from ${D(J.session)}. Check that today's Dhan token is saved in GitHub.</div>`;else if(open&&age>15)w=`<div class="note bad"><b>The feed is ${age} minutes late.</b> Do not take new entries from this page until it updates.</div>`;else if(!open)w=`<div class="note">Market is closed. This is the picture at ${J.candle_ist} on ${D(J.session)}.</div>`;
+ const ns=J.nifty.side,sm=a=>{const k=a.length,win=a.filter(t=>pnl(t)>0).length,tot=a.reduce((s,t)=>s+pnl(t),0);return`<div class="sum"><div><b>${k}</b>Finished trades</div><div><b>${k?Math.round(win/k*100):0}%</b>Wins</div><div><b class="${cl(tot)}">${rs(tot)}</b>Net P&amp;L</div><div><b class="${cl(tot)}">${k?rs(tot/k):"₹0"}</b>Net per trade</div></div>`};
+ const S=J.stocks.filter(x=>f(x)||!x.side),conf=S.filter(x=>x.code==="CONFIRM"),ins=S.filter(x=>x.code==="INSIDE"||x.code==="FORMING").map(x=>{const u=x.hi?(x.hi/x.px-1)*100:null,d=x.lo?(1-x.lo/x.px)*100:null;return{...x,u,d,near:Math.min(u??99,d??99)}}).sort((a,b)=>a.near-b.near),sk=S.filter(x=>x.code==="SKIP"||x.code==="LATE"),live=X.filter(t=>t.date>=J.live_from),past=X.filter(t=>t.date<J.live_from),vol=x=>x.vol==null?"-":`<span class="${x.vol>=1.5?"up":""}">${x.vol.toFixed(1)}x</span>`;
+ const lg=a=>tb([["Stock"],["Side"],["Entry"],["Entry price","n"],["Exit"],["Exit price","n"],["Result"],["Net P&amp;L","n"]],a.map(t=>[E(t.s),`<span class="t ${t.side}">${t.side}</span>`,`${D(t.date)}, ${t.time}`,N(t.entry),`${D(t.xdate)}, ${t.xtime}`,N(t.exit),`<span class="t ${t.status}">${RES[t.status]}</span>`,`<span class="${cl(pnl(t))}">${rs(pnl(t))}</span>`]));
+ $("v").innerHTML=w+`<div class="bar"><div class="seg" role="group" aria-label="Side">${[["","CE and PE"],["CE","CE only"],["PE","PE only"]].map(([v,t])=>`<button data-s="${v}" aria-pressed="${side===v}">${t}</button>`).join("")}</div></div>
+ <div class="sum"><div><b class="${ns>0?"up":ns<0?"dn":""}">${ns>0?"CE side":ns<0?"PE side":"No side"}</b>NIFTY ${N(J.nifty.px)}</div><div><b>${fresh.length}</b>New entries</div><div><b>${O.length}</b>Open trades</div><div><b>${conf.length}</b>Waiting to confirm</div></div>
+ ${side==="PE"?`<div class="note bad">PE trades lost money in the 5-year test. Watch them, but do not trade them.</div>`:""}
+ <h2>New entries <span class="mu sm">last 15 minutes</span></h2>${fresh.length?`<div class="grid">${fresh.map(card).join("")}</div>`:none(open?(n.m<595?"The first signals can come from 9:55.":n.m<=675?"No new entry right now.":"No more new entries today. Signals must come by 11:00."):"New entries appear here between 9:55 and 11:00 on market days.")}
+ <h2>Open trades <span class="mu sm">paper trades, held up to 3 market days</span></h2>${rest.length?`<div class="grid">${rest.map(card).join("")}</div>`:none("No open trades.")}
+ <h2>Waiting for the next candle</h2>${conf.length?tb([["Stock"],["Side"],["Broke out"],["Must close beyond","n"],["Price","n"],["Volume","n"]],conf.map(x=>[E(x.s),`<span class="t ${x.side}">${x.side}</span>`,x.brk,N(x.mid),N(x.px),vol(x)])):none("No stock is waiting to confirm.")}
+ <h2>Inside the range <span class="mu sm">${ins.length>12?`12 closest of ${ins.length}`:"closest to a breakout first"}</span></h2>${ins.length?tb([["Stock"],["Price","n"],["Range high","n"],["Range low","n"],["To high","n"],["To low","n"],["Volume","n"]],ins.slice(0,12).map(x=>[E(x.s),N(x.px),N(x.hi),N(x.lo),x.u==null?"-":x.u.toFixed(2)+"%",x.d==null?"-":x.d.toFixed(2)+"%",vol(x)])):none("Every stock has left its range.")}
+ ${sk.length?`<details data-i="sk"><summary>Broke out but skipped: ${sk.length} stocks, with the reason</summary><div style="height:10px"></div>`+tb([["Stock"],["Side"],["Broke out"],["Price","n"],["Volume now","n"],["Why it was skipped","y"]],sk.map(x=>[E(x.s),`<span class="t ${x.side}">${x.side}</span>`,x.brk,N(x.px),vol(x),x.code==="LATE"?"after 11:00":E(x.why)]))+`</details>`:""}
+ <h2>Live results <span class="mu sm">signals since ${D(J.live_from)}, ₹1,00,000 each, after ₹100 cost</span></h2>${live.length?sm(live)+`<div style="height:10px"></div>`+lg(live):none("No finished live trades yet.")}
+ ${past.length?`<details data-i="past"><summary>Before this page went live: ${past.length} trades replayed from candles</summary><div style="height:10px"></div>${sm(past)}<div style="height:10px"></div>${lg(past)}</details>`:""}
+ ${J.missing.length?`<p class="mu sm" style="margin-top:12px">No candles for: ${J.missing.map(E).join(", ")}</p>`:""}`}
+async function get(){const g=f=>fetch(f+"?t="+Date.now()).then(r=>{if(!r.ok)throw 0;return r.json()});try{J=await g("breakout_live.json");fail=false}catch(e){fail=true}try{A=await g("board/atm.json")}catch(e){}show()}
+function show(){const k=[...document.querySelectorAll("#v details[open]")].map(d=>d.dataset.i);draw();for(const i of k){const d=document.querySelector(`#v details[data-i="${i}"]`);if(d)d.open=true}}
+document.addEventListener("click",e=>{const b=e.target.closest("button[data-s]");if(b){side=b.dataset.s;show()}});
+get();setInterval(()=>{if(!document.hidden)get()},60000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)get()});
+</script>
+</body></html>

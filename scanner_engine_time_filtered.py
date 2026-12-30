@@ -2140,6 +2140,12 @@ def main():
     top3_frames = {}                                                  # newest candles of the scan, for top3_live.py
     def top3_update():
         """Top 3 Strategy tab. Runs after the S1/S2 push, so it never delays those signals; any error stays here."""
+        try:                                                          # 30-minute breakout page (breakout_live.py): paper signals on the NIFTY 50 stocks; first, because it is quick and its entries are time critical
+            import breakout_live
+            breakout_live.update(top3_frames, inst_map, fetch_dhan_intraday_5m, datetime.now(IST))
+            git_push_updates(f"chore: 30-min breakout {datetime.now(IST).strftime('%H:%M IST')} [skip ci]")
+        except Exception as e2:
+            print(f"[WARN] 30-minute breakout page not updated: {e2!r}")
         try:
             import top3_live
             top3_live.update(top3_frames, inst_map, fetch_dhan_intraday_5m, datetime.now(IST))

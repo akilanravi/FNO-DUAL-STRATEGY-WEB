@@ -16,6 +16,7 @@ h1{font-size:1.45rem;font-weight:700;font-stretch:88%}h2{font-size:1.15rem;font-
 .mu{color:var(--mu)}.sm{font-size:.88rem}.up{color:var(--up)}.dn{color:var(--dn)}
 nav{display:flex;gap:4px;margin:14px 0 0;border-bottom:2px solid var(--ink);overflow-x:auto}
 nav button{border:0;background:none;padding:10px 16px;font-weight:600;font-size:1.05rem;color:var(--mu);white-space:nowrap}
+nav a{padding:10px 16px;font-weight:600;font-size:1.05rem;color:var(--ac);white-space:nowrap}
 nav button[aria-selected=true]{background:var(--ink);color:var(--bg)}
 button,select,input{font:inherit;color:inherit}button{cursor:pointer}
 :focus-visible{outline:3px solid var(--ac);outline-offset:2px}
@@ -58,7 +59,7 @@ details{margin-top:22px;background:var(--box);border:1px solid var(--ln);padding
 </head>
 <body><div class="w">
 <header><h1>F&amp;O strategy board</h1><div class="mu sm" id="stamp">Loading</div></header>
-<nav role="tablist" id="nav"><button role="tab" data-v="t">Tomorrow</button><button role="tab" data-v="l">Live signals</button><button role="tab" data-v="s">Strategies</button><button role="tab" data-v="e">Entries and exits</button><button role="tab" data-v="c">P&amp;L calendar</button></nav>
+<nav role="tablist" id="nav"><button role="tab" data-v="t">Tomorrow</button><button role="tab" data-v="l">Live signals</button><button role="tab" data-v="s">Strategies</button><button role="tab" data-v="e">Entries and exits</button><button role="tab" data-v="c">P&amp;L calendar</button><a href="breakout.html">30-min breakout</a></nav>
 <main id="v"><div class="msg" style="margin-top:16px">Loading results</div></main>
 <details><summary>How the numbers are made</summary>
 <p>Every strategy is judged by the same rule: buy at the open of the entry candle, target 0.7%, stop loss 0.4%, out at 15:15. If one 5-minute candle touches both, it counts as a stop loss.</p>
