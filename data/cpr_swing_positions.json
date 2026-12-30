@@ -10,9 +10,11 @@
    "score": 86,
    "opened": "2026-12-30 09:55",
    "grade": "B",
-   "alerts": [],
-   "price": 472.4,
-   "pnl_pct": 1.05,
+   "alerts": [
+    "1:2 RR reached - consider booking profit"
+   ],
+   "price": 471.9,
+   "pnl_pct": 1.15,
    "days": 1
   },
   {
@@ -26,10 +28,10 @@
    "opened": "2026-12-30 10:00",
    "grade": "A",
    "alerts": [
-    "Near Weekly S1 - book partial"
+    "Near Weekly LOW - book partial"
    ],
-   "price": 178.1,
-   "pnl_pct": 0.75,
+   "price": 177.83,
+   "pnl_pct": 0.9,
    "days": 1
   }
  ],
