@@ -1,0 +1,46 @@
+MAIN, STOCKS
+all                                n   58143 win  42.1% gross +0.0538 net -0.0462 t -4.5 coin-toss gross +0.0229 stop 38% avg win 1.39 avg loss -1.09
+first 3.5y                         n   39991 win  41.9% gross +0.0546 net -0.0454 t -3.4 coin-toss gross +0.0255 stop 38% avg win 1.47 avg loss -1.14
+last 1.5y                          n   18152 win  42.6% gross +0.0520 net -0.0480 t -3.3 coin-toss gross +0.0170 stop 37% avg win 1.21 avg loss -0.98
+2022                               n   10257 win  42.4% gross +0.0460 net -0.0540 t -2.2 coin-toss gross +0.0279 stop 38% avg win 1.51 avg loss -1.20
+2023                               n   12038 win  41.3% gross +0.0574 net -0.0426 t -2.0 coin-toss gross +0.0355 stop 38% avg win 1.33 avg loss -1.01
+2024                               n   11666 win  41.4% gross +0.0553 net -0.0447 t -1.5 coin-toss gross +0.0158 stop 39% avg win 1.59 avg loss -1.20
+2025                               n   11783 win  42.1% gross +0.0382 net -0.0618 t -3.4 coin-toss gross +0.0052 stop 37% avg win 1.26 avg loss -1.03
+2026                               n   12399 win  43.4% gross +0.0700 net -0.0300 t -1.5 coin-toss gross +0.0298 stop 37% avg win 1.27 avg loss -1.03
+CE                                 n   34367 win  40.7% gross +0.0545 net -0.0455 t -2.6 coin-toss gross +0.0271 stop 39% avg win 1.47 avg loss -1.08
+PE                                 n   23776 win  44.2% gross +0.0527 net -0.0473 t -2.1 coin-toss gross +0.0167 stop 36% avg win 1.28 avg loss -1.10
+option estimate % per trade: all 0.35 first 0.47 last 0.07
+MAIN, INDICES
+BANKNIFTY                          n      62 win  33.9% gross -0.0576 net -0.1576 t -2.1 coin-toss gross -0.0415 stop 42% avg win 0.46 avg loss -0.47 opt -3.58
+FINNIFTY                           n      47 win  31.9% gross -0.0082 net -0.1082 t -1.5 coin-toss gross -0.0662 stop 40% avg win 0.51 avg loss -0.40 opt -3.34
+NIFTY                              n      36 win  33.3% gross +0.0098 net -0.0902 t -1.2 coin-toss gross +0.0150 stop 39% avg win 0.43 avg loss -0.35 opt -0.89
+SENSEX                             n      47 win  29.8% gross -0.0755 net -0.1755 t -2.3 coin-toss gross -0.0565 stop 57% avg win 0.45 avg loss -0.44 opt -5.02
+stocks 218 profit first 74 last 76 both 28
+27 NEARBY SETTINGS, STOCKS (surge, day volume, ATR): net first / last
+(1.5, 1.0, 2.0) 110415 gross +0.0469 net -0.0498 / -0.0604
+(1.5, 1.0, 3.0) 110415 gross +0.0450 net -0.0527 / -0.0600
+(1.5, 1.0, 4.0) 110415 gross +0.0420 net -0.0530 / -0.0690
+(1.5, 1.5, 2.0) 58143 gross +0.0580 net -0.0401 / -0.0462
+(1.5, 1.5, 3.0) 58143 gross +0.0538 net -0.0454 / -0.0480
+(1.5, 1.5, 4.0) 58143 gross +0.0501 net -0.0473 / -0.0555
+(1.5, 2.0, 2.0) 34969 gross +0.0737 net -0.0224 / -0.0351
+(1.5, 2.0, 3.0) 34969 gross +0.0734 net -0.0237 / -0.0330
+(1.5, 2.0, 4.0) 34969 gross +0.0692 net -0.0250 / -0.0438
+(2.0, 1.0, 2.0) 98387 gross +0.0470 net -0.0501 / -0.0592
+(2.0, 1.0, 3.0) 98387 gross +0.0463 net -0.0516 / -0.0583
+(2.0, 1.0, 4.0) 98387 gross +0.0429 net -0.0521 / -0.0680
+(2.0, 1.5, 2.0) 51534 gross +0.0506 net -0.0478 / -0.0530
+(2.0, 1.5, 3.0) 51534 gross +0.0495 net -0.0515 / -0.0481
+(2.0, 1.5, 4.0) 51534 gross +0.0454 net -0.0536 / -0.0568
+(2.0, 2.0, 2.0) 30982 gross +0.0652 net -0.0324 / -0.0402
+(2.0, 2.0, 3.0) 30982 gross +0.0680 net -0.0323 / -0.0314
+(2.0, 2.0, 4.0) 30982 gross +0.0631 net -0.0341 / -0.0431
+(3.0, 1.0, 2.0) 71129 gross +0.0426 net -0.0610 / -0.0495
+(3.0, 1.0, 3.0) 71129 gross +0.0400 net -0.0649 / -0.0495
+(3.0, 1.0, 4.0) 71129 gross +0.0367 net -0.0667 / -0.0560
+(3.0, 1.5, 2.0) 37581 gross +0.0524 net -0.0520 / -0.0375
+(3.0, 1.5, 3.0) 37581 gross +0.0513 net -0.0549 / -0.0348
+(3.0, 1.5, 4.0) 37581 gross +0.0486 net -0.0550 / -0.0433
+(3.0, 2.0, 2.0) 22874 gross +0.0616 net -0.0419 / -0.0307
+(3.0, 2.0, 3.0) 22874 gross +0.0633 net -0.0428 / -0.0227
+(3.0, 2.0, 4.0) 22874 gross +0.0618 net -0.0412 / -0.0314
