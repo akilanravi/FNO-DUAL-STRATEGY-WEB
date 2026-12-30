@@ -43,3 +43,30 @@ def build(daily, sector_of, now, target, wl=()):
     if len(rows) < 50: print(f"[LEVELS] only {len(rows)} stocks, keeping the last file"); return
     rows.sort(key=lambda r: -r["score"]); OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps(dict(updated_ist=now.strftime("%Y-%m-%d %H:%M"), session=str(target), rows=rows), separators=(",", ":"))); print(f"[LEVELS] {len(rows)} stocks for {target}", flush=True)
+
+
+LIVE = Path("docs/board/levels_live.json")
+
+
+def track(bars, now):
+    """Live state of today's watchlist levels from 5-minute candles -> docs/board/levels_live.json. bars: {stock: {date: [(minute, open, high, low, close)]}}
+    CE (green): a candle closed above resistance 1.   PE (red): a candle closed below support 1.   TOUCH: price reached the level, no close beyond it yet.
+    FAILED: after the break a candle closed back beyond the level on the other side. Row: [state, side, level, time, price now, best move % since the break]"""
+    J = json.loads(OUT.read_text()); day = now.strftime("%Y-%m-%d")
+    if J["session"] != day: return
+    hm = lambda m: f"{m // 60:02d}:{m % 60:02d}"; rows = {}
+    for r in J["rows"]:
+        b = bars.get(r["s"], {}).get(day)
+        if not b: continue
+        st = ["", "", None, "", b[-1][4], 0.0]; up = r["res"][0] if r["res"] else None; dn = r["sup"][0] if r["sup"] else None
+        for m, o, h, l, c in b:
+            if st[0] in ("", "TOUCH", "FAILED"):
+                if up and c > up[1]: st[:4] = ["ON", "CE", up[1], hm(m + 5)]; st[5] = 0.0
+                elif dn and c < dn[0]: st[:4] = ["ON", "PE", dn[0], hm(m + 5)]; st[5] = 0.0
+                elif st[0] != "FAILED" and up and h >= up[0]: st[:4] = ["TOUCH", "CE", up[0], hm(m)]
+                elif st[0] != "FAILED" and dn and l <= dn[1]: st[:4] = ["TOUCH", "PE", dn[1], hm(m)]
+            elif st[0] == "ON":
+                s = 1 if st[1] == "CE" else -1; back = (dn[0] if dn else up[0] * .99) if s > 0 else (up[1] if up else dn[1] * 1.01); st[5] = max(st[5], round(((h if s > 0 else l) / st[2] - 1) * 100 * s, 2))
+                if (c - back) * s < 0: st[0], st[3] = "FAILED", hm(m + 5)
+        rows[r["s"]] = st
+    LIVE.write_text(json.dumps(dict(updated_ist=now.strftime("%Y-%m-%d %H:%M"), session=day, rows=rows), separators=(",", ":"))); print(f"[LEVELS] live: {sum(x[0] == 'ON' for x in rows.values())} on, {sum(x[0] == 'TOUCH' for x in rows.values())} at a level", flush=True)

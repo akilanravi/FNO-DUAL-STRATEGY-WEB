@@ -196,6 +196,9 @@ def update(frames, now, budget=70):
     try:
         import option_premium; option_premium.atm({s: float(d["close"].iloc[-1]) for s, d in frames.items() if d is not None and len(d)}, now)
     except Exception as x: print(f"[BOARD] ATM prices not updated: {x!r}")
+    try:                                                                  # green and red blocks of today's watchlist
+        import levels; levels.track({s: bars_of(d) for s, d in frames.items()}, now)
+    except Exception as x: print(f"[BOARD] live levels not updated: {x!r}")
     want = [today] + [d for d, a in _load("board/index.json").get("days", {}).items() if d != today and (any(x[4] + x[5] for x in a.values()) or d >= (now - timedelta(days=4)).strftime("%Y-%m-%d"))]
     for day in want:
         old = _load(f"board/{day}.json").get("rows", []); keys = signals(day)
