@@ -574,6 +574,10 @@ def build(prov, uni, now, pos, state="open"):
         import trend_live
         dctx = trend_live.daily_ctx({s: completed_daily(DAILY[s][1], now) for s in fd if s not in INDICES})
     except Exception as e: print("[daily ctx] skipped:", repr(e)); dctx = None
+    try:                                                              # "Tomorrow" tab: support and resistance from monthly, weekly and daily CPR
+        import levels
+        tg_ = target_session(now, state); levels.build({s: completed_daily(DAILY[s][1], now) for s in fd}, SECTOR_OF, now, tg_.date() if hasattr(tg_, "date") else tg_, wl)
+    except Exception as e: print("[levels] skipped:", repr(e))
     return {"daily_ctx": dctx, "swing_setups": sw, "breakouts": bo, "market": {"bias": mkt, "indices": market}, "sectors": sect, "universe": len(uni) - len(INDICES), "scanned": len(fd) - len(market), "shortlist": len(short), "candidates": res, "watchlist": wl, "positions": pos}
 
 def manage(pos, res, fd, prov, uni, now):          # Stage 4 exits from the PDF table
@@ -602,7 +606,7 @@ def manage(pos, res, fd, prov, uni, now):          # Stage 4 exits from the PDF 
 
 
 PUBLISH_FILES = ["data/cpr_swing_scanner.json", "data/cpr_swing_positions.json", "data/cpr_swing_day_log.json", "docs/cpr_swing_scanner.json",
-                 "docs/cpr_mix.json", "docs/mix_s1_cpr_trades.csv", "docs/mix_s2_cpr_trades.csv", "docs/cpr_alone_trades.csv", "data/cpr_alone_1y.json", "data/symbol_files.json"]
+                 "docs/cpr_mix.json", "docs/mix_s1_cpr_trades.csv", "docs/mix_s2_cpr_trades.csv", "docs/cpr_alone_trades.csv", "data/cpr_alone_1y.json", "data/symbol_files.json", "docs/board/levels.json"]
 
 
 def refresh_mix(run):
