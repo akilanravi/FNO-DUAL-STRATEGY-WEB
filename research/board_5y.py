@@ -36,7 +36,7 @@ def eagle(sym):
         Fd, b, vr = C.find(d, tf); en = b["end"].to_numpy()
         for nm, i in Fd:
             r = next((x for x in TOP if x["name"] == nm and x["tf"] == tf), None); j = int(en[i]) + 1
-            if r and j < len(d) and (r["need"] != "volume" or vr[i] >= 1.5) and (r["need"] != "trend" or TREND(tn, dc, j) * r["side"] > 0): votes.append((j, 99, r["side"])); out.append(("candle", D[j], "CE" if r["side"] > 0 else "PE", int(m[j]), float(o[j])))
+            if r and j < len(d) and (r["need"] != "volume" or vr[i] >= 1.5) and (r["need"] != "trend" or TREND(tn, dc, j) * r["side"] > 0): votes.append((j, 99, r["side"])); out += [("candle", D[j], "CE" if r["side"] > 0 else "PE", int(m[j + 1]), float(o[j + 1]))] if j + 1 < len(d) and D[j + 1] == D[j] else []          # like the live list: one candle after the pattern
     seen, hist = {}, set()
     for j, v, s in sorted(votes):
         z = seen.setdefault((dc[j], s), {}); z.setdefault(v, j)
@@ -62,7 +62,9 @@ def fade(sym):
     days, g, D = CA.grid(CA.naive(pd.read_parquet(f)), sym in CA.INDICES)
     for d in range(20, len(days)):
         if str(pd.Timestamp(days[d]).date()) >= START:
-            for t in CA.day_trades(sym, days, g, D, d, W["nm"]): out.append((t["strategy"], t["date"], t["side"], t["entry_time"], t["entry"])) if t["status"] != "NEW" else None
+            try: T = CA.day_trades(sym, days, g, D, d, W["nm"])
+            except ValueError: continue                                   # a special session without the first hour
+            out += [(t["strategy"], t["date"], t["side"], t["entry_time"], t["entry"]) for t in T if t["status"] != "NEW"]
     return sym, out
 W = {}
 
@@ -112,7 +114,7 @@ def main():
         J = json.loads(Path(f).read_text())
         for r in J["rows"]: r = dict(zip(J["cols"], r)); add(k, r["Symbol"], r["Date"], r["Side"], r["Entry_Time"], r["Spot_Entry"])
     # ---- replay with the common rule
-    candles = {s: B.bars_of(d) for s, d in raw.items()}; now = datetime.now(B.IST); same = collections.Counter(); new = off = tot = 0; H = {}
+    candles = {s: B.bars_of(d) for s, d in raw.items()}; now = datetime.now(B.IST); same = collections.Counter(); new = off = 0; EX = {}
     for day, keys in sorted(K.items()):
         f = B.OUT / f"{day}.json"; old = json.loads(f.read_text())["rows"] if f.exists() else []; have = {r[0] for r in old}; ok = {}
         for k, x in keys.items():
@@ -125,10 +127,11 @@ def main():
             for k in STR: same[k, "both"] += sum(x[0] == k and x in a for x in ok); same[k, "only new"] += sum(x[0] == k and x not in a for x in ok); same[k, "only board"] += sum(x[0] == k and x not in ok for x in a)
             ok = {k: v for k, v in ok.items() if k[0] not in have and day < "2026-12-21"}
         if ap.check or (not ok and old): continue
+        if old: EX[day] = [r for r in B.score(ok, candles, day, now)]; new += len(EX[day]); continue          # added by option_history.py, which owns the days that already have option prices
         rows = B.score(ok, candles, day, now, old); new += len(rows) - len(old); f.write_text(json.dumps(dict(date=day, rows=rows), separators=(",", ":")))
     say("days", len(K), "new trades", new, "entry price not the candle open, left out", off, "failed", bad[:20], len(bad)); print("[5Y] against the trades already on the board:", {k: dict((w, same[k, w]) for w in ("both", "only new", "only board")) for k in STR})
     print("[5Y] per year", {k: {y: cnt[k, y] for y in sorted({z[1] for z in cnt})} for k in STR})
-    if not ap.check: B.reindex()
+    if not ap.check: Path("research/board_extra.json").write_text(json.dumps(EX, separators=(",", ":"))); print("[5Y] added to days on the board", sum(map(len, EX.values())), "candle check", sorted(k[1:] for k in K.get("2026-12-24", {}) if k[0] == "candle"))
 STR = list(B.STRATS)
 
 
