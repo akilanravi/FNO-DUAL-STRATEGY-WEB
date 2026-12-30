@@ -1,23 +1,5 @@
 {
- "open": [
-  {
-   "symbol": "COLPAL",
-   "direction": "PE",
-   "entry": 1601.5,
-   "sl": 1604.8,
-   "t1": 1594.9,
-   "t2": 1591.6,
-   "score": 92,
-   "opened": "2026-12-28 14:20",
-   "grade": "A",
-   "alerts": [
-    "Near Weekly LOW - book partial"
-   ],
-   "price": 1601.9,
-   "pnl_pct": -0.02,
-   "days": 2
-  }
- ],
+ "open": [],
  "closed": [
   {
    "symbol": "SUZLON",
@@ -95,6 +77,23 @@
    "days": 3,
    "exit_reason": "Maximum 3 trading days completed",
    "closed": "2026-12-29 15:25"
+  },
+  {
+   "symbol": "COLPAL",
+   "direction": "PE",
+   "entry": 1601.5,
+   "sl": 1604.8,
+   "t1": 1594.9,
+   "t2": 1591.6,
+   "score": 92,
+   "opened": "2026-12-28 14:20",
+   "grade": "A",
+   "alerts": [],
+   "price": 1604.8,
+   "pnl_pct": -0.21,
+   "days": 3,
+   "exit_reason": "Stop-loss hit",
+   "closed": "2026-12-30 09:20"
   }
  ]
 }
