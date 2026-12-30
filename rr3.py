@@ -5,7 +5,7 @@ import argparse,json,os
 import numpy as np,pandas as pd,bt
 from numba import njit
 from multiprocessing import Pool
-CUT='2025-06-30';C=.1
+IXS=('NIFTY','BANKNIFTY','FINNIFTY');CUT='2025-06-30';C=.1
 SLS={'0.4%':(0,.4),'0.6%':(0,.6),'0.8%':(0,.8),'1.5 ATR':(1,1.5),'3 ATR':(1,3.)};FL=['none','V','N','V+N','V+N+AM']
 @njit
 def sim(ent,s,sl,o,h,l,c,m,day,hold):
@@ -23,8 +23,9 @@ def sim(ent,s,sl,o,h,l,c,m,day,hold):
         r[i]=s*(x/p-1)*100;xi[i]=k;w[i]=y
     return r,xi,w
 def nifty(f):
-    d=bt.load(f);v=d.volume.clip(lower=0);vw=((d.high+d.low+d.close)/3*v).groupby(d.day).cumsum()/v.groupby(d.day).cumsum().replace(0,np.nan);op=d.groupby('day').open.transform('first')
-    return pd.Series(np.where((d.close>vw)&(d.close>op),1,np.where((d.close<vw)&(d.close<op),-1,0)),index=pd.MultiIndex.from_arrays([d.date,d.m]))
+    # index volume is missing in older Dhan data, so use price only: above/below the day's average price and the day's open
+    d=bt.load(f);tw=((d.high+d.low+d.close)/3).groupby(d.day).expanding().mean().values;op=d.groupby('day').open.transform('first')
+    return pd.Series(np.where((d.close>tw)&(d.close>op),1,np.where((d.close<tw)&(d.close<op),-1,0)),index=pd.MultiIndex.from_arrays([d.date,d.m]))
 def cross(q,qd,lv_up,lv_dn,start):
     c=q.close.values;m=q.m.values;u=np.where(m>=start,c>lv_up,False);v=np.where(m>=start,c<lv_dn,False);s=np.where(u,1,np.where(v,-1,0)).astype(np.int8);r=np.zeros(len(c),np.int8)
     for a in(1,-1):
@@ -47,6 +48,7 @@ def one(job):
                 w=q[qm<555+n].groupby('day').agg(H=('high','max'),L=('low','min')).reindex(range(len(G)));S[f'C-ORB{n}']=cross(q,qd,w.H.values[qd],w.L.values[qd],555+n)
             S['C-PDHL']=cross(q,qd,G.H.shift(1).values[qd],G.L.shift(1).values[qd],555);S['C-R1S1']=cross(q,qd,(2*piv-G.L).shift(1).values[qd],(2*piv-G.H).shift(1).values[qd],555)
             for k in('C-ORB15','C-ORB30','C-PDHL','C-R1S1'):S[k+'-50']=bt.half(S[k],qh,ql,qc,qd)
+        if sym in IXS:S={k:v for k,v in S.items() if not(k[0]=='B' and int(k[3:])>72)}   # no volume rules on indices
         if want:S={k:v for k,v in S.items() if any(w[0]==k for w in want)}
         if not S:continue
         ent=np.where(ok,e2,-1);px=o[e2]
@@ -56,6 +58,7 @@ def one(job):
                 L=sim(ent,1,sl,o,h,l,c,m,day,hold);H=sim(ent,-1,sl,o,h,l,c,m,day,hold)
                 for sid,sg in S.items():
                     for fl in FL:
+                        if sym in IXS and 'V' in fl:continue
                         if want and (sid,fl,sn,hold) not in want:continue
                         z=sg
                         if 'V' in fl:z=np.where(dv,z,0)
@@ -77,6 +80,9 @@ def add(T):
     return T
 if __name__=='__main__':
     a=argparse.ArgumentParser();a.add_argument('--cache');a.add_argument('--files');a.add_argument('--out');A=a.parse_args();F=json.load(open(A.files));W=json.load(open('n50.json'));P=lambda s:f'{A.cache}/{F[s]}.parquet';IX=['NIFTY','BANKNIFTY','FINNIFTY'];K=['sid','fl','sl','hold']
+    for x in IXS:
+        if x in F:
+            z=bt.load(P(x));print(x,'share of 1-min bars with volume by year',z.volume.gt(0).groupby(z.date.str[:4]).mean().round(3).to_dict())
     with Pool() as p:
         T=add(pd.concat(p.imap_unordered(one,[(s,P(s),P('NIFTY'),None) for s in W]),ignore_index=True));T.to_parquet(A.out+'/rr3_all.parquet',index=False)
         yr={s:max(1.2,(pd.Timestamp(CUT)-bt.load(P(s)).datetime.iloc[0].tz_localize(None)).days/365.25) for s in W};T['mn']=T.sym.map(yr)*20
