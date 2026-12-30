@@ -1,0 +1,13 @@
+name: Option data probe (one-off)
+on: { push: { branches: [opt-probe] } }
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+      - run: pip install -q -r requirements.txt pyarrow
+      - env: { DHAN_CLIENT_ID: "${{ secrets.DHAN_CLIENT_ID }}", DHAN_ACCESS_TOKEN: "${{ secrets.DHAN_ACCESS_TOKEN }}" }
+        run: python -u research/opt_probe.py
