@@ -94,7 +94,7 @@ if __name__=='__main__':
         print('\nONE COMMON RULE, 50 STOCKS TOGETHER. rules',len(S),'net>0 picking',(S.net1>0).sum(),'later',(S.net2>0).sum(),'both',((S.net1>0)&(S.net2>0)).sum(),'win>=40 both',((S.win1>=.4)&(S.win2>=.4)).sum(),'all three',((S.net1>0)&(S.net2>0)&(S.win1>=.4)&(S.win2>=.4)).sum(),'corr %.2f'%S.net1.corr(S.net2))
         print(S.sort_values('t1',ascending=False).head(12)[show].round(3).to_string());print('best target-hit rate, any common rule: %.3f / %.3f'%(S.hit1.max(),S.hit2.max()))
         print(S.groupby(['sl','hold'])[['win1','hit1','net1','win2','hit2','net2']].mean().round(3).to_string())
-        want={s:set() for s in W};c5=[tuple(x) for x in S[(S.win1>=.4)&(S.net1>0)].sort_values('t1',ascending=False).head(3)[K].values]
+        want={s:set() for s in W};c5=[tuple(x) for x in S.sort_values('t1',ascending=False).head(1)[K].values]+[('C-ORB30-50',f,'3 ATR',h) for f in('none','V','N','V+N') for h in(1,3)]+[('C-ORB30-50','V+N+AM',k,3) for k in('0.8%','1.5 ATR')]+[(e,'V+N+AM','3 ATR',3) for e in('C-ORB15','C-ORB15-50','C-ORB30','C-PDHL-50','C-R1S1-50')]
         for s in W:want[s]|=set(c5)
         for r in B.itertuples():want[r.sym].add((r.sid,r.fl,r.sl,r.hold))
         X=[x for x in p.imap_unordered(one,[(s,P(s),P('NIFTY'),want[s]) for s in W if want[s]]) if x is not None]
