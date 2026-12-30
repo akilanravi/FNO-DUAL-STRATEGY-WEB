@@ -1,5 +1,21 @@
 {
- "open": [],
+ "open": [
+  {
+   "symbol": "UPL",
+   "direction": "PE",
+   "entry": 477.4,
+   "sl": 480.12,
+   "t1": 471.95,
+   "t2": 469.23,
+   "score": 86,
+   "opened": "2026-12-30 09:55",
+   "grade": "B",
+   "alerts": [],
+   "price": 477.4,
+   "pnl_pct": 0.0,
+   "days": 1
+  }
+ ],
  "closed": [
   {
    "symbol": "SUZLON",
