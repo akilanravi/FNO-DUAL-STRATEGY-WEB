@@ -1,0 +1,37 @@
+name: Top 3 of 192 strategies
+on:
+  push:
+    branches: [top3-192-test]
+    paths: [bt.py, look.py, .github/workflows/bt192.yml]
+permissions:
+  contents: write
+  actions: read
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install -q numpy pandas numba pyarrow
+      - uses: actions/download-artifact@v4
+        with:
+          name: candles-1m
+          path: c1
+          run-id: 52739774926
+          github-token: ${{ github.token }}
+      - name: Backtest
+        shell: bash
+        run: |
+          python -u bt.py --cache c1 --files c1/files.json --base 1 --out results 2>&1 | tee results/log.txt
+          python look.py results 2>&1 | tee results/summary.txt
+      - name: Save results on this branch only
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add results; git diff --staged --quiet && exit 0
+          git commit -q -m "192-strategy results [skip ci]"
+          for i in 1 2 3; do git push origin HEAD:top3-192-test && exit 0; git pull --rebase origin top3-192-test; sleep 5; done; exit 1
