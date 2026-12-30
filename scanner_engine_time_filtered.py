@@ -2158,6 +2158,12 @@ def main():
             git_push_updates(f"chore: CPR final rule {datetime.now(IST).strftime('%H:%M IST')} [skip ci]")
         except Exception as e5:
             print(f"[WARN] CPR final rule tab not updated: {e5!r}")
+        try:                                                          # new home page (strategy_board.py): every strategy scored with one common rule; must run last, it reads the files above
+            import strategy_board
+            strategy_board.update(top3_frames, datetime.now(IST))
+            git_push_updates(f"chore: strategy board {datetime.now(IST).strftime('%H:%M IST')} [skip ci]")
+        except Exception as e6:
+            print(f"[WARN] strategy board not updated: {e6!r}")
 
     def execute_scan_cycle(days_back: int, send_live_alerts: bool = False, overwrite_csv: bool = False, use_chunked_1y: bool = False):
         cycle_now = datetime.now(IST)

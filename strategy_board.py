@@ -15,21 +15,21 @@ import pandas as pd
 
 DOCS, OUT, TP, SL, LAST = Path("docs"), Path("docs/board"), 0.7, 0.4, 915
 IST = timezone(timedelta(hours=5, minutes=30))
-# id: (name, what it does, 2-year test of the site's own version with its own exits: trades, average stock move %)
+# id: (name, what it does)
 STRATS = {
-    "s2": ("Strategy 2", "9 EMA retest or flip, with volume, NIFTY and previous-day filters", (10052, .024)),
-    "top3": ("Top3", "The 3 best-tested rules of each stock, 9:30 to 1:00", None),
-    "orb_rt": ("ORB breakout + retest", "Breaks the 15-minute opening range, then retests it", (42419, .019)),
-    "orb": ("ORB 15 min", "Breaks the 15-minute opening range, with Supertrend", (21026, .022)),
-    "momentum": ("Momentum", "Big candle, 2x volume, new day high or low", (29022, .022)),
-    "ema_x": ("EMA 9/15 cross", "EMA 9 crosses EMA 15, with RSI and VWAP", (51387, .034)),
-    "pivot_rt": ("Pivot R1/S1 retest", "Breaks pivot R1 or S1, then retests it", (23736, .017)),
-    "pdh_rt": ("Yesterday high/low retest", "Breaks yesterday's high or low, then retests it", (23401, .016)),
-    "scalp": ("Scalping", "Pullback to EMA 9 on the trend side of VWAP", (61156, .013)),
-    "candle": ("Candle patterns", "The top 10 tested candle patterns", None),
-    "s3": ("Strategy 3 (SMC)", "Fair value gap or order block; paper trades only", None),
-    "cpr_final": ("CPR Final", "Weekly and daily CPR, with the stock's sector index", None),
-    "cpr_fade": ("CPR range fade", "Fades the edge of a wide CPR", None),
+    "s2": ("Strategy 2", "9 EMA retest or flip, with volume, NIFTY and previous-day filters"),
+    "top3": ("Top3", "The 3 best-tested rules of each stock, 9:30 to 1:00"),
+    "orb_rt": ("ORB breakout + retest", "Breaks the 15-minute opening range, then retests it"),
+    "orb": ("ORB 15 min", "Breaks the 15-minute opening range, with Supertrend"),
+    "momentum": ("Momentum", "Big candle, 2x volume, new day high or low"),
+    "ema_x": ("EMA 9/15 cross", "EMA 9 crosses EMA 15, with RSI and VWAP"),
+    "pivot_rt": ("Pivot R1/S1 retest", "Breaks pivot R1 or S1, then retests it"),
+    "pdh_rt": ("Yesterday high/low retest", "Breaks yesterday's high or low, then retests it"),
+    "scalp": ("Scalping", "Pullback to EMA 9 on the trend side of VWAP"),
+    "candle": ("Candle patterns", "The top 10 tested candle patterns"),
+    "s3": ("Strategy 3 (SMC)", "Fair value gap or order block; paper trades only"),
+    "cpr_final": ("CPR Final", "Weekly and daily CPR, with the stock's sector index"),
+    "cpr_fade": ("CPR range fade", "Fades the edge of a wide CPR"),
 }
 MIN = lambda t: int(t[:2]) * 60 + int(t[3:5])
 HM = lambda m: f"{m // 60:02d}:{m % 60:02d}"
@@ -99,22 +99,36 @@ def score(keys, candles, day, now, old=()):
     return sorted(rows, key=lambda r: (r[3], r[1], r[0]), reverse=True)
 
 
+TOT = "trades target stop eod open nodata move ce_trades ce_move".split()          # order of the numbers kept per day and strategy in index.json
+
+
+def totals(rows):
+    a = {}
+    for r in rows:
+        x = a.setdefault(r[0], [0, 0, 0, 0, 0, 0, 0.0, 0, 0.0]); x[0] += 1; x[{"TARGET": 1, "STOP": 2, "EOD": 3, "OPEN": 4}.get(r[7], 5)] += 1; x[6] += r[10]
+        if r[2] == "CE": x[7] += 1; x[8] += r[10]
+    return {k: [*x[:6], round(x[6], 3), x[7], round(x[8], 3)] for k, x in a.items()}
+
+
+def write_index(days, now):
+    (OUT / "index.json").write_text(json.dumps(dict(updated_ist=now.strftime("%Y-%m-%d %H:%M"), target=TP, stop=SL, cols=TOT,
+        strategies=[dict(id=k, name=v[0], rule=v[1]) for k, v in STRATS.items()], days=dict(sorted(days.items()))), separators=(",", ":")))
+
+
 def save(day, rows, now):
     OUT.mkdir(parents=True, exist_ok=True); (OUT / f"{day}.json").write_text(json.dumps(dict(date=day, rows=rows), separators=(",", ":")))
-    I = _load("board/index.json"); days = I.get("days", {}); a = {}
-    for r in rows:
-        x = a.setdefault(r[0], dict(n=0, t=0, s=0, e=0, o=0, x=0, pl=0.0, ce=0, cepl=0.0)); x["n"] += 1; x[{"TARGET": "t", "STOP": "s", "EOD": "e", "OPEN": "o"}.get(r[7], "x")] += 1; x["pl"] += r[10]
-        if r[2] == "CE": x["ce"] += 1; x["cepl"] += r[10]
-    for x in a.values(): x["pl"], x["cepl"] = round(x["pl"], 3), round(x["cepl"], 3)
-    days[day] = a
-    (OUT / "index.json").write_text(json.dumps(dict(updated_ist=now.strftime("%Y-%m-%d %H:%M"), target=TP, stop=SL,
-        strategies=[dict(id=k, name=v[0], rule=v[1], test=v[2] and dict(n=v[2][0], avg=v[2][1])) for k, v in STRATS.items()], days=dict(sorted(days.items()))), separators=(",", ":")))
+    write_index({**_load("board/index.json").get("days", {}), day: totals(rows)}, now)
+
+
+def reindex():
+    """Rebuild index.json from the day files."""
+    write_index({f.stem: totals(json.loads(f.read_text())["rows"]) for f in sorted(OUT.glob("20*.json"))}, datetime.now(IST))
 
 
 def update(frames, now):
     """Called by the live engine after every scan; frames = {stock: newest candles}. Also finishes earlier days that still have open trades."""
     today = now.strftime("%Y-%m-%d"); candles = {}
-    want = [today] + [d for d, a in _load("board/index.json").get("days", {}).items() if d != today and any(x["o"] + x["x"] for x in a.values())]
+    want = [today] + [d for d, a in _load("board/index.json").get("days", {}).items() if d != today and any(x[4] + x[5] for x in a.values())]
     for day in want:
         old = _load(f"board/{day}.json").get("rows", []); keys = signals(day)
         if not old and not keys: continue
@@ -127,11 +141,12 @@ def backfill(days_back):
     """One-off: fetch candles from Dhan and finish every stored day."""
     import scanner_engine_time_filtered as eng
     inst = eng.load_dhan_instrument_map(eng.WATCHLIST); now = datetime.now(IST); need = {k[1] for k in signals(now.strftime("%Y-%m-%d"))}
-    for f in OUT.glob("20*.json"): need |= {r[1] for r in json.loads(f.read_text())["rows"]}
+    for f in OUT.glob("20*.json"): need |= {r[1] for r in json.loads(f.read_text())["rows"] if r[7] in ("OPEN", "NODATA")}
     fr = {s: eng.fetch_dhan_intraday_5m(inst[s], days_back=days_back) for s in sorted(need) if s in inst}; print("fetched", sum(len(f) > 0 for f in fr.values()), "of", len(need), "missing", sorted(s for s in need if s not in inst or not len(fr[s])))
     update(fr, now)
 
 
 if __name__ == "__main__":
-    a = argparse.ArgumentParser(); a.add_argument("--backfill", type=int, default=0); a = a.parse_args()
+    a = argparse.ArgumentParser(); a.add_argument("--backfill", type=int, default=0); a.add_argument("--reindex", action="store_true"); a = a.parse_args()
+    if a.reindex: reindex()
     if a.backfill: backfill(a.backfill)
