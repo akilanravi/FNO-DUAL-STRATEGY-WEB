@@ -1,14 +1,14 @@
 {
-  "date": "2026-12-30",
+  "date": "2026-12-31",
   "expiry": "2027-01-25",
   "levels": [
-    {"symbol": "LAURUSLABS", "side": "CE", "level": 2873, "next": 2931, "strike": 2880},
-    {"symbol": "TRENT", "side": "CE", "level": 3264, "strike": 3250},
-    {"symbol": "DIVISLAB", "side": "CE", "level": 13280, "strike": 13300},
-    {"symbol": "KALYANKJIL", "side": "CE", "level": 727.5, "next": 734, "strike": 720},
-    {"symbol": "SBIN", "side": "PE", "level": 1078, "next": 1062, "strike": 1080},
-    {"symbol": "BEL", "side": "PE", "level": 397.8, "strike": 400},
-    {"symbol": "HINDALCO", "side": "PE", "level": 900, "next": 891, "strike": 900},
-    {"symbol": "SHRIRAMFIN", "side": "PE", "level": 846.9, "strike": 860}
+    {"symbol": "PAYTM", "side": "CE", "level": 1700, "next": 1736.7, "strike": 1700},
+    {"symbol": "SUNPHARMA", "side": "CE", "level": 2206.2, "strike": 2200},
+    {"symbol": "BIOCON", "side": "CE", "level": 448.4, "strike": 450},
+    {"symbol": "SONACOMS", "side": "CE", "level": 1034, "strike": 1030},
+    {"symbol": "BSE", "side": "PE", "level": 3966, "next": 3923, "strike": 4000},
+    {"symbol": "HDFCBANK", "side": "PE", "level": 830.9, "next": 817.85, "strike": 830},
+    {"symbol": "HINDALCO", "side": "PE", "level": 873.35, "next": 857.15, "strike": 880},
+    {"symbol": "BHEL", "side": "PE", "level": 426, "next": 421.3, "strike": 430}
   ]
 }
