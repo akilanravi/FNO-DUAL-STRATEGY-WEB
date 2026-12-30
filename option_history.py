@@ -5,13 +5,14 @@ Contract expired       -> Dhan's expired-options feed, 1-minute, at most 2 days 
 python option_history.py --minutes 300 [--from 2025-12-29] [--to 2026-12-26] [--only cpr_swing] [--push]
 python option_history.py --audit 2026-12-28      prices the same trades with both sources and prints the difference; writes nothing"""
 import argparse, json, subprocess, threading, time
+from bisect import bisect_left
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date, datetime, timedelta
 import requests
 import strategy_board as B, option_premium as P
 
-_L = threading.Lock(); _T = [0.0]; CALLS = Counter(); UP = {}
+_L = threading.Lock(); _T = [0.0]; CALLS = Counter(); UP = {}; STOCK = {}; LOCKS = {}
 GAP, THREADS = .23, 4
 
 
@@ -55,8 +56,21 @@ def roll(inst, side, code, a, b, strike):
 
 def needed(r, f):
     """the minutes that must be known for a fill to be final"""
-    t, i, o = B.MIN(r[3]), f[1], f[3]; a = set(range(t, (i if i is not None else t + 4) + 1)); x = 915 if r[7] == "EOD" else B.MIN(r[8])
-    return a | set(range(x, (o if o is not None else x + 14) + 1) if r[7] == "EOD" else range(x, max(x + 4, o if o is not None else x + 14) + 1))
+    t, i, o, h = B.MIN(r[3]), f[1], f[3], f[4]; return set(range(t, (i if i is not None else t + 4) + 1)) | set(range(h, (o if o is not None else (929 if r[7] == "EOD" else h + 10)) + 1))
+
+
+def stock(s, inst, a, b):
+    """{day: {minute: (high, low, close)}}, fetched 60 days at a time and kept"""
+    with LOCKS.setdefault(s, threading.Lock()):
+        c = STOCK.get(s)
+        if not c or a < c[0]:
+            z = str(date.fromisoformat(b) - timedelta(days=60)); j = post("/charts/intraday", dict(securityId=str(inst["securityId"]), exchangeSegment=inst["exchangeSegment"], instrument=inst["instrument"], interval="1", oi=False, fromDate=z, toDate=str(date.fromisoformat(b) + timedelta(days=1))))
+            if j is None: return None
+            c = STOCK[s] = (z, {k: j.get(k) or [] for k in ("timestamp", "high", "low", "close")}, {})
+        for d in (a, b):
+            if d not in c[2]:
+                T = c[1]["timestamp"]; q0 = datetime.fromisoformat(d).replace(tzinfo=P.IST).timestamp(); x, y = bisect_left(T, q0), bisect_left(T, q0 + 86400); c[2][d] = P.minutes({k: v[x:y] for k, v in c[1].items()}).get(d, {})
+        return {d: c[2][d] for d in (a, b)}
 
 
 def group(job):
@@ -72,14 +86,15 @@ def group(job):
                 M.setdefault((dy, w[2]), {})[m] = w[:2]
                 if st != "ATM" and m in A.get(dy, {}) and w[2] != A[dy][m][2]: UP[side] = (w[2] > A[dy][m][2]) == (st == "ATM+1")          # does +1 mean the higher strike?
         return True
-    if not fetch("ATM"): return None
+    S = stock(s, inst, a, b if len({x[0] for x in L}) > 1 or b in {x[0] for x in L} else a)
+    if S is None or not fetch("ATM"): return None
     done = {"ATM"}
     while True:
         left, want = [], Counter()
         for dy, r in miss:
             at = A.get(dy, {}); t = B.MIN(r[3]); near = next((m for m in range(t, t - 6, -1) if m in at), None) or next((m for m in range(t, t + 5) if m in at), None)
             if near is None: out.append((r, [None, 0, None, None, 0, "N", exp, 0, "", ""])); continue
-            k = at[near][2]; f = P.fill(M[(dy, k)], r); sp = at[near][3] / r[4] if at[near][3] else 1; lot = round(lot0 / sp) if abs(sp - 1) > .2 else lot0          # the stock was split later: same contract value
+            k = at[near][2]; f = P.fill(M[(dy, k)], r, S.get(dy)); sp = at[near][3] / r[4] if at[near][3] else 1; lot = round(lot0 / sp) if abs(sp - 1) > .2 else lot0          # the stock was split later: same contract value
             gap = needed(r, f) - set(M[(dy, k)]); up = [m for m in gap if m in at and at[m][2] < k]; dn = [m for m in gap if m in at and at[m][2] > k]
             if gap and (up or dn) and len(done) < 4: left.append((dy, r)); want["ATM+1" if bool(up) == UP.get(side, True) else "ATM-1"] += 1; continue
             out.append((r, P.priced(s, k, lot, f, exp)))

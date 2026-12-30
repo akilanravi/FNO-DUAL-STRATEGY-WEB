@@ -3,7 +3,9 @@
 Contract: strike nearest to the stock's entry price; nearest monthly expiry that is at least 3 days away.
 Prices come from 1-minute candles and only minutes with real trades (volume > 0) count:
   buy  = last traded price of the first minute with a trade, from the entry time up to 5 minutes later
-  sell = last traded price in the 5-minute candle where the stock reached target or stop (or the first trade up to 10 minutes later); at 15:15 the first trade from 15:15 to 15:29
+  sell = last traded price of the minute in which the stock reached target or stop (taken from the stock's 1-minute candles), or of the first minute with a trade up to 10 minutes later;
+         at 15:15 the first trade from 15:15 to 15:29
+  the stock reached target or stop before anyone traded the option = no price
   no trade in those minutes = no price ("N"); nothing is guessed.
 Net = (sell - buy) x lot - charges(). The bid/ask spread is NOT in net; its usual cost is kept beside it, so the page can switch it on.
 A board row gets 10 more fields: strike, lot, buy, sell (now, while open), net rupees, kind, expiry, usual spread cost, buy minute, sell minute.   kind: R real, L real and still open, N no real price, E old estimate (never counted)"""
@@ -12,7 +14,7 @@ import io, time
 from datetime import date, datetime, timedelta, timezone
 import pandas as pd, requests
 
-IST = timezone(timedelta(hours=5, minutes=30)); _M = {"day": None, "con": {}}; _G = {}
+IST = timezone(timedelta(hours=5, minutes=30)); _M = {"day": None, "con": {}}; _G = {}; _I = {}
 MIN = lambda t: int(t[:2]) * 60 + int(t[3:5])
 
 
@@ -81,14 +83,35 @@ def candles(sid, day):
     return out
 
 
-def fill(b, r):
-    """-> (buy, buy minute, sell, sell minute) of a board row from {minute: (last price, volume)}; a side without a real trade is None"""
-    T = sorted(m for m, x in b.items() if x[1] > 0 and x[0] > 0); t = MIN(r[3]); i = next((m for m in T if t <= m < t + 5), None)
-    if i is None or not r[8] or r[7] not in ("TARGET", "STOP", "EOD"): return (b[i][0] if i is not None else None), i, None, None
-    x = MIN(r[8])
-    if r[7] == "EOD": o = next((m for m in T if 915 <= m < 930 and m > i), None)
-    else: o = max((m for m in T if x <= m < x + 5 and m > i), default=None) or next((m for m in T if x + 5 <= m < x + 15 and m > i), None)
-    return b[i][0], i, (b[o][0] if o else None), o
+def stock_minutes(inst, a, b):
+    """1-minute candles of the stock or index from day a to day b (at most 90 days) -> {day: {minute: (high, low, close)}}; None when Dhan did not answer"""
+    j = _post("/charts/intraday", dict(securityId=str(inst["securityId"]), exchangeSegment=inst["exchangeSegment"], instrument=inst["instrument"], interval="1", oi=False, fromDate=a, toDate=str(date.fromisoformat(b) + timedelta(days=1))))
+    return None if j is None else minutes(j)
+
+
+def minutes(j):
+    out = {}
+    for t, h, l, c in zip(*[j.get(k) or [] for k in ("timestamp", "high", "low", "close")]):
+        d = datetime.fromtimestamp(t, IST); out.setdefault(str(d.date()), {})[d.hour * 60 + d.minute] = (float(h), float(l), float(c))
+    return out
+
+
+def hit(S, r):
+    """the minute in which the stock reached the target or stop of a board row; the last minute of that 5-minute candle when the 1-minute candles do not show it"""
+    x = MIN(r[8]); up = (r[2] == "CE") == (r[7] == "TARGET"); lv = r[5] if r[7] == "TARGET" else r[6]; e = next((S[m][2] for m in range(MIN(r[3]), x + 5) if m in S), None)
+    if e is None: return x + 4
+    q = r[4] / e if abs(r[4] / e - 1) > .2 else 1                          # split since then
+    return next((m for m in range(x, x + 5) if m in S and (S[m][0] * q >= lv - .011 if up else S[m][1] * q <= lv + .011)), x + 4)
+
+
+def fill(b, r, S=None):
+    """-> (buy, buy minute, sell, sell minute, minute of the exit) of a board row from {minute: (last price, volume)} and the stock's minutes; a side without a real trade is None"""
+    ok = lambda m: m in b and b[m][1] > 0 and b[m][0] > 0; t = MIN(r[3]); i = next((m for m in range(t, t + 5) if ok(m)), None)
+    if r[7] not in ("TARGET", "STOP", "EOD") or not r[8]: return (b[i][0] if i is not None else None), i, None, None, None
+    h = 915 if r[7] == "EOD" else hit(S or {}, r)
+    if i is None or i > h: return None, i, None, None, h
+    o = next((m for m in range(max(h, i + 1), 930 if r[7] == "EOD" else h + 11) if ok(m)), None)
+    return b[i][0], i, (b[o][0] if o else None), o, h
 
 
 HM = lambda m: f"{m // 60:02d}:{m % 60:02d}"
@@ -96,7 +119,7 @@ HM = lambda m: f"{m // 60:02d}:{m % 60:02d}"
 
 def priced(sym, k, lot, f, x):
     """the 10 option fields of a finished row"""
-    a, i, b, o = f
+    a, i, b, o = f[:4]
     if not a or not b: return [k, lot, None, None, 0, "N", x, 0, "", ""]
     n, g = money(sym, lot, a, b); return [k, lot, a, b, n, "R", x, g, HM(i), HM(o)]
 
@@ -105,7 +128,9 @@ def attach(day, rows, budget=70):
     """Adds or finishes the option fields of a day's rows; at most `budget` candle requests per call, the rest follow at the next scan."""
     now = datetime.now(IST); nm = now.hour * 60 + now.minute if str(now.date()) == day else 9999
     ready = lambda r: nm >= (MIN(r[3]) + 5 if r[7] == "OPEN" else 930 if r[7] == "EOD" else MIN(r[8]) + 5)
-    todo = [r for r in rows if r[7] != "NODATA" and (len(r) < 21 or r[16] == "L")]; memo, used = {}, 0
+    todo = [r for r in rows if r[7] != "NODATA" and (len(r) < 21 or r[16] == "L")]; memo, used, ST = {}, 0, {}
+    import scanner_engine_time_filtered as eng
+    if not _I: _I.update(eng.load_dhan_instrument_map(eng.WATCHLIST))
     for r in sorted(todo, key=lambda r: (r[7] == "OPEN", r[3])):
         c = contract(r[1], r[2], r[4], day)
         if c is None: r[11:] = [None, 0, None, None, 0, "N", "", 0, "", ""]; continue
@@ -115,7 +140,11 @@ def attach(day, rows, budget=70):
             if used >= budget: continue
             memo[sid] = candles(sid, day); used += 1
         if memo[sid] is None: continue                                      # no answer: try again at the next scan
-        f = fill(memo[sid], r)
+        if r[7] in ("TARGET", "STOP") and r[1] not in ST:
+            if used >= budget: continue
+            ST[r[1]] = stock_minutes(_I[r[1]], day, day) if r[1] in _I else {}; used += 1
+        if ST.get(r[1], {}) is None: continue
+        f = fill(memo[sid], r, ST.get(r[1], {}).get(day))
         if r[7] == "OPEN":
             if f[0]: r[11:] = [k, lot, f[0], f[0], 0, "L", x, 0, HM(f[1]), ""]
         elif (f[0] and f[2]) or (ready(r) and nm >= (MIN(r[8]) + 15)): r[11:] = priced(r[1], k, lot, f, x)
