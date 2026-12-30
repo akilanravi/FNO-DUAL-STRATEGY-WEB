@@ -111,6 +111,7 @@ const exd=d=>d?nice(d,{day:"numeric",month:"short"}):"";
 const months=()=>[...new Set(D.map(d=>d.slice(0,7)))];
 const back=(l,n)=>`${+l.slice(0,4)-n}${l.slice(4)}`,yrs=()=>{const l=D[D.length-1],o=[["y1","1 year"]];for(let n=2;n<=5;n++)if(new Date(l)-new Date(D[0])>(n-1+.1)*365.25*864e5)o.push(["y"+n,n+" years"]);return o},isY=()=>S.per[0]==="y";
 function span(){const l=D[D.length-1];return S.per==="day"?[l]:S.per==="week"?D.slice(-5):S.per==="month"?D.filter(d=>d.slice(0,7)===l.slice(0,7)):D.filter(d=>d>back(l,+S.per.slice(1)||1))}
+const full=ds=>{const a=add(ds,"");return a.k+a.none>=(a.n-a.x)*.97};
 const ready=ds=>{if(S.mode!=="opt")return"";const a=add(ds,""),n=a.n-a.x,m=a.k+a.none;return m>=n?"":`<div class="msg sm" style="margin:0 0 12px"><b>Real option prices are ready for ${m.toLocaleString("en-IN")} of ${n.toLocaleString("en-IN")} trades in this view.</b> The P&amp;L counts only those. The rest are loading from Dhan, newest day first.</div>`};
 const seg=(k,o)=>`<div class="seg" role="group">${o.map(([v,t],i,a)=>`<button${a.length>5?' class="q"':""} data-k="${k}" data-x="${v}" aria-pressed="${String(S[k])===String(v)}">${t}</button>`).join("")}</div>`;
 const pick=(k,l,o)=>`<label>${l}<select data-k="${k}">${o.map(([v,t])=>`<option value="${v}"${String(S[k])===String(v)?" selected":""}>${E(t)}</option>`).join("")}</select></label>`;
@@ -119,12 +120,12 @@ const names=()=>[["","All strategies"],...I.strategies.map(s=>[s.id,s.name])];
 function vS(){const days=span(),l=D[D.length-1],lab={day:nice(l),week:"the last 5 trading days",month:nice(l,{month:"long",year:"numeric"})}[S.per]||(S.per==="y1"?"the past year":`the past ${S.per.slice(1)} years`);
  const min={day:20,week:30,month:50}[S.per]||250,en=x=>x.k>=min,L=I.strategies.map(s=>({...s,...add(days,s.id)})).sort((a,b)=>(b.n>0)-(a.n>0)||en(b)-en(a)||b.per-a.per),ok=L.filter(en),B=ok[0],win=ok.filter(x=>x.net>0).length;
  const op=S.mode==="opt",c=(S.cost?" after charges":" before charges")+(op&&S.sp?" and spread":"");
- const head=!B?"Too few trades yet to name a best strategy.":B.net>0?`${B.name} is best for ${lab}: ${rs(B.per)} per ${op?"lot":"trade"}${c}.`:`No strategy made money${c} in ${lab}. ${B.name} lost the least: ${rs(B.per)} per ${op?"lot":"trade"}.`;
+ const part=op&&!full(days)?" Only the trades priced so far are counted.":"",head=!B?"Too few trades yet to name a best strategy.":B.net>0?`${B.name} is best for ${lab}: ${rs(B.per)} per ${op?"lot":"trade"}${c}.`:`No strategy made money${c} in ${lab}. ${B.name} lost the least: ${rs(B.per)} per ${op?"lot":"trade"}.`;
  const Y1=D.filter(d=>d>back(l,1)),yr=I.strategies.map(s=>({...s,...add(Y1,s.id)})).filter(x=>x.k>=250).sort((a,b)=>b.per-a.per)[0];
- const sub=isY()?`${win} of ${ok.length} strategies with ${min} or more trades are in profit.`:`${win} of ${ok.length} strategies with ${min} or more trades are in profit. ${!yr?"":(yr.net>0?`Over the past year the best is ${yr.name}, at ${rs(yr.per)} per ${op?"lot":"trade"}`:`Over the past year every strategy lost money, and ${yr.name} lost the least, at ${rs(yr.per)} per ${op?"lot":"trade"}`)+c+"."}`;
+ const sub=isY()?`${win} of ${ok.length} strategies with ${min} or more trades are in profit.`:`${win} of ${ok.length} strategies with ${min} or more trades are in profit. ${op&&!full(Y1)?"The past-year option result is not ready yet.":!yr?"":(yr.net>0?`Over the past year the best is ${yr.name}, at ${rs(yr.per)} per ${op?"lot":"trade"}`:`Over the past year every strategy lost money, and ${yr.name} lost the least, at ${rs(yr.per)} per ${op?"lot":"trade"}`)+c+"."}`;
  const need=(400+S.cost)/1100;
  return`<div class="bar">${mode()}${seg("per",[["day","Last session"],["week","5 days"],["month","This month"],...yrs()])}${cost()}</div>${ready(days)}
- <div class="best"><p>${E(head)}</p><p class="mu">${E(sub)} ${isY()?"Boxes run from best to worst per trade.":"Check the 1 year view before you deploy anything."}</p></div>
+ <div class="best"><p>${E(head+part)}</p><p class="mu">${E(sub)} ${isY()?"Boxes run from best to worst per trade.":"Check the 1 year view before you deploy anything."}</p></div>
  <div class="grid">${L.map(x=>{if(!x.n)return`<article class="b"><div class="hd"><h2>${E(x.name)}</h2><span class="tag">No trades</span></div><p class="mu sm">${E(x.rule)}</p></article>`;
   const few=!en(x),k=few?"":x.net>0?"p":"l",hit=x.t+x.s?x.t/(x.t+x.s):0;
   const u=isY()?months().map(m=>add(days.filter(d=>d.startsWith(m)),x.id)):days.map(d=>add([d],x.id)),uu=u.filter(z=>z.n),pw=uu.filter(z=>z.net>0).length;
