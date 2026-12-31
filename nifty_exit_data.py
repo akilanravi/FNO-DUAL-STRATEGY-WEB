@@ -1,4 +1,4 @@
-"""Test branch only: minute premiums of every strike the NIFTY algo could have bought -> exit_test/premiums.parquet"""
+"""Test branch only: minute premiums of every strike the NIFTY algo could have bought -> exit_test/premiums_itm.parquet"""
 import json, sys, time
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date, datetime, timedelta
@@ -28,4 +28,4 @@ with ThreadPoolExecutor(3) as ex:
     for i, _ in enumerate(ex.map(one, jobs)):
         if i % 500 == 0: print(i, len(rows), fail[0], dict(H.CALLS), round(time.time() - t0), flush=True)
 f = pd.DataFrame(rows, columns=["d", "s", "k", "m", "c"]).drop_duplicates(["d", "s", "k", "m"]).sort_values(["d", "s", "k", "m"])
-f.to_parquet("exit_test/premiums.parquet", index=False); print(len(f), "minutes", f.d.nunique(), "days, no answer", fail[0], "token", dead[0], round(time.time() - t0), "s")
+f.to_parquet("exit_test/premiums_itm.parquet", index=False); print(len(f), "minutes", f.d.nunique(), "days, no answer", fail[0], "token", dead[0], round(time.time() - t0), "s")
