@@ -4,7 +4,7 @@
 2 Three candles (first choice)  Three 15-minute candles of one colour today, close on the same side of daily CPR, ADX(14) below 20.
                                 Green = CE, red = PE. Entry 10:00 to 14:30.
 3 EMA cross (second choice)     EMA 9 crosses EMA 21 on 5 minutes. Up = CE, down = PE. Entry 10:30 to 14:30,
-                                only until a three-candle signal has come that day.
+                                only until a three-candle signal has come that day, and only when ADX(14) on 5 minutes is 25 or more.
 4 Exit        On NIFTY: first stop 0.25%. After 0.3% in favour the stop trails 3 x ATR(14) of 5-minute candles behind the best price.
               It only moves in favour. Otherwise out at 15:15. One trade at a time. Strike 50 points in the money, nearest weekly expiry.
 
@@ -22,6 +22,7 @@ import pandas as pd
 import requests
 
 LOTS = 5
+EMA_ADX = 25                                # an EMA cross counts only with this 5-minute ADX(14) or more
 ITM = 50                                    # points in the money: CE strike = ATM - 50, PE strike = ATM + 50
 SL, TRIGGER, ATR_X = 0.25, 0.30, 3.0         # percent of NIFTY from the entry price; trail distance in ATRs
 VIX_MIN, VIX_MIN_ASC = 11.25, 11.75
@@ -237,6 +238,20 @@ def ema_cross(d):
     g = x.c.ewm(span=9, adjust=False).mean() - x.c.ewm(span=21, adjust=False).mean()
     a, b = g.iloc[-2], g.iloc[-1]
     return "CE" if b > 0 and a <= 0 else "PE" if b < 0 and a >= 0 else None
+
+
+def adx5(d):
+    """ADX(14) of the closed 5-minute candles."""
+    n = d.groupby(d.t.dt.date).size()
+    d = d[d.t.dt.date.isin([x for x in n.index if n[x] >= 300 or x == d.t.iloc[-1].date()])]
+    x = d.assign(day=d.t.dt.date, b=d.m // 5).groupby(["day", "b"]).agg(h=("high", "max"), l=("low", "min"), c=("close", "last"), last=("m", "max"))
+    if x["last"].iloc[-1] % 5 != 4:
+        x = x.iloc[:-1]
+    pc, rma = x.c.shift(1), lambda s: s.ewm(alpha=1 / 14, adjust=False).mean()
+    a = rma(pd.concat([x.h - x.l, (x.h - pc).abs(), (x.l - pc).abs()], axis=1).max(axis=1))
+    up, dn = x.h.diff(), -x.l.diff()
+    pdi, ndi = rma(up.where((up > dn) & (up > 0), 0.0)) / a, rma(dn.where((dn > up) & (dn > 0), 0.0)) / a
+    return float(rma((100 * (pdi - ndi).abs() / (pdi + ndi)).fillna(0)).iloc[-1])
 
 
 def atr5(d):
@@ -470,6 +485,11 @@ def run(vix=None):
                     s["three"] = s["three"] or bool(side)
                 if not side and not s["three"] and hm >= FIRST_EMA:
                     side, rule = ema_cross(d), "EMA cross"
+                    if side:
+                        f["adx5"] = round(adx5(d), 1)
+                        if f["adx5"] < EMA_ADX:
+                            log("candle", hm, f"{side} EMA cross skipped, 5-minute ADX is {f['adx5']}")
+                            side = None
                 if side or int(slot) % 15 == 0:
                     log("candle", hm, f"{side} {rule}" if side else "no trade", f)
                 if side and not s["pos"]:

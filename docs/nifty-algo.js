@@ -30,7 +30,7 @@ function nBack(){
  const note=`<b>Real Dhan premiums, option 50 points in the money.</b> ${L.length.toLocaleString("en-IN")} of ${all.length.toLocaleString("en-IN")} trades have a price; the others are left out.`;
  const G=new Set(B.green),dn=Object.entries(D),pd=dn.filter(x=>x[1].net>0),ld=dn.filter(x=>x[1].net<=0),sum=a=>a.reduce((x,y)=>x+y[1].net,0),gn=a=>a.filter(x=>G.has(x[0])).length,lk=new Set(L.filter(t=>t.exit>0).map(t=>t.day)).size,dr=(n,x)=>[n,x[0].toLocaleString("en-IN"),x[1],x[0]-x[1]];
  const at=g=>nSum(L.map(t=>({net:(t.s-t.b-g)*q-nCh(t.b*q,t.s*q)}))),g1=at(1),late=nSum(L.filter(t=>t.day>="2025-07-01")),stop=nSum(L.filter(t=>t.exit<0)).avg;
- const thin=g1.net<at(0).net/2||g1.net<=0||late.avg<=0,verdict=`<div class="best"><p>${thin?"Not good enough for real money yet.":"Profit holds after a normal bid/ask gap."}</p><p class="mu">With real premiums the test made ${rs(at(0).net)}. If buying and selling costs ₹1 per unit more, that becomes ${rs(g1.net)}. Since July 2025 the average trade made ${rs(late.avg)}.</p></div>`;
+ const verdict=`<div class="best"><p>Paper trade only. Not proven for real money yet.</p><p class="mu">With real premiums the test made ${rs(at(0).net)}. If buying and selling costs ₹1 per unit more, that becomes ${rs(g1.net)}. Since July 2025 the average trade made ${rs(late.avg)}.</p></div>`;
  return`<h2 style="margin-top:30px">Backtest, ${nice(B.first,{month:"short",year:"numeric"})} to ${nice(B.last,{month:"short",year:"numeric"})}</h2>
  <div class="bar">${seg("nl",[[5,"5 lots"],[1,"1 lot"]])}${pick("ng","Bid/ask gap",[[0,"Not included"],[1,"₹1 per unit"]])}</div>
  <div class="msg sm" style="margin:0 0 12px">${note}</div>
@@ -42,8 +42,8 @@ function nBack(){
  ${nTb([["Day"],["Option"],["Rule"],["Entry"],["Exit"],["NIFTY"],["Result"],["P&L","n"]],inM.filter(t=>!d0||t.day===d0).reverse().map(t=>[nice(t.day,{day:"numeric",month:"short"}),`${t.strike} ${nSide(t.side>0?"CE":"PE")}`,t.rule?"EMA cross":"Three candles",`${nT(t.in_min)} at ${nP(t.b)}`,`${nT(t.out_min)} at ${nP(t.s)}`,`${nP(t.nifty_in)} to ${nP(t.nifty_out)}`,`<span class="r ${wc[t.exit+1]}">${why[t.exit+1]}</span>`,nNet(t.net)]))}
  <details><summary>Rules of this algo</summary>
  <p><b>Day check:</b> no trade when yesterday's India VIX closed below 11.25, or below 11.75 when weekly and daily CPR are both ascending. ${B.no_trade} of ${B.days.toLocaleString("en-IN")} days were left out.</p>
- <p><b>Three candles, first choice, 10:00 to 14:30:</b> three 15-minute candles of one colour, close on the same side of the daily CPR, ADX(14) below 20. Green buys CE, red buys PE.</p>
- <p><b>EMA cross, second choice, 10:30 to 14:30:</b> EMA 9 crosses EMA 21 on 5 minutes. Up buys CE, down buys PE. Used only until a three-candle signal has come that day.</p>
+ <p><b>Three candles, first choice, 10:00 to 14:30:</b> three 15-minute candles of one colour, close on the same side of the daily CPR, ADX(14) on 15 minutes below 20. Green buys CE, red buys PE.</p>
+ <p><b>EMA cross, second choice, 10:30 to 14:30:</b> EMA 9 crosses EMA 21 on 5 minutes. Up buys CE, down buys PE. Used only when ADX(14) on 5 minutes is 25 or more, and until a three-candle signal has come that day.</p>
  <p><b>Exit, measured on NIFTY:</b> stop 0.25%. After 0.3% in favour the stop trails 3 × ATR(14) of 5-minute candles behind the best price and only moves in favour. Otherwise the exit is at 15:15. One trade at a time, strike 50 points in the money, nearest weekly expiry.</p>
  <p><b>Not included:</b> the ₹5,000 profit and ₹2,000 loss day limits. With ${lots} lot${lots>1?"s":""} one average stop is about ${money(-stop)}.</p>
  <p>Every date uses today's lot size of 65 and today's charges. The rules were chosen on these same years, so the future will usually be weaker than the test.</p></details>`}
