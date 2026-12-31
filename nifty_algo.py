@@ -60,11 +60,15 @@ def post(path, body):
     h = {"access-token": os.environ.get("DHAN_ACCESS_TOKEN", "").strip(), "client-id": os.environ.get("DHAN_CLIENT_ID", "").strip()}
     if not all(h.values()):
         raise AccessError("Set DHAN_CLIENT_ID and DHAN_ACCESS_TOKEN first.")
-    try:
-        r = requests.post(API + path, json=body, headers=h, timeout=10)
-    except requests.RequestException as e:
-        log("network problem:", type(e).__name__)
-        return None
+    for k in range(5):                      # the scanners of this repo share Dhan's request limit
+        try:
+            r = requests.post(API + path, json=body, headers=h, timeout=10)
+        except requests.RequestException as e:
+            log("network problem:", type(e).__name__)
+            return None
+        if r.status_code != 429 and "DH-904" not in r.text:
+            break
+        time.sleep(.7 + .5 * k)
     if r.status_code in (401, 403) or (r.status_code != 200 and any(c in r.text for c in ("DH-901", "DH-902", '"807"', '"808"', '"809"', "oken"))):
         raise AccessError(f"Dhan refused the token (HTTP {r.status_code}). Update DHAN_ACCESS_TOKEN in GitHub secrets, or check the Data API plan.")
     if r.status_code != 200:
