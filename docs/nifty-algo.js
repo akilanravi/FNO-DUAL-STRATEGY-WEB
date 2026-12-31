@@ -1,5 +1,5 @@
 "use strict";
-/* Tab "NIFTY algo" of index.html. Data: nifty_algo_live.json (paper trading, nifty_algo.py) and nifty_algo_bt.json (backtest, real premiums from nifty_algo_prices.py).
+/* Tab "NIFTY algo" of index.html. Data: nifty_algo_live.json (paper trading, nifty_algo.py) and nifty_algo_bt.json (backtest, real Dhan premiums).
    Uses the helpers of index.html: S, E, rs, short, cl, nice, seg, pick. */
 let NB=null;
 const nCh=(b,s)=>{const t=(b+s)*.0003553+(b+s)*1e-6;return 40+t+s*.0015+b*.00003+.18*(40+t)};
@@ -12,30 +12,31 @@ function nPaper(J){
  const c=J.check,p=J.pos,T=J.trades.filter(t=>t.day===J.day),A=nSum(J.trades),today=new Date(Date.now()+198e5).toISOString().slice(0,10)===J.day;
  const cap={ascending:"Ascending",descending:"Descending",inside:"Inside",outside:"Outside"};
  const head=!J.day?J.msg:p?`${p.strike} ${p.side} is open: ${rs(p.net)} at ${p.at}`:`${J.msg}${T.length?`. ${today?"Today":nice(J.day)}: ${rs(J.done)}`:""}`;
- return`<h2 style="margin-top:18px">Daily paper trade, 5 lots</h2><p class="mu sm" style="margin:2px 0 10px">Bought at Dhan's live ask price and sold at the live bid price. No real order is sent.</p>
+ return`<h2 style="margin-top:18px">Daily paper trade, 5 lots, 50 points in the money</h2><p class="mu sm" style="margin:2px 0 10px">Bought at Dhan's live ask price and sold at the live bid price. No real order is sent.</p>
  <div class="best"><p>${E(head)}</p><p class="mu">${c?`${today?"Today":nice(J.day)}: ${c.ok?"trade allowed":"no trade day"}. India VIX ${c.vix}, weekly CPR ${cap[c.weekly_cpr]||""}, daily CPR ${cap[c.daily_cpr]||""}.`:""} ${J.updated_ist?`Updated ${J.updated_ist.slice(11)} IST, about every 15 minutes and at every entry and exit.`:""}</p></div>
  ${p?nTb([["Open trade"],["Rule"],["Bought","n"],["Now","n"],["NIFTY in","n"],["NIFTY now","n"],["Stop"],["P&L","n"]],[[`${p.strike} ${nSide(p.side)}`,`${E(p.rule)}, ${p.time.slice(0,5)}`,nP(p.buy),nP(p.now),nP(p.spot),nP(p.nifty),p.locked?"Locked at +0.5%":"0.25% of NIFTY",nNet(p.net)]]):""}
  ${J.days.length?`<div class="sum" style="margin-top:14px">${nBox("Total P&L",rs(A.net),cl(A.net))}${nBox("Days",J.days.length)}${nBox("Trades",A.n)}${nBox("Winning trades",A.n?Math.round(100*A.w/A.n)+"%":"-")}${nBox("Worst fall","₹"+Math.round(A.dd).toLocaleString("en-IN"))}</div>`:""}
  ${J.trades.length?nTb([["Day"],["Option"],["Rule"],["Entry"],["Exit"],["Result"],["P&L","n"]],[...J.trades].reverse().slice(0,40).map(t=>[nice(t.day,{day:"numeric",month:"short"}),`${t.strike} ${nSide(t.side)}`,E(t.rule),`${t.in.slice(0,5)} at ${nP(t.buy)}`,`${t.out.slice(0,5)} at ${nP(t.sell)}`,nTag(t.why),nNet(t.net)])):""}
  ${J.days.some(d=>!d.n)?`<p class="mu sm" style="margin-top:8px">Days without a trade: ${J.days.filter(d=>!d.n).slice(-10).map(d=>nice(d.day,{day:"numeric",month:"short"})+(d.note?` (${E(d.note.toLowerCase())})`:"")).join(", ")}.</p>`:""}`}
 function nBack(){
- const B=NB,lots=+S.nl||5,q=65*lots,gap=+S.ng||0,all=B.trades.map(a=>Object.fromEntries(B.cols.map((c,i)=>[c,a[i]]))),done=all.filter(t=>t.kind).length,nr=all.filter(t=>t.kind==="R").length;
- // real prices take over once they cover the test; until then every number is the estimate and says so
- const can=nr>0,full=done>=all.length*.95,src=S.nsrc==="est"||!can?"est":S.nsrc==="real"||full?"real":"est",real=src==="real";
- const L=(real?all.filter(t=>t.kind==="R"):all).map(t=>{const b=real?t.buy:t.est_buy,s=real?t.sell:t.est_sell;return{...t,b,s,net:(s-b-gap)*q-nCh(b*q,s*q)}});
+ const B=NB,lots=+S.nl||5,q=65*lots,gap=+S.ng||0,all=B.trades.map(a=>Object.fromEntries(B.cols.map((c,i)=>[c,a[i]])));
+ const L=all.filter(t=>t.kind==="R").map(t=>({...t,b:t.buy,s:t.sell,net:(t.sell-t.buy-gap)*q-nCh(t.buy*q,t.sell*q)}));
  const X=nSum(L),Y=[...new Set(L.map(t=>t.day.slice(0,4)))],D={};for(const t of L){const x=D[t.day]||(D[t.day]={n:0,net:0});x.n++;x.net+=t.net}
  const M=[...new Set(L.map(t=>t.day.slice(0,7)))],mon=M.includes(S.nm)?S.nm:M[M.length-1],inM=L.filter(t=>t.day.startsWith(mon)),worst=Math.min(...Object.values(D).map(x=>x.net)),cost=L.map(t=>t.b*q).sort((a,b)=>a-b),d0=S.nd&&S.nd.startsWith(mon)?S.nd:"";
  const [y,m]=mon.split("-").map(Number),N=new Date(y,m,0).getDate();let cal=["Mon","Tue","Wed","Thu","Fri"].map(x=>`<div class="h">${x}</div>`).join(""),first=1;
  for(let i=1;i<=N;i++){const w=new Date(y,m-1,i).getDay(),k=`${mon}-${String(i).padStart(2,"0")}`,x=D[k];if((w===0||w===6)&&!x)continue;const st=first?` style="grid-column:${w===0||w===6?5:w}"`:"";first=0;
   cal+=x?`<button class="d ${x.net>0?"p":"l"}" data-k="nd" data-x="${d0===k?"":k}"${st} aria-pressed="${d0===k}"><span class="k">${i}</span><b>${short(x.net)}</b>${x.n} trade${x.n>1?"s":""}</button>`:`<div class="d x"${st}><span class="k">${i}</span></div>`}
  const money=v=>"₹"+Math.round(v).toLocaleString("en-IN"),mn=x=>nice(x+"-01",{month:"long",year:"numeric"}),why=["Stop","15:15 exit","Locked profit"],wc=["STOP","EOD","TARGET"];
- const note=real?`<b>Real Dhan premiums.</b> ${nr.toLocaleString("en-IN")} of ${all.length.toLocaleString("en-IN")} trades have a real price; the others are left out.`:`<b>Estimated premiums, not real ones.</b> ${can?`Real Dhan prices are loaded for ${nr.toLocaleString("en-IN")} of ${all.length.toLocaleString("en-IN")} trades so far.`:"Real Dhan prices have not been loaded yet. They load after market hours, with a valid Dhan token."} The NIFTY entries and exits are real.`;
+ const note=`<b>Real Dhan premiums, option 50 points in the money.</b> ${L.length.toLocaleString("en-IN")} of ${all.length.toLocaleString("en-IN")} trades have a price; the others are left out.`;
+ const G=new Set(B.green),dn=Object.entries(D),pd=dn.filter(x=>x[1].net>0),ld=dn.filter(x=>x[1].net<=0),sum=a=>a.reduce((x,y)=>x+y[1].net,0),gn=a=>a.filter(x=>G.has(x[0])).length,lk=new Set(L.filter(t=>t.exit>0).map(t=>t.day)).size,dr=(n,x)=>[n,x[0].toLocaleString("en-IN"),x[1],x[0]-x[1]];
  const at=g=>nSum(L.map(t=>({net:(t.s-t.b-g)*q-nCh(t.b*q,t.s*q)}))),g1=at(1),late=nSum(L.filter(t=>t.day>="2025-07-01")),stop=nSum(L.filter(t=>t.exit<0)).avg;
- const thin=g1.net<at(0).net/2||g1.net<=0||late.avg<=0,verdict=real?`<div class="best"><p>${thin?"Not good enough for real money yet.":"Profit holds after a normal bid/ask gap."}</p><p class="mu">With real premiums the test made ${rs(at(0).net)}. If buying and selling costs ₹1 per unit more, that becomes ${rs(g1.net)}. Since July 2025 the average trade made ${rs(late.avg)}.</p></div>`:"";
+ const thin=g1.net<at(0).net/2||g1.net<=0||late.avg<=0,verdict=`<div class="best"><p>${thin?"Not good enough for real money yet.":"Profit holds after a normal bid/ask gap."}</p><p class="mu">With real premiums the test made ${rs(at(0).net)}. If buying and selling costs ₹1 per unit more, that becomes ${rs(g1.net)}. Since July 2025 the average trade made ${rs(late.avg)}.</p></div>`;
  return`<h2 style="margin-top:30px">Backtest, ${nice(B.first,{month:"short",year:"numeric"})} to ${nice(B.last,{month:"short",year:"numeric"})}</h2>
- <div class="bar">${seg("nl",[[5,"5 lots"],[1,"1 lot"]])}${can?seg("nsrc",[["real","Real prices"],["est","Estimate"]]).replace(`data-x="${src}" aria-pressed="false"`,`data-x="${src}" aria-pressed="true"`):""}${pick("ng","Bid/ask gap",[[0,"Not included"],[1,"₹1 per unit"]])}</div>
+ <div class="bar">${seg("nl",[[5,"5 lots"],[1,"1 lot"]])}${pick("ng","Bid/ask gap",[[0,"Not included"],[1,"₹1 per unit"]])}</div>
  <div class="msg sm" style="margin:0 0 12px">${note}</div>
  ${verdict}<div class="sum">${nBox("P&L after charges",short(X.net),cl(X.net))}${nBox("Trades",X.n.toLocaleString("en-IN"))}${nBox("Winning trades",Math.round(100*X.w/X.n)+"%")}${nBox("Average per trade",rs(X.avg),cl(X.avg))}${nBox("Worst fall",money(X.dd))}${nBox("Worst day",rs(worst),"dn")}${nBox("Usual money per trade",money(cost[cost.length>>1]))}${nBox("Most money in one trade",money(cost[cost.length-1]))}</div>
+ <h2 class="sec">Days</h2>${nTb([["Days"],["Number","n"],["Green","n"],["Not green","n"]],[dr("All days",B.dc.all),dr("No trade day (VIX and CPR)",B.dc.no),dr("Allowed, but no signal",B.dc.wait),dr("Traded",B.dc.trade),dr("Profit days",[pd.length,gn(pd)]),dr("Loss days",[ld.length,gn(ld)])])}
+ <p class="mu sm" style="margin:8px 0 0">Average profit day ${rs(sum(pd)/pd.length)}, average loss day ${rs(sum(ld)/ld.length)}. The 0.5% locked profit was reached on ${lk} days. Green day: from 9:30, NIFTY moved 0.5% one way before 0.4% the other way.</p>
  <h2 class="sec">Year by year</h2>${nTb([["Year"],["P&L","n"],["Trades","n"],["Winning","n"],["Worst fall","n"]],Y.map(k=>{const x=nSum(L.filter(t=>t.day.startsWith(k)));return[k,nNet(x.net),x.n,Math.round(100*x.w/x.n)+"%",money(x.dd)]}))}
  <div class="bar">${pick("nm","Month",[...M].reverse().map(x=>[x,mn(x)])).replace(`value="${mon}"`,`value="${mon}" selected`)}</div><h2 style="margin-bottom:10px">${mn(mon)}: <span class="${cl(nSum(inM).net)}">${rs(nSum(inM).net)}</span></h2><div class="cal">${cal}</div><p class="mu sm" style="margin:8px 0 14px">Press a day to see only its trades.</p>
  ${nTb([["Day"],["Option"],["Rule"],["Entry"],["Exit"],["NIFTY"],["Result"],["P&L","n"]],inM.filter(t=>!d0||t.day===d0).reverse().map(t=>[nice(t.day,{day:"numeric",month:"short"}),`${t.strike} ${nSide(t.side>0?"CE":"PE")}`,t.rule?"EMA cross":"Three candles",`${nT(t.in_min)} at ${nP(t.b)}`,`${nT(t.out_min)} at ${nP(t.s)}`,`${nP(t.nifty_in)} to ${nP(t.nifty_out)}`,`<span class="r ${wc[t.exit+1]}">${why[t.exit+1]}</span>`,nNet(t.net)]))}
@@ -43,7 +44,7 @@ function nBack(){
  <p><b>Day check:</b> no trade when yesterday's India VIX closed below 11.25, or below 11.75 when weekly and daily CPR are both ascending. ${B.no_trade} of ${B.days.toLocaleString("en-IN")} days were left out.</p>
  <p><b>Three candles, first choice, 10:00 to 14:30:</b> three 15-minute candles of one colour, close on the same side of the daily CPR, ADX(14) below 20. Green buys CE, red buys PE.</p>
  <p><b>EMA cross, second choice, 10:30 to 14:30:</b> EMA 9 crosses EMA 21 on 5 minutes. Up buys CE, down buys PE. Used only until a three-candle signal has come that day.</p>
- <p><b>Exit, measured on NIFTY:</b> stop 0.25%. At 0.55% in favour the stop moves to +0.5%, then the trade is held until that stop or 15:15. One trade at a time, ATM strike, nearest weekly expiry.</p>
+ <p><b>Exit, measured on NIFTY:</b> stop 0.25%. At 0.55% in favour the stop moves to +0.5%, then the trade is held until that stop or 15:15. One trade at a time, strike 50 points in the money, nearest weekly expiry.</p>
  <p><b>Not included:</b> the ₹5,000 profit and ₹2,000 loss day limits. With ${lots} lot${lots>1?"s":""} one average stop is about ${money(-stop)}.</p>
  <p>Every date uses today's lot size of 65 and today's charges. The rules were chosen on these same years, so the future will usually be weaker than the test.</p></details>`}
 async function vN(){S.nl??=5;S.ng??=0;

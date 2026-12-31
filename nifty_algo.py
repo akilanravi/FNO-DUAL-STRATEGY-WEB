@@ -1,4 +1,4 @@
-"""NIFTY 50 ATM option-buying algo. PAPER ONLY: this file contains no order-placing code.
+"""NIFTY 50 option-buying algo. PAPER ONLY: this file contains no order-placing code.
 
 1 Day check   No trade if yesterday's India VIX closed below 11.25, or below 11.75 when weekly and daily CPR are both ascending.
 2 Three candles (first choice)  Three 15-minute candles of one colour today, close on the same side of daily CPR, ADX(14) below 20.
@@ -6,11 +6,11 @@
 3 EMA cross (second choice)     EMA 9 crosses EMA 21 on 5 minutes. Up = CE, down = PE. Entry 10:30 to 14:30,
                                 only until a three-candle signal has come that day.
 4 Exit        On NIFTY: first stop 0.25%. At 0.55% in favour the stop moves up to lock 0.5%, then hold until that lock or 15:15.
-              No fixed target. One trade at a time. ATM strike, nearest weekly expiry.
+              No fixed target. One trade at a time. Strike 50 points in the money, nearest weekly expiry.
 
 Paper trades 5 lots (325) at the real Dhan bid and ask: bought at the ask, sold at the bid.
 Started by scripts/timetable.py at 09:40 IST (workflow nifty_algo.yml). The state is docs/nifty_algo_live.json, which is also what the page shows,
-so a new job continues the day, including an open trade. Backtest trades: docs/nifty_algo_bt.json, real past premiums: nifty_algo_prices.py.
+so a new job continues the day, including an open trade. Backtest trades: docs/nifty_algo_bt.json (real Dhan premiums).
   python nifty_algo.py            today's paper trading, no git
   python nifty_algo.py --push     the same, and publishes docs/nifty_algo_live.json
   python nifty_algo.py --check    connection test only"""
@@ -22,6 +22,7 @@ import pandas as pd
 import requests
 
 LOTS = 5
+ITM = 50                                    # points in the money: CE strike = ATM - 50, PE strike = ATM + 50
 SL, TRIGGER, LOCK = 0.25, 0.55, 0.50        # percent of NIFTY from the entry price
 VIX_MIN, VIX_MIN_ASC = 11.25, 11.75
 LOT = 65                                    # check the contract when NSE changes it
@@ -39,6 +40,10 @@ class AccessError(RuntimeError):
 
 def now():
     return datetime.now(IST).replace(tzinfo=None)
+
+
+def hm():
+    return f"{now():%H:%M}"
 
 
 def sleep(s):
@@ -344,13 +349,14 @@ def enter(s, side, rule, facts):
         log("signal found, but no option price after 5 tries. Skipped.")
         return
     spot, q = c
-    strike = int(round(spot / 50) * 50)
+    strike = int(round(spot / 50) * 50) + (-ITM if side == "CE" else ITM)
     if (strike, side) not in q:
         log(f"signal found, but {strike} {side} has no bid and ask. Skipped.")
         return
     bid, ask, sid = q[(strike, side)]
     if ask - bid > max(0.30, ask * 0.01):
-        log(f"signal found, but the bid-ask gap is too wide ({bid} / {ask}). Skipped.")
+        s["msg"] = f"The {hm()} signal was skipped, because the bid/ask gap was too wide ({bid} / {ask})"
+        log(s["msg"])
         return
     s["pos"] = {"side": side, "strike": strike, "exp": exp, "sid": sid, "buy": ask, "qty": LOTS * LOT, "rule": rule, "spot": spot, "locked": False, "time": f"{now():%H:%M:%S}", "now": bid, "nifty": spot}
     s["pos"]["net"], s["pos"]["at"] = round(net(s["pos"], bid), 2), f"{now():%H:%M}"
@@ -441,7 +447,7 @@ def run(vix=None):
                 log("waiting for the last minute of the candle")
         sleep(POLL)
     s["ended"], s["pos"] = True, None
-    if s["msg"].startswith("Waiting"):
+    if s["msg"].startswith(("Waiting", "The ")) and "left out" not in s["msg"]:
         s["msg"] = "Finished for today"
     if s["msg"] != "Market closed today":
         n = sum(t["day"] == s["day"] for t in s["trades"])

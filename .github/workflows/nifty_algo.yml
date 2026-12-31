@@ -1,11 +1,11 @@
 name: NIFTY algo (paper trade, 5 lots)
-# Page tab "NIFTY algo". live = today's paper trading until 15:15 IST, prices = real past premiums for the backtest, check = connection test.
+# Page tab "NIFTY algo". live = today's paper trading until 15:15 IST, check = connection test.
 # Places no orders. start times: scripts/timetable.py
 on:
   workflow_dispatch:
     inputs:
       mode:
-        description: "live | prices | check"
+        description: "live | check"
         default: "check"
 permissions:
   contents: write
@@ -38,7 +38,6 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           case "$MODE" in
-            prices) python -u nifty_algo_prices.py --push --minutes 150 ;;
             check) python -u nifty_algo.py --check ;;
             live)
               code=0; python -u nifty_algo.py --push || code=$?
