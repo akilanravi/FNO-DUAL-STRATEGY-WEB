@@ -62,7 +62,7 @@ details{margin-top:22px;background:var(--box);border:1px solid var(--ln);padding
 @media(max-width:620px){.b table{font-size:.85rem}.b th,.b td{padding:6px 5px;white-space:normal}.w{padding:12px 10px 50px}nav{gap:0}nav button{padding:10px 9px;font-size:.93rem;padding-inline:8px}.seg button{padding:0 11px}.b,.best{min-width:0}.cal{gap:3px}.d{padding:5px 4px;min-height:74px;font-size:.72rem}.d b{font-size:.86rem}.cal.m .d b{font-size:1.1rem}.cal.m{grid-template-columns:1fr 1fr}
  .tr thead{display:none}.tr tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px 8px;padding:10px;border-bottom:1px solid var(--ln)}.tr td{border:0;padding:0;text-align:left!important;white-space:normal}.tr td::before{content:attr(data-l);display:block;font-size:.75rem;font-weight:400;color:var(--mu)}.tr td:first-child{font-size:1.1rem}.tr td.st{grid-column:1/-1;min-width:0}}
 .more{display:block;width:100%;margin-top:8px}
-@media(max-width:620px){nav{display:grid;grid-template-columns:repeat(6,1fr);overflow:visible;gap:4px;border:0}nav button{grid-column:span 2;background:var(--box);border:1px solid var(--ln);padding:10px 4px;min-height:44px;color:var(--ink)}nav button:nth-child(n+4){grid-column:span 3}nav button[aria-selected=true]{border-color:var(--ink)}
+@media(max-width:620px){nav{display:grid;grid-template-columns:repeat(6,1fr);overflow:visible;gap:4px;border:0}nav button{grid-column:span 2;background:var(--box);border:1px solid var(--ln);padding:10px 4px;min-height:44px;color:var(--ink);white-space:normal;line-height:1.2}nav button[aria-selected=true]{border-color:var(--ink)}
 .bar{display:grid;grid-template-columns:1fr 1fr;gap:8px}.bar .seg{grid-column:1/-1}.seg button{flex:1;padding:0 4px;white-space:nowrap;font-size:.95rem}.bar label,.bar select,.bar input{min-width:0;width:100%}.sum{grid-template-columns:repeat(3,minmax(0,1fr))}.sum div{padding:8px}.sum b{font-size:1.15rem}
 .tr .r{padding:2px 6px;white-space:normal;overflow-wrap:anywhere}.tr td{overflow-wrap:anywhere;min-width:0}.tr td:last-child:not(:first-child){grid-column:1/-1}.tr td:first-child{font-size:1rem;overflow-wrap:normal}.tr tr{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr) minmax(0,1fr)}.sum div:nth-child(5):last-child{grid-column:span 2}.bar .seg{order:-2}.bar label:has(#dt),.bar h2{grid-column:1/-1;order:-1;min-width:0}}
 .spw{display:flex;align-items:center;gap:8px;font-size:.9rem;color:var(--mu)}.spw .seg{color:var(--ink)}
@@ -72,7 +72,7 @@ details{margin-top:22px;background:var(--box);border:1px solid var(--ln);padding
 <body><div class="w">
 <header><h1>F&amp;O strategy board</h1><div class="mu sm" id="stamp">Loading</div></header>
 <p style="margin-top:6px"><a href="breakout.html" style="color:var(--ac);font-weight:600;display:inline-block;padding:8px 0">New: 30-minute breakout, NIFTY 50 stocks</a></p>
-<nav role="tablist" id="nav"><button role="tab" data-v="t">Watchlist</button><button role="tab" data-v="l">Live signals</button><button role="tab" data-v="s">Strategies</button><button role="tab" data-v="e">Entries and exits</button><button role="tab" data-v="c">P&amp;L calendar</button></nav>
+<nav role="tablist" id="nav"><button role="tab" data-v="t">Watchlist</button><button role="tab" data-v="l">Live signals</button><button role="tab" data-v="s">Strategies</button><button role="tab" data-v="e">Entries and exits</button><button role="tab" data-v="c">P&amp;L calendar</button><button role="tab" data-v="n">NIFTY algo</button></nav>
 <main id="v"><div class="msg" style="margin-top:16px">Loading results</div></main>
 <details><summary>How the numbers are made</summary>
 <p>Every strategy is judged by the same rule: buy at the open of the entry candle, target 0.7%, stop loss 0.4%, out at 15:15. If one 5-minute candle touches both, it counts as a stop loss.</p>
@@ -89,6 +89,7 @@ details{margin-top:22px;background:var(--box);border:1px solid var(--ln);padding
 <p>Strategy 1 is merged into Strategy 2: 96% of Strategy 2's trades were also Strategy 1 trades. Trend ride is removed: every trade was already a Strategy 2 trade. The S2 Good Stocks, All Entries, CPR mix and GitHub Signals tabs repeated the same trades.</p>
 <p>In the strategy boxes CPR Swing is judged by the same-day rule like the others. Its own 1 to 3 day results are under Live signals. R1/S1 on NIFTY, Breakouts and the rest of Options Radar stay on the <a href="old.html" style="color:var(--ac)">old page</a>.</p></details>
 </div>
+<script src="nifty-algo.js"></script>
 <script>
 "use strict";
 const $=i=>document.getElementById(i),E=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -205,7 +206,7 @@ let tick=0;
 let shown="";
 async function draw(){const t=++tick,v=S.v;document.querySelectorAll("#nav button").forEach(b=>b.setAttribute("aria-selected",b.dataset.v===v));if(!I&&"sec".includes(v)){$("v").innerHTML='<div class="msg" style="margin-top:16px">Loading</div>';return}
  const wait=setTimeout(()=>{if(t===tick&&shown!==v)$("v").innerHTML='<div class="msg" style="margin-top:16px">Loading</div>'},120);let h;
- try{h=v==="t"?await vT():v==="l"?await vL():v==="s"?vS():v==="c"?vC():await vE()}catch(e){console.error(e);h='<div class="msg" style="margin-top:16px">This tab could not be shown. Refresh the page to try again.</div>'}
+ try{h=v==="t"?await vT():v==="l"?await vL():v==="s"?vS():v==="c"?vC():v==="n"?await vN():await vE()}catch(e){console.error(e);h='<div class="msg" style="margin-top:16px">This tab could not be shown. Refresh the page to try again.</div>'}
  clearTimeout(wait);if(t!==tick)return;$("v").innerHTML=h;shown=v;keep()}
 async function get(){try{const r=await fetch("board/index.json?t="+Date.now());if(!r.ok)throw 0;const j=await r.json(),ch=!I||j.updated_ist!==I.updated_ist;I=j;D=Object.keys(j.days);$("stamp").textContent="Updated "+nice(j.updated_ist.slice(0,10),{day:"numeric",month:"short"})+", "+j.updated_ist.slice(11)+" IST";
  if((ch||S.v==="l"||S.v==="t")&&!/^(INPUT|SELECT)$/.test(document.activeElement.tagName))draw()}catch(e){if(!I)$("v").innerHTML='<div class="msg" style="margin-top:16px">Could not load the results. Refresh the page to try again.</div>'}}
@@ -215,5 +216,5 @@ document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)r
  else if(x.day){S.v="e";S.date=x.day;S.st=S.cst;S.side=S.res=S.q="";scrollTo(0,0)}else if(x.m){S.cal="d";S.mon=x.m}else if(x.y)S.cal="m";else return;draw()});
 document.addEventListener("change",e=>{const x=e.target;if(x.dataset.k){MO={};S[x.dataset.k]=x.dataset.k==="cost"?+x.value:x.value;x.blur();draw()}else if(x.id==="dt"&&x.value){const p=D.filter(d=>d<=x.value);S.date=p[p.length-1]||D[0];x.blur();draw()}});
 let tm;document.addEventListener("input",e=>{const id=e.target.id;if(id!=="q"&&id!=="tq")return;clearTimeout(tm);tm=setTimeout(async()=>{S[id]=$(id).value;await draw();const q=$(id);q.focus();q.setSelectionRange(q.value.length,q.value.length)},250)});
-if(!"tlsec".includes(S.v)||!S.v)S.v="t";if(S.per==="all")S.per="y1";if("tl".includes(S.v))draw();get();let mins=0;setInterval(()=>{if(document.hidden)return;if(++mins%5===0||!I)get();else if("tl".includes(S.v)&&!/^(INPUT|SELECT)$/.test(document.activeElement.tagName))draw()},60000);
+if(!"tlsecn".includes(S.v)||!S.v)S.v="t";if(S.per==="all")S.per="y1";if("tln".includes(S.v))draw();get();let mins=0;setInterval(()=>{if(document.hidden)return;if(++mins%5===0||!I)get();else if("tln".includes(S.v)&&!/^(INPUT|SELECT)$/.test(document.activeElement.tagName))draw()},60000);
 </script></body></html>
