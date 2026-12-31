@@ -635,7 +635,7 @@ def _clean(files):
 def publish():
     run = lambda *a: subprocess.run(list(a), check=False).returncode
     run("git", "config", "user.name", "github-actions[bot]"); run("git", "config", "user.email", "41898282+github-actions[bot]@users.noreply.github.com")
-    own = PUBLISH_FILES[:4]
+    own = PUBLISH_FILES[:4] + ["docs/board/levels.json"]     # every tracked file the scan itself writes: one left out makes "git pull --rebase" refuse, and the scan is lost
     _clean(own); run("git", "add", "-f", *own)
     if run("git", "diff", "--staged", "--quiet"): run("git", "commit", "-m", "chore(cpr-swing): live update")
     # commit first, then pull: no autostash, so no conflict markers. In a rebase "-X theirs" keeps OUR fresh scan.
