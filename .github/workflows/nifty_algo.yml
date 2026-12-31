@@ -11,7 +11,7 @@ permissions:
   contents: write
   actions: write
 concurrency:
-  group: nifty-algo-${{ inputs.mode }}
+  group: nifty-exit-test
   cancel-in-progress: false
 jobs:
   run:
@@ -20,11 +20,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: main
+          ref: nifty-exit-test
           sparse-checkout: |
             /*.py
             /requirements.txt
-            /docs/nifty_algo_*.json
+            /exit_test/*
           sparse-checkout-cone-mode: false
       - uses: actions/setup-python@v5
         with:
@@ -37,15 +37,5 @@ jobs:
           MODE: ${{ inputs.mode }}
         run: |
           git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          case "$MODE" in
-            prices) python -u nifty_algo_prices.py --push --minutes 150 ;;
-            check) python -u nifty_algo.py --check ;;
-            live)
-              code=0; python -u nifty_algo.py --push || code=$?
-              if [ "$code" = 75 ] && [ "$(TZ=Asia/Kolkata date +%H%M)" -lt 1505 ]; then
-                # a running job keeps the old token, so a new run is started, which reads the updated secret
-                sleep 240; gh workflow run nifty_algo.yml --repo "$GITHUB_REPOSITORY" --ref "$GITHUB_REF_NAME" -f mode=live; exit 0
-              fi
-              exit "$code" ;;
-            *) echo "unknown mode"; exit 1 ;;
-          esac
+          [ "$MODE" = check ] || exit 1
+          python -u nifty_exit_data.py; git add exit_test/premiums.parquet; git commit -q -m "exit test: minute premiums"; git push -q origin HEAD:nifty-exit-test
