@@ -13,8 +13,8 @@
    "alerts": [
     "Near Daily BC - book partial"
    ],
-   "price": 1703.2,
-   "pnl_pct": -0.25,
+   "price": 1710.0,
+   "pnl_pct": -0.65,
    "days": 1
   },
   {
@@ -27,9 +27,11 @@
    "score": 93,
    "opened": "2026-12-31 10:25",
    "grade": "B",
-   "alerts": [],
-   "price": 171.86,
-   "pnl_pct": -0.12,
+   "alerts": [
+    "Near Daily LOW - book partial"
+   ],
+   "price": 172.18,
+   "pnl_pct": -0.31,
    "days": 1
   }
  ],
