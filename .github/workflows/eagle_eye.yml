@@ -1,8 +1,7 @@
 name: Eagle eye (2 years, every trade)
 on:
   workflow_dispatch:
-  schedule:
-    - cron: "0 14 * * 6"          # Saturday 19:30 IST, after the multi-year backtest
+  # start times: scripts/timetable.py (live jobs: scripts/market_start.sh)
 permissions:
   contents: write
 jobs:

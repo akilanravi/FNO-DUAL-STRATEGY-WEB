@@ -7,9 +7,7 @@ on:
   # at every 5-min boundary (+3 s), so entries appear within ~2-3 min of the bar boundary instead of 5-15 min.
   #   job 1: starts ~09:00 IST (03:30 UTC), hands over after LIVE_LOOP_MAX_MIN
   #   job 2: queued at 12:30 IST (07:00 UTC) via the concurrency group, runs until 15:20 IST
-  schedule:
-    - cron: "30 3 * * 1-5"
-    - cron: "0 7 * * 1-5"
+  # start times: scripts/timetable.py (live jobs: scripts/market_start.sh)
   workflow_dispatch:
     inputs:
       run_mode:

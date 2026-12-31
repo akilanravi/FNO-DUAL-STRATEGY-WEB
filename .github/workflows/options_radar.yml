@@ -1,9 +1,7 @@
 name: Options Strategy Radar - Live
 # Reads the Dhan option chain and publishes to the branch "radar-data" (one commit, replaced every time). main is never touched.
 on:
-  schedule:
-    - cron: "25 3 * * 1-5"        # 08:55 IST: job 1, hands over about 12:40 IST
-    - cron: "0 7 * * 1-5"         # 12:30 IST: job 2 waits for job 1, then runs to 15:40 IST
+  # start times: scripts/timetable.py (live jobs: scripts/market_start.sh)
   workflow_dispatch:
     inputs:
       minutes:

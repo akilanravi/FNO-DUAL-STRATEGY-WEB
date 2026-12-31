@@ -6,9 +6,7 @@ on:
   push:
     branches: [main]
     paths: ["cpr_atr_strategy.py", "cpr_video_rules.py", ".github/workflows/cpr_strategy.yml"]
-  schedule:
-    - cron: "50 10 * * 1-5"       # 16:20 IST, weekdays: stock selection for the next session
-    - cron: "0 5 * * 6"           # 10:30 IST Saturday: backtest refresh (after the Saturday candle-cache update)
+  # start times: scripts/timetable.py (live jobs: scripts/market_start.sh)
   workflow_dispatch:
     inputs:
       mode:

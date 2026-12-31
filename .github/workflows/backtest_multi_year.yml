@@ -6,8 +6,7 @@ on:
       research:
         description: "true = only run research/s2_stock_pick.py on the cached candles"
         default: "false"
-  schedule:
-    - cron: "30 2 * * 6"          # every Saturday 08:00 IST
+  # start times: scripts/timetable.py (live jobs: scripts/market_start.sh)
 permissions:
   contents: write
 concurrency:

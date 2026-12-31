@@ -1,11 +1,7 @@
 name: DhanHQ F&O SMC Compounding
 
 on:
-  schedule:
-    # Live scan every 15 min during NSE market hours (Mon-Fri)
-    - cron: "*/15 4-9 * * 1-5"
-    # Weekly 1-year backtest refresh (Sunday 18:00 UTC)
-    - cron: "0 18 * * 0"
+  # start times: scripts/timetable.py (live jobs: scripts/market_start.sh)
   workflow_dispatch:
     inputs:
       mode:

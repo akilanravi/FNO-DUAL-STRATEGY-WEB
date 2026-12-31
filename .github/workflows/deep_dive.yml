@@ -2,8 +2,7 @@ name: Strategy deep dive (5 years, day-wise)
 # Day-wise results, best / worst price after entry, exits and filters. Uses the cached candles only.
 on:
   workflow_dispatch:
-  schedule:
-    - cron: "0 12 * * 6"          # Saturday 17:30 IST, after the multi-year backtest refreshed the candles
+  # start times: scripts/timetable.py (live jobs: scripts/market_start.sh)
 permissions:
   contents: write
 jobs:

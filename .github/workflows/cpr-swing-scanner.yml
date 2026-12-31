@@ -1,11 +1,7 @@
 name: CPR Swing Scanner (1-3D F&O) - Live
 
 on:
-  schedule:
-    # Live loop: re-scans right after every 5-minute bar closes and pushes docs/cpr_swing_scanner.json
-    # job 1 starts 08:40 IST (03:10 UTC) -> hands over ~12:30 IST; job 2 starts 12:30 IST (07:00 UTC) -> runs to 15:35 IST, then builds the next-day watchlist until ~16:05 IST
-    - cron: "10 3 * * 1-5"
-    - cron: "0 7 * * 1-5"
+  # start times: scripts/timetable.py (live jobs: scripts/market_start.sh)
   workflow_dispatch:
     inputs:
       mode:

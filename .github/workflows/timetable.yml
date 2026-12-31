@@ -1,0 +1,29 @@
+name: Timetable (starts every workflow on time)
+# All times are in scripts/timetable.py. The schedule below is only a backup that restarts the timetable if it ever stops.
+on:
+  schedule:
+    - cron: "23 */3 * * *"
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: write
+concurrency:
+  group: timetable
+  cancel-in-progress: false
+jobs:
+  wait:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          sparse-checkout: |
+            scripts
+            .github/workflows
+      - run: python3 scripts/timetable.py --selftest
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          REF: ${{ github.event.repository.default_branch }}
+        run: python3 -u scripts/timetable.py

@@ -30,4 +30,6 @@ launch live_feed_and_1y_calendar.yaml -f run_mode=live_day
 launch cpr-swing-scanner.yml -f mode=live
 launch options_radar.yml -f loop=true
 launch watchlist_alerts.yml -f mode=live
+# keep the timetable alive too (it starts everything else through the day)
+if [ "$(active timetable.yml || echo 0)" = 0 ]; then gh workflow run timetable.yml --repo "$REPO" --ref "$REF" || failed=1; fi
 exit $failed
