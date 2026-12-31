@@ -5,8 +5,8 @@
                                 Green = CE, red = PE. Entry 10:00 to 14:30.
 3 EMA cross (second choice)     EMA 9 crosses EMA 21 on 5 minutes. Up = CE, down = PE. Entry 10:30 to 14:30,
                                 only until a three-candle signal has come that day.
-4 Exit        On NIFTY: first stop 0.25%. At 0.55% in favour the stop moves up to lock 0.5%, then hold until that lock or 15:15.
-              No fixed target. One trade at a time. Strike 50 points in the money, nearest weekly expiry.
+4 Exit        On NIFTY: first stop 0.25%. After 0.3% in favour the stop trails 3 x ATR(14) of 5-minute candles behind the best price.
+              It only moves in favour. Otherwise out at 15:15. One trade at a time. Strike 50 points in the money, nearest weekly expiry.
 
 Paper trades 5 lots (325) at the real Dhan bid and ask: bought at the ask, sold at the bid.
 Started by scripts/timetable.py at 09:40 IST (workflow nifty_algo.yml). The state is docs/nifty_algo_live.json, which is also what the page shows,
@@ -23,7 +23,7 @@ import requests
 
 LOTS = 5
 ITM = 50                                    # points in the money: CE strike = ATM - 50, PE strike = ATM + 50
-SL, TRIGGER, LOCK = 0.25, 0.55, 0.50        # percent of NIFTY from the entry price
+SL, TRIGGER, ATR_X = 0.25, 0.30, 3.0         # percent of NIFTY from the entry price; trail distance in ATRs
 VIX_MIN, VIX_MIN_ASC = 11.25, 11.75
 LOT = 65                                    # check the contract when NSE changes it
 FIRST, FIRST_EMA, LAST, SQUARE_OFF = "10:00", "10:30", "14:30", "15:15"
@@ -239,6 +239,18 @@ def ema_cross(d):
     return "CE" if b > 0 and a <= 0 else "PE" if b < 0 and a >= 0 else None
 
 
+def atr5(d):
+    """ATR(14) of the closed 5-minute candles."""
+    n = d.groupby(d.t.dt.date).size()
+    d = d[d.t.dt.date.isin([x for x in n.index if n[x] >= 300 or x == d.t.iloc[-1].date()])]
+    x = d.assign(day=d.t.dt.date, b=d.m // 5).groupby(["day", "b"]).agg(h=("high", "max"), l=("low", "min"), c=("close", "last"), last=("m", "max"))
+    if x["last"].iloc[-1] % 5 != 4:
+        x = x.iloc[:-1]
+    pc = x.c.shift(1)
+    tr = pd.concat([x.h - x.l, (x.h - pc).abs(), (x.l - pc).abs()], axis=1).max(axis=1)
+    return float(tr.ewm(alpha=1 / 14, adjust=False).mean().iloc[-1])
+
+
 # ---------- money ----------
 def charges(buy, sell, qty):
     """Rates checked December 2026. Compare with a real contract note."""
@@ -326,15 +338,31 @@ def manage(s):
     if not c:
         return log("no option price this time; trying again")
     spot, bid = c
-    move = (spot / p["spot"] - 1) * 100 * (1 if p["side"] == "CE" else -1)
+    up = 1 if p["side"] == "CE" else -1
     p.update(now=bid, nifty=spot, net=round(net(p, bid), 2), at=f"{now():%H:%M}")
-    if move >= TRIGGER and not p["locked"]:
-        p["locked"] = True
-        log(f"NIFTY is {move:.2f}% in favour. Stop moved up to +{LOCK}%")
-        save(s)
-    why = ("15:15 exit" if f"{now():%H:%M}" >= SQUARE_OFF else "0.5% lock" if p["locked"] and move <= LOCK else "NIFTY stop" if move <= -SL else "")
-    if why:
-        close(s, bid, spot, why)
+    # the best price counts from the next minute on, as in the backtest
+    if p["min"] != p["at"]:
+        p["min"], p["best"] = p["at"], p["peak"]
+    if p["atr"] and (p["best"] - p["spot"]) * up >= p["spot"] * TRIGGER / 100:
+        t = p["best"] - up * ATR_X * p["atr"]
+        if (t - p["stop"]) * up > 0:
+            p["stop"] = round(t, 2)
+            if not p["locked"]:
+                p["locked"] = True
+                log(f"NIFTY was {TRIGGER}% in favour. ATR trail is on, stop {p['stop']}")
+                save(s)
+    if f"{now():%H:%M}" >= SQUARE_OFF:
+        return close(s, bid, spot, "15:15 exit")
+    if (spot - p["stop"]) * up <= 0:
+        return close(s, bid, spot, "ATR trail" if (p["stop"] - p["spot"]) * up >= 0 else "NIFTY stop")
+    p["peak"] = max(p["peak"], spot) if up > 0 else min(p["peak"], spot)
+
+
+def new_atr(s, slot):
+    """Once per closed 5-minute candle while a trade is open. Keeps the old value when Dhan has no new candle yet."""
+    d = candles()
+    if d is not None and len(d) and d.t.iloc[-1].date() == now().date() and d.m.iloc[-1] >= int(slot) - 1:
+        s["pos"]["atr"], s["pos"]["slot"] = round(atr5(d[(d.t.dt.date < now().date()) | (d.m < int(slot))]), 2), slot
 
 
 def enter(s, side, rule, facts):
@@ -358,7 +386,8 @@ def enter(s, side, rule, facts):
         s["msg"] = f"The {hm()} signal was skipped, because the bid/ask gap was too wide ({bid} / {ask})"
         log(s["msg"])
         return
-    s["pos"] = {"side": side, "strike": strike, "exp": exp, "sid": sid, "buy": ask, "qty": LOTS * LOT, "rule": rule, "spot": spot, "locked": False, "time": f"{now():%H:%M:%S}", "now": bid, "nifty": spot}
+    s["pos"] = {"side": side, "strike": strike, "exp": exp, "sid": sid, "buy": ask, "qty": LOTS * LOT, "rule": rule, "spot": spot, "locked": False, "time": f"{now():%H:%M:%S}", "now": bid, "nifty": spot,
+                "stop": round(spot * (1 - SL / 100 if side == "CE" else 1 + SL / 100), 2), "best": spot, "peak": spot, "min": f"{now():%H:%M}", "atr": round(facts.pop("atr"), 2), "slot": s["seen"]}
     s["pos"]["net"], s["pos"]["at"] = round(net(s["pos"], bid), 2), f"{now():%H:%M}"
     s["msg"] = "Trade is open"
     log(f"PAPER BUY {strike} {side} {exp} at {ask}, qty {LOTS * LOT}. {rule}. NIFTY {spot}, {facts}")
@@ -411,7 +440,11 @@ def run(vix=None):
                 if not opened:
                     s["msg"] = "Market closed today"
                     break
+        slot5 = f"{(t.hour * 60 + t.minute - 555) // 5 * 5}"
         if s["pos"]:
+            if s["pos"]["slot"] != slot5 and s["pos"].get("try") != f"{hm}{t.second // 20}":
+                s["pos"]["try"] = f"{hm}{t.second // 20}"
+                new_atr(s, slot5)
             manage(s)
         open_ = bool(s["pos"])
         finished = not s["check"]["ok"] or hm >= SQUARE_OFF
@@ -440,7 +473,7 @@ def run(vix=None):
                 if side or int(slot) % 15 == 0:
                     log("candle", hm, f"{side} {rule}" if side else "no trade", f)
                 if side and not s["pos"]:
-                    enter(s, side, rule, f)
+                    enter(s, side, rule, {**f, "atr": atr5(d)})
                 save(s, publish=int(slot) % 15 == 0)
             elif t.second > 30 and last_try != slot + str(m):
                 last_try = slot + str(m)
