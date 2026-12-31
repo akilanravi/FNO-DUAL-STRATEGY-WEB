@@ -25,7 +25,7 @@ def feed(day, side, step):
 
 
 def price(t, get):
-    """-> (buy, sell, kind) or None when Dhan did not answer. kind R real, N no trade in those minutes, X the feed is not this contract"""
+    """-> (buy, sell, kind) or None when Dhan did not answer. kind R real, N no trade in those minutes"""
     day, _, side, a, z, na, nz, _, k = t[:9]; found = []
     for spot, lo, hi in ((na, a, a + 3), (nz, max(z, a + 1), min(max(z, a + 1) + 10, 929))):
         n = round((k - spot) / 50); seen = {}
@@ -37,8 +37,6 @@ def price(t, get):
             if lo in seen: break
         found.append(seen[min(seen)] if seen else None)
     if None in found: return None, None, "N"
-    # a far wrong price means another expiry or a bad tick: the estimate only guards, it is never used as the price
-    if not .4 < (found[0] + 5) / (t[10] + 5) < 2.5: return found[0], found[1], "X"
     return found[0], found[1], "R"
 
 
@@ -72,11 +70,14 @@ def main(minutes, do_push):
             if time.time() - last > 600: store(); last = time.time()
     except H.TokenDead as e: bad = str(e)
     if n: store()
-    R = [t for t in T if t[KIND] == "R"]; k = {x: sum(t[KIND] == x for t in T) for x in "RNX"}
-    print(f"[NIFTY] {n} trades priced now; real {k['R']}, no trade {k['N']}, wrong contract {k['X']}, waiting {sum(not t[KIND] for t in T)}; no answer {err}; {dict(H.CALLS)}")
+    R = [t for t in T if t[KIND] == "R"]; k = {x: sum(t[KIND] == x for t in T) for x in "RN"}
+    print(f"[NIFTY] {n} trades priced now; real {k['R']}, no trade {k['N']}, waiting {sum(not t[KIND] for t in T)}; no answer {err}; {dict(H.CALLS)}")
     if R:
+        # right contract? on expiry day at 15:15 the premium must be close to the option's true value
+        v = [t[SELL] - max((t[6] - t[8]) * t[2], 0) for t in R if t[0] == t[9] and t[4] == 915]
+        if v: print(f"[NIFTY] expiry day 15:15 price minus true value: average {sum(v) / len(v):+.2f} over {len(v)} trades")
         q = sorted(t[BUY] / t[10] for t in R); w = sorted(t[SELL] - t[BUY] - t[11] + t[10] for t in R)
-        print(f"[NIFTY] real buy / estimate: 10% {q[len(q) // 10]:.2f}, median {q[len(q) // 2]:.2f}, 90% {q[len(q) * 9 // 10]:.2f}; points per trade: real {sum(t[SELL] - t[BUY] for t in R) / len(R):+.2f}, estimate {sum(t[11] - t[10] for t in R) / len(R):+.2f}; wrong contract examples {[t for t in T if t[KIND] == 'X'][:3]}")
+        print(f"[NIFTY] real buy / estimate: 10% {q[len(q) // 10]:.2f}, median {q[len(q) // 2]:.2f}, 90% {q[len(q) * 9 // 10]:.2f}; points per trade: real {sum(t[SELL] - t[BUY] for t in R) / len(R):+.2f}, estimate {sum(t[11] - t[10] for t in R) / len(R):+.2f}")
     if bad: raise SystemExit("STOPPED: the Dhan token is not valid any more. Renew DHAN_ACCESS_TOKEN and start again; priced trades are kept.")
 
 
