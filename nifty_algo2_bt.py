@@ -37,6 +37,7 @@ for k in x[x.side != 0].itertuples():
     free[k.day] = out[0]; cnt[k.day] = cnt.get(k.day, 0) + 1
     T.append([str(k.day), 0, s, 555 + m, 555 + out[0], round(en, 2), round(out[1], 2), out[2], int(round(en / 50) * 50) - 50 * s, expiry(k.day), None, None, ""])
 print(len(T), "trades", len(days), "days", round(time.time() - t0), "s", flush=True); memo = {}
+ALT = {}
 def get(*k):
     if k not in memo: memo[k] = N.feed(*k)
     return memo[k]
@@ -44,7 +45,13 @@ for i, t in enumerate(sorted(T, reverse=True)):
     if len(memo) > 400: memo.clear()
     r = N.price([*t[:9]], get)
     if r is None: memo.clear(); print("no answer", t[0]); continue
+    n = round((t[8] - t[5]) / 50); al = {}          # last price of every minute from 2 before the entry to the exit + 3, bought strike only
+    for q in (n, n - 1, n + 1, n - 2, n + 2):
+        f = get(t[0], t[2], q) or {}
+        al.update({w: v[0] for w, v in f.items() if t[3] - 2 <= w <= max(t[4], t[3]) + 3 and abs(v[2] - t[8]) < 1})
+    ALT[f'{t[0]} {t[3]}'] = al
     t[10:] = list(r)
     if i % 50 == 0: print(i, t, round(time.time() - t0), flush=True)
 json.dump({"cols": ["day", "rule", "side", "in_min", "out_min", "nifty_in", "nifty_out", "exit", "strike", "expiry", "buy", "sell", "kind"], "first": T[0][0], "last": str(days[-1]), "days": sum(len(G[q]) >= 300 and str(q) >= "2022" for q in days), "trades": T}, open("docs/nifty_algo2_bt.json", "w"), separators=(",", ":"))
+json.dump(ALT, open('alt.json', 'w'))
 from collections import Counter; print(Counter(t[12] for t in T), dict(H.CALLS), round(time.time() - t0), "s")

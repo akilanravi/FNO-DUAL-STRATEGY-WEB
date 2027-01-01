@@ -39,4 +39,4 @@ jobs:
           git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           python -u nifty_algo2.py --check
           python -u nifty_algo2_bt.py
-          git add docs/nifty_algo2_bt.json nifty_1m.parquet; git commit -q -m "Strategy 2 backtest"; git push -q origin HEAD:nifty-algo2-test
+          git add --sparse docs/nifty_algo2_bt.json nifty_1m.parquet alt.json; git commit -q -m "Strategy 2 backtest"; git push -q origin HEAD:nifty-algo2-test
