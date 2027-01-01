@@ -1,23 +1,5 @@
 {
- "open": [
-  {
-   "symbol": "RVNL",
-   "direction": "PE",
-   "entry": 171.65,
-   "sl": 174.5,
-   "t1": 165.94,
-   "t2": 163.09,
-   "score": 93,
-   "opened": "2026-12-31 10:25",
-   "grade": "B",
-   "alerts": [
-    "Near Daily BC - book partial"
-   ],
-   "price": 172.56,
-   "pnl_pct": -0.53,
-   "days": 1
-  }
- ],
+ "open": [],
  "closed": [
   {
    "symbol": "SUZLON",
@@ -136,6 +118,25 @@
    "days": 1,
    "exit_reason": "Stop-loss hit",
    "closed": "2026-12-31 15:10"
+  },
+  {
+   "symbol": "RVNL",
+   "direction": "PE",
+   "entry": 171.65,
+   "sl": 174.5,
+   "t1": 165.94,
+   "t2": 163.09,
+   "score": 93,
+   "opened": "2026-12-31 10:25",
+   "grade": "B",
+   "alerts": [
+    "Near Daily TC - book partial"
+   ],
+   "price": 174.5,
+   "pnl_pct": -1.66,
+   "days": 2,
+   "exit_reason": "Stop-loss hit",
+   "closed": "2027-01-01 09:20"
   }
  ]
 }
