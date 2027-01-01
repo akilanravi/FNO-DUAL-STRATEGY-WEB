@@ -12,7 +12,7 @@ function nPaper(J){
  const c=J.check,p=J.pos,T=J.trades.filter(t=>t.day===J.day),A=nSum(J.trades),today=new Date(Date.now()+198e5).toISOString().slice(0,10)===J.day;
  const cap={ascending:"Ascending",descending:"Descending",inside:"Inside",outside:"Outside"};
  const head=!J.day?J.msg:p?`${p.strike} ${p.side} is open: ${rs(p.net)} at ${p.at}`:`${J.msg}${T.length?`. ${today?"Today":nice(J.day)}: ${rs(J.done)}`:""}`;
- return`<h2 style="margin-top:18px">Daily paper trade, 5 lots, 50 points in the money</h2><p class="mu sm" style="margin:2px 0 10px">Bought at Dhan's live ask price and sold at the live bid price. No real order is sent.</p>
+ return`<h2 style="margin-top:18px">Strategy 1: daily paper trade, 5 lots, 50 points in the money</h2><p class="mu sm" style="margin:2px 0 10px">Bought at Dhan's live ask price and sold at the live bid price. No real order is sent.</p>
  <div class="best"><p>${E(head)}</p><p class="mu">${c?`${today?"Today":nice(J.day)}: ${c.ok?"trade allowed":"no trade day"}. India VIX ${c.vix}, weekly CPR ${cap[c.weekly_cpr]||""}, daily CPR ${cap[c.daily_cpr]||""}.`:""} ${J.updated_ist?`Updated ${J.updated_ist.slice(11)} IST, about every 15 minutes and at every entry and exit.`:""}</p></div>
  ${p?nTb([["Open trade"],["Rule"],["Bought","n"],["Now","n"],["NIFTY in","n"],["NIFTY now","n"],["Stop"],["P&L","n"]],[[`${p.strike} ${nSide(p.side)}`,`${E(p.rule)}, ${p.time.slice(0,5)}`,nP(p.buy),nP(p.now),nP(p.spot),nP(p.nifty),`${nP(p.stop)}${p.locked?" (ATR trail)":" (0.25%)"}`,nNet(p.net)]]):""}
  ${J.days.length?`<div class="sum" style="margin-top:14px">${nBox("Total P&L",rs(A.net),cl(A.net))}${nBox("Days",J.days.length)}${nBox("Trades",A.n)}${nBox("Winning trades",A.n?Math.round(100*A.w/A.n)+"%":"-")}${nBox("Worst fall","₹"+Math.round(A.dd).toLocaleString("en-IN"))}</div>`:""}
@@ -31,7 +31,7 @@ function nBack(){
  const G=new Set(B.green),dn=Object.entries(D),pd=dn.filter(x=>x[1].net>0),ld=dn.filter(x=>x[1].net<=0),sum=a=>a.reduce((x,y)=>x+y[1].net,0),gn=a=>a.filter(x=>G.has(x[0])).length,lk=new Set(L.filter(t=>t.exit>0).map(t=>t.day)).size,dr=(n,x)=>[n,x[0].toLocaleString("en-IN"),x[1],x[0]-x[1]];
  const at=g=>nSum(L.map(t=>({net:(t.s-t.b-g)*q-nCh(t.b*q,t.s*q)}))),g1=at(1),late=nSum(L.filter(t=>t.day>="2025-07-01")),stop=nSum(L.filter(t=>t.exit<0)).avg;
  const verdict=`<div class="best"><p>Paper trade only. Not proven for real money yet.</p><p class="mu">With real premiums the test made ${rs(at(0).net)}. If buying and selling costs ₹1 per unit more, that becomes ${rs(g1.net)}. Since July 2025 the average trade made ${rs(late.avg)}.</p></div>`;
- return`<h2 style="margin-top:30px">Backtest, ${nice(B.first,{month:"short",year:"numeric"})} to ${nice(B.last,{month:"short",year:"numeric"})}</h2>
+ return`<h2 style="margin-top:30px">Strategy 1: backtest, ${nice(B.first,{month:"short",year:"numeric"})} to ${nice(B.last,{month:"short",year:"numeric"})}</h2>
  <div class="bar">${seg("nl",[[5,"5 lots"],[1,"1 lot"]])}${pick("ng","Bid/ask gap",[[0,"Not included"],[1,"₹1 per unit"]])}</div>
  <div class="msg sm" style="margin:0 0 12px">${note}</div>
  ${verdict}<div class="sum">${nBox("P&L after charges",short(X.net),cl(X.net))}${nBox("Trades",X.n.toLocaleString("en-IN"))}${nBox("Winning trades",Math.round(100*X.w/X.n)+"%")}${nBox("Average per trade",rs(X.avg),cl(X.avg))}${nBox("Worst fall",money(X.dd))}${nBox("Worst day",rs(worst),"dn")}${nBox("Usual money per trade",money(cost[cost.length>>1]))}${nBox("Most money in one trade",money(cost[cost.length-1]))}</div>
@@ -40,7 +40,7 @@ function nBack(){
  <h2 class="sec">Year by year</h2>${nTb([["Year"],["P&L","n"],["Trades","n"],["Winning","n"],["Worst fall","n"]],Y.map(k=>{const x=nSum(L.filter(t=>t.day.startsWith(k)));return[k,nNet(x.net),x.n,Math.round(100*x.w/x.n)+"%",money(x.dd)]}))}
  <div class="bar">${pick("nm","Month",[...M].reverse().map(x=>[x,mn(x)])).replace(`value="${mon}"`,`value="${mon}" selected`)}</div><h2 style="margin-bottom:10px">${mn(mon)}: <span class="${cl(nSum(inM).net)}">${rs(nSum(inM).net)}</span></h2><div class="cal">${cal}</div><p class="mu sm" style="margin:8px 0 14px">Press a day to see only its trades.</p>
  ${nTb([["Day"],["Option"],["Rule"],["Entry"],["Exit"],["NIFTY"],["Result"],["P&L","n"]],inM.filter(t=>!d0||t.day===d0).reverse().map(t=>[nice(t.day,{day:"numeric",month:"short"}),`${t.strike} ${nSide(t.side>0?"CE":"PE")}`,t.rule?"EMA cross":"Three candles",`${nT(t.in_min)} at ${nP(t.b)}`,`${nT(t.out_min)} at ${nP(t.s)}`,`${nP(t.nifty_in)} to ${nP(t.nifty_out)}`,`<span class="r ${wc[t.exit+1]}">${why[t.exit+1]}</span>`,nNet(t.net)]))}
- <details><summary>Rules of this algo</summary>
+ <details><summary>Rules of Strategy 1</summary>
  <p><b>Day check:</b> no trade when yesterday's India VIX closed below 11.25, or below 11.75 when weekly and daily CPR are both ascending. ${B.no_trade} of ${B.days.toLocaleString("en-IN")} days were left out.</p>
  <p><b>Three candles, first choice, 10:00 to 14:30:</b> three 15-minute candles of one colour, close on the same side of the daily CPR, ADX(14) on 15 minutes below 20. Green buys CE, red buys PE.</p>
  <p><b>EMA cross, second choice, 10:30 to 14:30:</b> EMA 9 crosses EMA 21 on 5 minutes. Up buys CE, down buys PE. Used only when ADX(14) on 5 minutes is 25 or more, and until a three-candle signal has come that day.</p>
