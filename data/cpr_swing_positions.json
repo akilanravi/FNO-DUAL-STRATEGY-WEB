@@ -10,9 +10,11 @@
    "score": 100,
    "opened": "2027-01-01 12:35",
    "grade": "A",
-   "alerts": [],
-   "price": 1085.1,
-   "pnl_pct": 0.16,
+   "alerts": [
+    "Near Daily S1 - book partial"
+   ],
+   "price": 1085.7,
+   "pnl_pct": 0.1,
    "days": 1
   },
   {
@@ -25,11 +27,9 @@
    "score": 89,
    "opened": "2027-01-01 15:05",
    "grade": "B",
-   "alerts": [
-    "Near Prev-month TC - book partial"
-   ],
-   "price": 272.5,
-   "pnl_pct": -0.11,
+   "alerts": [],
+   "price": 272.65,
+   "pnl_pct": -0.05,
    "days": 1
   }
  ],
