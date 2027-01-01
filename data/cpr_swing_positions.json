@@ -1,5 +1,21 @@
 {
- "open": [],
+ "open": [
+  {
+   "symbol": "EICHERMOT",
+   "direction": "CE",
+   "entry": 8544.5,
+   "sl": 8449.56,
+   "t1": 8734.38,
+   "t2": 8829.33,
+   "score": 92,
+   "opened": "2027-01-01 10:05",
+   "grade": "B",
+   "alerts": [],
+   "price": 8544.5,
+   "pnl_pct": 0.0,
+   "days": 1
+  }
+ ],
  "closed": [
   {
    "symbol": "SUZLON",
