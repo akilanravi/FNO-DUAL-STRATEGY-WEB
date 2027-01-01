@@ -12,6 +12,7 @@ RUN_MIN = 330          # hand over after this many minutes
 SLOTS = [
     (WK, "08:30", "market_starter.yml", {}, 30),                                     # waits for 08:40, then starts the 4 live workflows
     *[(WK, f"{h:02d}:32", "smc_fno_compound.yml", {"mode": "LIVE", "timeframe": "5", "entry_variant": "EDGE"}, 15) for h in range(9, 16)],
+    (WK, "09:10", "nifty_algo2.yml", {"mode": "live"}, 240),                         # Strategy 2; first entry 09:20, ends 15:15, token needed by 09:15
     (WK, "09:40", "nifty_algo.yml", {"mode": "live"}, 200),                          # NIFTY algo paper trade; first entry 10:00, ends 15:15
     (WK, "15:50", "live_feed_and_1y_calendar.yaml", {"run_mode": "live_day"}, 240),  # after 15:30 this makes the day's final page update
     (WK, "16:20", "cpr_strategy.yml", {"mode": "picks"}, 240),                       # stock selection for the next session
