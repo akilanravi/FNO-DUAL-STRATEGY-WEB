@@ -10,11 +10,9 @@
    "score": 92,
    "opened": "2027-01-01 10:05",
    "grade": "B",
-   "alerts": [
-    "Near Daily HIGH - book partial"
-   ],
-   "price": 8515.0,
-   "pnl_pct": -0.35,
+   "alerts": [],
+   "price": 8536.0,
+   "pnl_pct": -0.1,
    "days": 1
   },
   {
@@ -31,8 +29,8 @@
     "Near Daily LOW - book partial",
     "Opposite 1-hour Supertrend - review exit"
    ],
-   "price": 280.35,
-   "pnl_pct": -0.2,
+   "price": 280.8,
+   "pnl_pct": -0.36,
    "days": 1
   }
  ],
