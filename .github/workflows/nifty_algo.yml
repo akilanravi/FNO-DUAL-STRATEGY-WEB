@@ -11,16 +11,16 @@ permissions:
   contents: write
   actions: write
 concurrency:
-  group: nifty-algo-${{ inputs.mode }}
+  group: nifty-algo2-test
   cancel-in-progress: false
 jobs:
   run:
     runs-on: ubuntu-latest
-    timeout-minutes: 355
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: main
+          ref: nifty-algo2-test
           sparse-checkout: |
             /*.py
             /requirements.txt
@@ -37,14 +37,6 @@ jobs:
           MODE: ${{ inputs.mode }}
         run: |
           git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          case "$MODE" in
-            check) python -u nifty_algo.py --check ;;
-            live)
-              code=0; python -u nifty_algo.py --push || code=$?
-              if [ "$code" = 75 ] && [ "$(TZ=Asia/Kolkata date +%H%M)" -lt 1505 ]; then
-                # a running job keeps the old token, so a new run is started, which reads the updated secret
-                sleep 240; gh workflow run nifty_algo.yml --repo "$GITHUB_REPOSITORY" --ref "$GITHUB_REF_NAME" -f mode=live; exit 0
-              fi
-              exit "$code" ;;
-            *) echo "unknown mode"; exit 1 ;;
-          esac
+          python -u nifty_algo2.py --check
+          python -u nifty_algo2_bt.py
+          git add docs/nifty_algo2_bt.json nifty_1m.parquet; git commit -q -m "Strategy 2 backtest"; git push -q origin HEAD:nifty-algo2-test
