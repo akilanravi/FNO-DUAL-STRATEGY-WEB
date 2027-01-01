@@ -10,9 +10,11 @@
    "score": 92,
    "opened": "2027-01-01 10:05",
    "grade": "B",
-   "alerts": [],
-   "price": 8544.5,
-   "pnl_pct": 0.0,
+   "alerts": [
+    "Near Daily R1 - book partial"
+   ],
+   "price": 8560.0,
+   "pnl_pct": 0.18,
    "days": 1
   }
  ],
