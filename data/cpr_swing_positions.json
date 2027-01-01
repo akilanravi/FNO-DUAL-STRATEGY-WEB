@@ -11,10 +11,25 @@
    "opened": "2027-01-01 10:05",
    "grade": "B",
    "alerts": [
-    "Near Daily R1 - book partial"
+    "Near Daily HIGH - book partial"
    ],
-   "price": 8560.0,
-   "pnl_pct": 0.18,
+   "price": 8515.0,
+   "pnl_pct": -0.35,
+   "days": 1
+  },
+  {
+   "symbol": "NATIONALUM",
+   "direction": "PE",
+   "entry": 279.8,
+   "sl": 284.06,
+   "t1": 271.28,
+   "t2": 267.03,
+   "score": 85,
+   "opened": "2027-01-01 10:15",
+   "grade": "A",
+   "alerts": [],
+   "price": 279.8,
+   "pnl_pct": 0.0,
    "days": 1
   }
  ],
