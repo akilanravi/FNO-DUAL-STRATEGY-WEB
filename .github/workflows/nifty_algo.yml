@@ -11,7 +11,7 @@ permissions:
   contents: write
   actions: write
 concurrency:
-  group: nifty-bo-late
+  group: nifty-algo4-test
   cancel-in-progress: false
 jobs:
   run:
@@ -20,10 +20,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: nifty-bo-late
+          ref: nifty-algo4-test
           sparse-checkout: |
             /*.py
             /requirements.txt
+            /s4_trades.json
             /docs/nifty_algo_*.json
           sparse-checkout-cone-mode: false
       - uses: actions/setup-python@v5
@@ -37,5 +38,5 @@ jobs:
           MODE: ${{ inputs.mode }}
         run: |
           git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          python -u bo_price.py
-          git add --sparse bo_out.json; git commit -q -m "breakout prices"; git push -q origin HEAD:nifty-bo-late
+          python -u s4_price.py
+          git add --sparse s4_out.json; git commit -q -m "Strategy 4 prices"; git push -q origin HEAD:nifty-algo4-test
