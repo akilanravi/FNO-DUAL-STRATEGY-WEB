@@ -42,7 +42,8 @@ def signal(d):
     return {1: "CE", -1: "PE"}.get(int(k.side)), {"range": round(float(k.h - k.l), 1), "atr": round(float(k.atr), 1), "ema": round(float(k.ema), 1), "close": float(k.c), "open": float(k.o)}
 
 
-def enter(s, side, f):
+def enter(s, side, f, rule="3x ATR candle", levels=None):
+    """levels(spot, up) gives (stop, target); without it the stop is the signal candle's open and the target is 1:1."""
     exp = c = None
     for _ in range(5):                       # one lost reply must not cost the trade
         exp = exp or A.expiry()
@@ -56,8 +57,8 @@ def enter(s, side, f):
     spot, q = c
     up = 1 if side == "CE" else -1
     strike = int(round(spot / 50) * 50) - up * A.ITM
-    risk = (spot - f["open"]) * up
-    if risk <= 0:
+    stop, target = levels(spot, up) if levels else (f["open"], 2 * spot - f["open"])
+    if (spot - stop) * up <= 0:
         s["msg"] = f"The {A.hm()} signal was skipped, because NIFTY was already past the stop"
         return A.log(s["msg"])
     if (strike, side) not in q:
@@ -68,8 +69,8 @@ def enter(s, side, f):
         s["msg"] = f"The {A.hm()} signal was skipped, because the bid/ask gap was too wide ({bid} / {ask})"
         return A.log(s["msg"])
     t = f"{A.now():%H:%M:%S}"
-    p = {"side": side, "strike": strike, "exp": exp, "sid": sid, "buy": ask, "qty": A.LOTS * A.LOT, "rule": "3x ATR candle", "spot": spot, "time": t, "now": bid, "nifty": spot,
-         "stop": round(f["open"], 2), "target": round(spot + up * risk, 2), "at": t[:5]}
+    p = {"side": side, "strike": strike, "exp": exp, "sid": sid, "buy": ask, "qty": A.LOTS * A.LOT, "rule": rule, "spot": spot, "time": t, "now": bid, "nifty": spot,
+         "stop": round(stop, 2), "target": round(target, 2), "at": t[:5]}
     p["net"] = round(A.net(p, bid), 2)
     s["pos"], s["n"], s["msg"] = p, s["n"] + 1, "Trade is open"
     A.log(f"PAPER BUY {strike} {side} {exp} at {ask}, qty {p['qty']}. NIFTY {spot}, stop {p['stop']}, target {p['target']}, {f}")
@@ -89,7 +90,7 @@ def manage(s):
     elif (spot - p["target"]) * up >= 0:
         A.close(s, bid, spot, "Target")
     elif A.hm() >= A.SQUARE_OFF:
-        A.close(s, bid, spot, "15:15 exit")
+        A.close(s, bid, spot, f"{A.SQUARE_OFF} exit")
 
 
 def run():
