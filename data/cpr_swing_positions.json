@@ -10,11 +10,9 @@
    "score": 100,
    "opened": "2027-01-01 12:35",
    "grade": "A",
-   "alerts": [
-    "Near Daily S1 - book partial"
-   ],
-   "price": 1085.9,
-   "pnl_pct": 0.08,
+   "alerts": [],
+   "price": 1085.1,
+   "pnl_pct": 0.16,
    "days": 1
   },
   {
@@ -28,11 +26,10 @@
    "opened": "2027-01-01 15:05",
    "grade": "B",
    "alerts": [
-    "Near Daily TC - book partial",
-    "Daily close back inside CPR - review/exit"
+    "Near Prev-month TC - book partial"
    ],
-   "price": 272.35,
-   "pnl_pct": -0.16,
+   "price": 272.5,
+   "pnl_pct": -0.11,
    "days": 1
   }
  ],
