@@ -11,7 +11,7 @@ permissions:
   contents: write
   actions: write
 concurrency:
-  group: nifty-algo2-test
+  group: nifty-bo-late
   cancel-in-progress: false
 jobs:
   run:
@@ -20,7 +20,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: nifty-algo2-test
+          ref: nifty-bo-late
           sparse-checkout: |
             /*.py
             /requirements.txt
@@ -38,4 +38,4 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           python -u bo_price.py
-          git add --sparse bo_out.json; git commit -q -m "breakout prices"; git push -q origin HEAD:nifty-algo2-test
+          git add --sparse bo_out.json; git commit -q -m "breakout prices"; git push -q origin HEAD:nifty-bo-late
