@@ -10,9 +10,11 @@
    "score": 92,
    "opened": "2027-01-01 10:05",
    "grade": "B",
-   "alerts": [],
-   "price": 8729.0,
-   "pnl_pct": 2.16,
+   "alerts": [
+    "1:2 RR reached - consider booking profit"
+   ],
+   "price": 8774.0,
+   "pnl_pct": 2.69,
    "days": 1
   },
   {
@@ -28,8 +30,8 @@
    "alerts": [
     "Opposite 1-hour Supertrend - review exit"
    ],
-   "price": 281.65,
-   "pnl_pct": -0.66,
+   "price": 281.5,
+   "pnl_pct": -0.61,
    "days": 1
   }
  ],
