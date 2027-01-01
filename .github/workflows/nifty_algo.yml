@@ -38,4 +38,4 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           [ "$MODE" = check ] || exit 1
-          python -u nifty_exit_data.py; git add exit_test/premiums_itm.parquet; git commit -q -m "exit test: minute premiums"; git push -q origin HEAD:nifty-exit-test
+          python -u nifty_exit_data.py; git add exit_test/premiums_all.parquet; git commit -q -m "exit test: minute premiums"; git push -q origin HEAD:nifty-exit-test
