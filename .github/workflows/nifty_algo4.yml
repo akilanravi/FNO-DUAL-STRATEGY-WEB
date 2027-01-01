@@ -1,0 +1,50 @@
+name: NIFTY algo Strategy 4 (paper trade, 1 lot)
+# Page tab "NIFTY algo", Strategy 4. live = today's paper trading until 15:15 IST, check = connection test.
+# Places no orders. start times: scripts/timetable.py
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "live | check"
+        default: "check"
+permissions:
+  contents: write
+  actions: write
+concurrency:
+  group: nifty-algo4-${{ inputs.mode }}
+  cancel-in-progress: false
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          sparse-checkout: |
+            /*.py
+            /requirements.txt
+            /docs/nifty_algo_*.json
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install -q -r requirements.txt pyarrow
+      - env:
+          DHAN_CLIENT_ID: ${{ secrets.DHAN_CLIENT_ID }}
+          DHAN_ACCESS_TOKEN: ${{ secrets.DHAN_ACCESS_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
+          MODE: ${{ inputs.mode }}
+        run: |
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          case "$MODE" in
+            check) python -u nifty_algo4.py --check ;;
+            live)
+              code=0; python -u nifty_algo4.py --push || code=$?
+              if [ "$code" = 75 ] && [ "$(TZ=Asia/Kolkata date +%H%M)" -lt 1500 ]; then
+                # a running job keeps the old token, so a new run is started, which reads the updated secret
+                sleep 240; gh workflow run nifty_algo4.yml --repo "$GITHUB_REPOSITORY" --ref "$GITHUB_REF_NAME" -f mode=live; exit 0
+              fi
+              exit "$code" ;;
+            *) echo "unknown mode"; exit 1 ;;
+          esac
