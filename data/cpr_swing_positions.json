@@ -13,8 +13,8 @@
    "alerts": [
     "Near Daily S1 - book partial"
    ],
-   "price": 1086.0,
-   "pnl_pct": 0.07,
+   "price": 1085.9,
+   "pnl_pct": 0.08,
    "days": 1
   },
   {
@@ -27,9 +27,12 @@
    "score": 89,
    "opened": "2027-01-01 15:05",
    "grade": "B",
-   "alerts": [],
-   "price": 272.8,
-   "pnl_pct": 0.0,
+   "alerts": [
+    "Near Daily TC - book partial",
+    "Daily close back inside CPR - review/exit"
+   ],
+   "price": 272.35,
+   "pnl_pct": -0.16,
    "days": 1
   }
  ],
