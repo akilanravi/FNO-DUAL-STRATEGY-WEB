@@ -13,6 +13,7 @@ SLOTS = [
     (WK, "08:30", "market_starter.yml", {}, 30),                                     # waits for 08:40, then starts the 4 live workflows
     *[(WK, f"{h:02d}:32", "smc_fno_compound.yml", {"mode": "LIVE", "timeframe": "5", "entry_variant": "EDGE"}, 15) for h in range(9, 16)],
     (WK, "09:10", "nifty_algo2.yml", {"mode": "live"}, 240),                         # Strategy 2; first entry 09:20, ends 15:15, token needed by 09:15
+    (WK, "09:11", "stock_algo.yml", {"mode": "live"}, 240),                          # stock option algo; CPR match 09:30, first entry 09:35, ends 15:15
     (WK, "09:12", "nifty_algo4.yml", {"mode": "live"}, 240),                         # Strategy 4; first entry 09:21, ends 15:15
     (WK, "09:35", "nifty_algo3.yml", {"mode": "live"}, 240),                         # Strategy 3; only on days without Strategy 1, first entry 09:48, ends 15:10
     (WK, "09:40", "nifty_algo.yml", {"mode": "live"}, 200),                          # NIFTY algo paper trade; first entry 10:00, ends 15:15

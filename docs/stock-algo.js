@@ -1,0 +1,72 @@
+"use strict";
+/* Tab "Stock algo" of index.html. Live board and paper trades: stock_algo_live.json (branch stock-algo-live, newest; docs/ is the saved copy), made by stock_algo.py.
+   Backtest: stock_algo_bt.json, rows: day stock side in_min out_min entry exit stop target why move% | strike lot buy sell net kind expiry spread buy_time sell_time (real Dhan premiums, stock_algo_prices.py).
+   Uses the helpers of index.html (S, E, rs, short, cl, nice, seg, pick) and of nifty-algo.js (nTb, nBox, nSum, nT, nP, nRs, nSide, nNet). */
+let GB=null,GL=null,GAt=0,GSec={};
+const gT0="2027-01-04",gRepo="akilanravi/FNO-DUAL-STRATEGY-WEB",gIst=()=>new Date(Date.now()+198e5),gOpen=()=>{const d=gIst(),m=d.getUTCHours()*60+d.getUTCMinutes();return d.getUTCDay()%6&&m>=550&&m<=945};
+const gPct=v=>v==null?"-":`<b class="${cl(v)}">${v>0?"+":v<0?"-":""}${Math.abs(v).toFixed(2)}%</b>`;
+const gTag=(c,x)=>`<span class="r ${c}">${x}</span>`;
+const gNum=v=>v.toLocaleString("en-IN",{maximumFractionDigits:v>=1000?0:1,minimumFractionDigits:v>=1000?0:1});
+const gCss=`<style>.gl{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,350px),1fr));gap:8px}.g1{background:var(--box);border:1px solid var(--ln);border-left:6px solid var(--fl);padding:8px 10px}.g1.u{border-left-color:var(--up)}.g1.o{border-left-color:var(--dn)}.g1 .a{display:flex;justify-content:space-between;gap:8px;align-items:baseline}.g1 .a b:first-child{font-size:1.02rem}.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:5px}.g3 div{padding:3px 6px;font-size:.78rem;line-height:1.3;background:var(--bg);color:var(--mu);white-space:nowrap}.g3 div.u{background:var(--upb)}.g3 div.o{background:var(--dnb)}.g3 b{color:var(--ink)}.g1 .z{font-size:.84rem;margin-top:5px}</style>`;
+const gC3=(p,c)=>`<div class="g3">${[["m","Monthly"],["w","Weekly"],["d","Daily"]].map(([k,n])=>{const t=c[k+"t"],b=c[k+"b"],u=p==null?"":p>t?"u":p<b?"o":"";return`<div class="${u}"><b>${n} ${p==null?"":p>t?"above":p<b?"below":"inside"}</b><br>${gNum(b)}-${gNum(t)}</div>`}).join("")}</div>`;
+const gCard=(n,sub,o,v,z)=>`<div class="g1 ${v>0?"u":v<0?"o":""}"><div class="a"><span><b>${E(n)}</b>${sub?` <span class="mu sm">${E(sub)}</span>`:""}</span><span style="white-space:nowrap">${o.p==null?"":nP(o.p)} ${gPct(o.chg)}</span></div>${gC3(o.p,o.cpr)}${z?`<div class="z">${z}</div>`:""}</div>`;
+const gSay=v=>v>0?'<b class="up">above all three, CE</b>':v<0?'<b class="dn">below all three, PE</b>':"<b>no side</b>";
+async function gGet(){ /* the newest of the live copy and the saved copy */
+ const t="?t="+Date.now(),L=[],add=async(u,o)=>{try{const r=await fetch(u,o);if(r.ok)L.push(await r.json())}catch(e){}};
+ await add("stock_algo_live.json"+t);
+ if(gOpen()){const n=L.length;await add(`https://api.github.com/repos/${gRepo}/contents/stock_algo_live.json?ref=stock-algo-live`,{headers:{Accept:"application/vnd.github.raw+json"},cache:"no-store"});if(L.length===n)await add(`https://raw.githubusercontent.com/${gRepo}/stock-algo-live/stock_algo_live.json${t}`)}
+ if(GL)L.push(GL);if(!L.length)throw Error("live file");
+ return GL=L.sort((a,b)=>(b.updated_ist||"").localeCompare(a.updated_ist||""))[0]}
+function gBoard(J){
+ const n=v=>J.sectors.filter(o=>o.now===v).length;
+ return`<h2 class="sec">Sector indices and CPR</h2><p class="mu sm" style="margin:0 0 8px">${n(1)} above all three CPRs, ${n(-1)} below all three. The percentage is today's change. Under each CPR is its range.</p>
+ <div class="gl">${J.sectors.map(o=>gCard(o.n,"",o,o.now,o.at930==null?"":`At 9:30: ${gSay(o.at930)}`)).join("")}</div>`}
+function gStocks(J){
+ const M=J.matched||{},done={},q=S.gs;for(const t of J.trades)if(t.day===J.day)done[t.s]=`closed, ${nNet(t.net)}`;for(const p of J.pos)done[p.s]=`trade open, ${nNet(p.net)}`;for(const x of J.skipped||[])done[x.s]=`skipped, ${E(x.why)}`;
+ const all=Object.entries(J.stocks),L=q==="match"?all.filter(([n])=>M[n]):all.filter(([,o])=>!S.gx||o.sec===S.gx),ce=Object.values(M).filter(v=>v>0).length,pe=Object.values(M).length-ce,rk=n=>done[n]?0:1;
+ const card=([n,o])=>gCard(n,o.sec,o,q==="match"?M[n]:o.now,M[n]?`${nSide(M[n]>0?"CE":"PE")} matched at 9:30, ${done[n]||(J.ended?"no entry":"waiting for entry")}`:J.matched?"No match at 9:30":"");
+ return`<h2 class="sec">Stocks</h2><div class="bar">${seg("gs",[["match",`Matched (${Object.keys(M).length})`],["all",`All ${all.length}`]])}${q==="all"?pick("gx","Sector",[["","All sectors"],...[...new Set(all.map(x=>x[1].sec))].map(k=>[k,k])]):""}</div>
+ ${q==="match"?`<p class="mu sm" style="margin:0 0 8px">${J.matched?`${ce} for CE and ${pe} for PE on ${nice(J.day)}. Only these can trade that day.`:"The list is made at 9:30 on every market day."}</p>`:""}
+ ${L.length?`<div class="gl">${L.sort((a,b)=>rk(a[0])-rk(b[0])||(M[b[0]]||0)-(M[a[0]]||0)).slice(0,+S.gq||12).map(card).join("")}</div>${L.length>(+S.gq||12)?`<button class="btn more" data-k="gq" data-x="99">Show all ${L.length}</button>`:""}`:J.matched?'<div class="msg sm">No stock matched its sector on all three CPRs.</div>':""}`}
+function gPaper(J){
+ const T=J.trades.filter(t=>t.day>=gT0),A=nSum(T),D=J.days.filter(d=>d.day>=gT0);
+ const wc={Stop:"STOP",Target:"TARGET"},tag=w=>gTag(wc[w.split(",")[0]]||"EOD",E(w));
+ return`<h2 class="sec">Paper trades</h2><p class="mu sm" style="margin:0 0 8px">1 lot each, counted from ${nice(gT0)}. Bought at Dhan's live ask price and sold at the live bid price. No real order is sent.</p>
+ ${J.pos.length?nTb([["Open trade"],["Bought","n"],["Now","n"],["Stock now","n"],["Stop","n"],["Target","n"],["P&L","n"]],J.pos.map(p=>[`${E(p.s)} ${p.strike} ${nSide(p.side)}`,`${nP(p.buy)}<br><span class="mu sm">${p.in.slice(0,5)}, lot ${p.qty}</span>`,nP(p.now),nP(p.px),nP(p.stop),nP(p.target),nNet(p.net)])):""}
+ <div class="sum" style="margin-top:14px">${nBox("Total P&L",rs(A.net),cl(A.net))}${nBox("Days",D.length)}${nBox("Trades",A.n)}${nBox("Winning trades",A.n?Math.round(100*A.w/A.n)+"%":"-")}${nBox("Worst fall",nRs(A.dd))}</div>
+ ${T.length?nTb([["Day"],["Option"],["Sector"],["Entry"],["Exit"],["Stock"],["Result"],["P&L","n"]],[...T].reverse().slice(0,+S.gn||30).map(t=>[nice(t.day,{day:"numeric",month:"short"}),`${E(t.s)} ${t.strike} ${nSide(t.side)}`,E(t.sec),`${t.in.slice(0,5)} at ${nP(t.buy)}`,`${t.out.slice(0,5)} at ${nP(t.sell)}`,`${nP(t.spot)} to ${nP(t.spot_out)}`,tag(t.why),nNet(t.net)]))+(T.length>(+S.gn||30)?`<button class="btn more" data-k="gn" data-x="${(+S.gn||30)+60}">Show more</button>`:""):""}
+ ${D.length?`<h2 class="sec">Paper days</h2>`+nTb([["Day"],["Matched for CE"],["Matched for PE"],["Trades","n"],["P&L","n"]],[...D].reverse().slice(0,30).map(d=>[nice(d.day,{day:"numeric",month:"short"}),d.ce.length?E(d.ce.join(", ")):"-",d.pe.length?E(d.pe.join(", ")):"-",d.n,nNet(d.net)])):""}`}
+const gTb=(h,r)=>`<div class="wrap"><table style="font-size:.88rem"><thead><tr>${h.map((x,i)=>`<th${i?' class="n"':""} style="padding:7px 6px">${x[0]}</th>`).join("")}</tr></thead><tbody>${r.map(c=>`<tr>${c.map((v,i)=>`<td${i?' class="n"':""} style="padding:7px 6px">${v}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+const gDd=(a)=>{let e=0,p=0,d=0;for(const x of a){e+=x;p=Math.max(p,e);d=Math.max(d,p-e)}return d};
+function gBack(){
+ const B=GB,op=S.gm==="opt",gap=+S.gg||0,zs=+S.gz||0,sx=S.gk||"",F=B.trades.filter(t=>(!zs||t[2]===zs)&&(!sx||GSec[t[1]]===sx));
+ const L=F.map(t=>({t,day:t[0],net:op?(t[16]==="R"?t[15]-(gap?t[18]:0):null):t[10]*1000-100})).filter(x=>x.net!==null),X=nSum(L),yrs=[...new Set(B.days.map(d=>d.slice(0,4)))],by={};
+ for(const x of L){const o=by[x.day]||(by[x.day]={n:0,net:0});o.n++;o.net+=x.net}
+ const dn=Object.entries(by),pd=dn.filter(x=>x[1].net>0).length,money=v=>nRs(v),dd=gDd(Object.keys(by).sort().map(d=>by[d].net)),priced=F.filter(t=>t.length>20).length,none=F.filter(t=>t.length>20&&t[16]!=="R").length;
+ const ym=[...new Set(B.days.map(d=>d.slice(0,7)))],mon=ym.includes(S.gy)?S.gy:ym[ym.length-1],d0=S.gd&&S.gd.startsWith(mon)?S.gd:"",inM=L.filter(x=>x.day.startsWith(mon)),[y,m]=mon.split("-").map(Number),N=new Date(y,m,0).getDate();
+ let cal=["Mon","Tue","Wed","Thu","Fri"].map(x=>`<div class="h">${x}</div>`).join(""),first=1;
+ for(let i=1;i<=N;i++){const w=new Date(y,m-1,i).getDay(),k=`${mon}-${String(i).padStart(2,"0")}`,x=by[k];if(w===0||w===6)continue;const st=first?` style="grid-column:${w}"`:"";first=0;cal+=x||B.match[k]?`<button class="d ${x?x.net>0?"p":"l":""}" data-k="gd" data-x="${d0===k?"":k}"${st} aria-pressed="${d0===k}"><span class="k">${i}</span>${x?`<b>${short(x.net)}</b>${x.n} trade${x.n>1?"s":""}`:"No trade"}</button>`:`<div class="d x"${st}><span class="k">${i}</span></div>`}
+ const secs=Object.keys(B.sectors).map(k=>{const q=nSum(L.filter(x=>GSec[x.t[1]]===k));return[E(k),nNet(q.net),q.n,q.n?Math.round(100*q.w/q.n)+"%":"-",q.n?nNet(q.avg):"-"]}),mt=d0&&B.match[d0]?B.match[d0].split("|"):null,show=inM.filter(x=>!d0||x.day===d0).reverse(),lim=+S.gl||25,why={1:["TARGET","Target"],0:["EOD","15:15 exit"],"-1":["STOP","Stop"]};
+ const side=z=>{const q=nSum(L.filter(x=>x.t[2]===z));return[nSide(z>0?"CE":"PE"),nNet(q.net),q.n,q.n?Math.round(100*q.w/q.n)+"%":"-",q.n?nNet(q.avg):"-"]},H=(n)=>[[n],["P&L","n"],["Trades","n"],["Win","n"],["Per trade","n"]];
+ return`<h2 style="margin-top:30px">Backtest, ${nice(B.days[0],{month:"short",year:"numeric"})} to ${nice(B.days[B.days.length-1],{month:"short",year:"numeric"})}</h2>
+ <div class="bar">${seg("gm",[["opt","Option, 1 lot"],["stock","Stock move"]])}${op?`<div class="spw"><span>Bid/ask spread</span>${seg("gg",[[0,"Not included"],[1,"Included"]])}</div>`:""}${pick("gz","Side",[[0,"CE and PE"],[1,"CE"],[-1,"PE"]])}${pick("gk","Sector",[["","All sectors"],...Object.keys(B.sectors).map(k=>[k,k])])}</div>
+ <div class="msg sm" style="margin:0 0 12px">${op?`<b>Real option prices are loaded for ${priced.toLocaleString("en-IN")} of ${F.length.toLocaleString("en-IN")} trades.</b> ${priced<F.length?"The rest load from Dhan, newest day first, and are not counted yet. ":""}${none?`${none.toLocaleString("en-IN")} had no option trade at that minute and are left out.`:""}`:"The stock's own move on ₹1,00,000 per trade, after ₹100 charges. This uses all trades."}</div>
+ <div class="best"><p>${E(!X.n?"No priced trades yet.":`${X.net>0?"Profit":"Loss"} of ${money(Math.abs(X.net))} in ${X.n.toLocaleString("en-IN")} trades${op?gap?", after charges and spread":", after charges":""}.`)}</p><p class="mu">${B.note?E(B.note):"Paper trade only. Not proven for real money."}</p></div>
+ <div class="sum">${nBox("P&L",short(X.net),cl(X.net))}${nBox("Trades",X.n.toLocaleString("en-IN"))}${nBox("Winning trades",X.n?Math.round(100*X.w/X.n)+"%":"-")}${nBox("Per trade",rs(X.avg),cl(X.avg))}${nBox("Worst fall",money(dd))}${nBox("Days in profit",`${pd} of ${dn.length}`)}</div>
+ <h2 class="sec">Year by year</h2>${gTb(H("Year"),yrs.map(k=>{const q=nSum(L.filter(x=>x.day.startsWith(k)));return[k,nNet(q.net),q.n.toLocaleString("en-IN"),q.n?Math.round(100*q.w/q.n)+"%":"-",q.n?nNet(q.avg):"-"]}))}
+ ${zs?"":`<h2 class="sec">CE and PE</h2>${gTb(H("Side"),[side(1),side(-1)])}`}${sx?"":`<h2 class="sec">Sectors</h2>${gTb(H("Sector"),secs)}`}
+ <div class="bar">${pick("gy","Month",[...ym].reverse().map(x=>[x,nice(x+"-01",{month:"long",year:"numeric"})])).replace(`value="${mon}"`,`value="${mon}" selected`)}</div><div class="cal">${cal}</div><p class="mu sm" style="margin:8px 0 14px">Press a day to see its trades and the stocks that matched.</p>
+ ${mt?`<div class="msg sm" style="margin:0 0 12px"><b>Matched on ${nice(d0)}</b><br>CE: ${E(mt[0]||"none")}<br>PE: ${E(mt[1]||"none")}</div>`:""}
+ ${show.length?nTb([["Day"],[op?"Option":"Stock"],["Sector"],["Entry"],["Exit"],["Stock"],["Result"],["P&L","n"]],show.slice(0,lim).map(({t,net})=>[nice(t[0],{day:"numeric",month:"short"}),`${E(t[1])} ${op?t[11]+" ":""}${nSide(t[2]>0?"CE":"PE")}`,E(GSec[t[1]]),op?`${t[19]} at ${nP(t[13])}`:nT(t[3]),op?`${t[20]} at ${nP(t[14])}`:nT(t[4]),`${nP(t[5])} to ${nP(t[6])}`,gTag(...why[t[9]]),nNet(net)]))+(show.length>lim?`<button class="btn more" data-k="gl" data-x="${lim+60}">Show more (${show.length-lim} left)</button>`:""):""}`}
+const gRules=()=>`<details><summary>Rules</summary>
+ <p><b>Stocks:</b> the 5 stocks of each sector that moved with their sector index most often over 5 years. Telecom has 3, so there are 73.</p>
+ <p><b>CPR match at 9:30:</b> the sector index and the stock are both above their monthly, weekly and daily CPR (CE), or both below all three (PE). Only these stocks can trade that day.</p>
+ <p><b>Entry, 5-minute candles, 9:35 to 14:30</b> (CE, PE is the reverse): price above VWAP, EMA 9 above EMA 21 and both above VWAP, both rising and at least 0.05% apart, higher high and higher low, yesterday's close above its 20-day average. Price pulls back to EMA 9, then a strong green candle closes above EMA 9. The entry is when that candle closes. One trade per stock per day.</p>
+ <p><b>Option:</b> 1 lot, strike nearest to the stock price, nearest monthly expiry at least 3 days away. The paper trade skips an option with a bid/ask gap above 5%.</p>
+ <p><b>Exit, measured on the stock:</b> stop just beyond VWAP, target 3 times the stop distance, otherwise 15:15.</p>
+ <p><b>What the backtest cannot show:</b> the 5 stocks per sector were picked with the same 5 years, and only stocks in F&amp;O today are tested, so the past looks a little better than it was. If one 5-minute candle touches both stop and target, it counts as a stop. Today's lot sizes and charges are used for all years.</p></details>`;
+async function vG(){S.gs??="match";S.gg??=0;S.gz??=0;S.gk??="";S.gx??="";
+ const[J]=await Promise.all([Date.now()-GAt<25e3&&GL?GL:gGet(),GB&&Date.now()-GB.at<6e5?0:fetch("stock_algo_bt.json?t="+Date.now()).then(async r=>{if(!r.ok)throw Error("backtest file");GB=await r.json();GB.at=Date.now();GSec={};for(const k in GB.sectors)for(const s of GB.sectors[k])GSec[s]=k})]);GAt=Date.now();
+ S.gm??=GB.trades.filter(t=>t.length>20).length>GB.trades.length*.6?"opt":"stock";
+ const old=J.updated_ist?`Updated ${nice(J.updated_ist.slice(0,10),{day:"numeric",month:"short"})}, ${J.updated_ist.slice(11,16)} IST.`:"";
+ return`${gCss}<div class="best" style="margin-top:18px"><p>${E(J.msg)}</p><p class="mu">${old} ${gOpen()?"The board refreshes about every minute.":"Live updates run from 9:15 to 15:30 on market days."}</p></div>${gBoard(J)}${gStocks(J)}${gPaper(J)}${gBack()}${gRules()}`}

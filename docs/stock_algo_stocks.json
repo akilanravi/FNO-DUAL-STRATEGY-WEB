@@ -1,0 +1,538 @@
+{
+"sector_index": {
+"NIFTY 50": "NIFTY",
+"Bank Nifty": "BANKNIFTY",
+"Private Banks": "NIFTYPVTBANK",
+"PSU Banks": "NIFTYPSUBANK",
+"Financials": "FINNIFTY",
+"Insurance": "FINNIFTY",
+"IT": "NIFTYIT",
+"Auto": "NIFTYAUTO",
+"Pharma": "NIFTYPHARMA",
+"FMCG": "NIFTYFMCG",
+"Metals": "NIFTYMETAL",
+"Energy": "NIFTYENERGY",
+"Infra/Capital goods": "NIFTYINFRA",
+"Realty": "NIFTYREALTY",
+"Cement/Materials": "NIFTYCOMMODITIES",
+"Consumer": "NIFTYCONSUMERDURABLES",
+"Telecom": "NIFTYINFRA"
+},
+"indices": {
+"NIFTY": {
+"id": "13",
+"seg": "IDX_I",
+"inst": "INDEX"
+},
+"BANKNIFTY": {
+"id": "25",
+"seg": "IDX_I",
+"inst": "INDEX"
+},
+"NIFTYPVTBANK": {
+"id": "15",
+"seg": "IDX_I",
+"inst": "INDEX"
+},
+"NIFTYPSUBANK": {
+"id": "33",
+"seg": "IDX_I",
+"inst": "INDEX"
+},
+"FINNIFTY": {
+"id": "27",
+"seg": "IDX_I",
+"inst": "INDEX"
+},
+"NIFTYIT": {
+"id": "29",
+"seg": "IDX_I",
+"inst": "INDEX"
+},
+"NIFTYAUTO": {
+"id": "14",
+"seg": "IDX_I",
+"inst": "INDEX"
+},
+"NIFTYPHARMA": {
+"id": "32",
+"seg": "IDX_I",
+"inst": "INDEX"
+},
+"NIFTYFMCG": {
+"id": "28",
+"seg": "IDX_I",
+"inst": "INDEX"
+},
+"NIFTYMETAL": {
+"id": "31",
+"seg": "IDX_I",
+"inst": "INDEX"
+},
+"NIFTYENERGY": {
+"id": "42",
+"seg": "IDX_I",
+"inst": "INDEX"
+},
+"NIFTYINFRA": {
+"id": "43",
+"seg": "IDX_I",
+"inst": "INDEX"
+},
+"NIFTYREALTY": {
+"id": "34",
+"seg": "IDX_I",
+"inst": "INDEX"
+},
+"NIFTYCOMMODITIES": {
+"id": "39",
+"seg": "IDX_I",
+"inst": "INDEX"
+},
+"NIFTYCONSUMERDURABLES": {
+"id": "466",
+"seg": "IDX_I",
+"inst": "INDEX"
+}
+},
+"stocks": {
+"M&M": {
+"id": "2031",
+"seg": "NSE_EQ",
+"inst": "EQUITY",
+"sec": "Auto"
+},
+"MARUTI": {
+"id": "10999",
+"seg": "NSE_EQ",
+"inst": "EQUITY",
+"sec": "Auto"
+},
+"TMPV": {
+"id": "3456",
+"seg": "NSE_EQ",
+"inst": "EQUITY",
+"sec": "Auto"
+},
+"TVSMOTOR": {
+"id": "8479",
+"seg": "NSE_EQ",
+"inst": "EQUITY",
+"sec": "Auto"
+},
+"EICHERMOT": {
+"id": "910",
+"seg": "NSE_EQ",
+"inst": "EQUITY",
+"sec": "Auto"
+},
+"ULTRACEMCO": {
+"id": "11532",
+"seg": "NSE_EQ",
+"inst": "EQUITY",
+"sec": "Cement/Materials"
+},
+"UPL": {
+"id": "11287",
+"seg": "NSE_EQ",
+"inst": "EQUITY",
+"sec": "Cement/Materials"
+},
+"AMBUJACEM": {
+"id": "1270",
+"seg": "NSE_EQ",
+"inst": "EQUITY",
+"sec": "Cement/Materials"
+},
+"GRASIM": {
+"id": "1232",
+"seg": "NSE_EQ",
+"inst": "EQUITY",
+"sec": "Cement/Materials"
+},
+"SRF": {
+"id": "3273",
+"seg": "NSE_EQ",
+"inst": "EQUITY",
+"sec": "Cement/Materials"
+},
+"TITAN": {
+"id": "3506",
+"seg": "NSE_EQ",
+"inst": "EQUITY",
+"sec": "Consumer"
+},
+"DIXON": {
+"id": "21690",
+"seg": "NSE_EQ",
+"inst": "EQUITY",
+"sec": "Consumer"
+},
+"VOLTAS": {
+"id": "3718",
+"seg": "NSE_EQ",
+"inst": "EQUITY",
+"sec": "Consumer"
+},
+"CROMPTON": {
+"id": "17094",
+"seg": "NSE_EQ",
+"inst": "EQUITY",
+"sec": "Consumer"
+},
+"INDHOTEL": {
+"id": "1512",
+"seg": "NSE_EQ",
+"inst": "EQUITY",
+"sec": "Consumer"
+},
+"RELIANCE": {
+"id": "2885",
+"seg": "NSE_EQ",
+"inst": "EQUITY",
+"sec": "Energy"
+},
+"NTPC": {
+"id": "11630",
+"seg": "NSE_EQ",
+"inst": "EQUITY",
+"sec": "Energy"
+},
+"TATAPOWER": {
+"id": "3426",
+"seg": "NSE_EQ",
+"inst": "EQUITY",
+"sec": "Energy"
+},
+"ONGC": {
+"id": "2475",
+"seg": "NSE_EQ",
+"inst": "EQUITY",
+"sec": "Energy"
+},
+"COALINDIA": {
+"id": "20374",
+"seg": "NSE_EQ",
+"inst": "EQUITY",
+"sec": "Energy"
+},
+"ITC": {
+"id": "1660",
+"seg": "NSE_EQ",
+"inst": "EQUITY",
+"sec": "FMCG"
+},
+"HINDUNILVR": {
+"id": "1394",
+"seg": "NSE_EQ",
+"inst": "EQUITY",
+"sec": "FMCG"
+},
+"NESTLEIND": {
+"id": "17963",
+"seg": "NSE_EQ",
+"inst": "EQUITY",
+"sec": "FMCG"
+},
+"BRITANNIA": {
+"id": "547",
+"seg": "NSE_EQ",
+"inst": "EQUITY",
+"sec": "FMCG"
+},
+"TATACONSUM": {
+"id": "3432",
+"seg": "NSE_EQ",
+"inst": "EQUITY",
+"sec": "FMCG"
+},
+"BAJAJFINSV": {
+"id": "16675",
+"seg": "NSE_EQ",
+"inst": "EQUITY",
+"sec": "Financials"
+},
+"BAJFINANCE": {
+"id": "317",
+"seg": "NSE_EQ",
+"inst": "EQUITY",
+"sec": "Financials"
+},
+"ABCAPITAL": {
+"id": "21614",
+"seg": "NSE_EQ",
+"inst": "EQUITY",
+"sec": "Financials"
+},
+"LTF": {
+"id": "24948",
+"seg": "NSE_EQ",
+"inst": "EQUITY",
+"sec": "Financials"
+},
+"LICHSGFIN": {
+"id": "1997",
+"seg": "NSE_EQ",
+"inst": "EQUITY",
+"sec": "Financials"
+},
+"INFY": {
+"id": "1594",
+"seg": "NSE_EQ",
+"inst": "EQUITY",
+"sec": "IT"
+},
+"TCS": {
+"id": "11536",
+"seg": "NSE_EQ",
+"inst": "EQUITY",
+"sec": "IT"
+},
+"WIPRO": {
+"id": "3787",
+"seg": "NSE_EQ",
+"inst": "EQUITY",
+"sec": "IT"
+},
+"HCLTECH": {
+"id": "7229",
+"seg": "NSE_EQ",
+"inst": "EQUITY",
+"sec": "IT"
+},
+"TECHM": {
+"id": "13538",
+"seg": "NSE_EQ",
+"inst": "EQUITY",
+"sec": "IT"
+},
+"LT": {
+"id": "11483",
+"seg": "NSE_EQ",
+"inst": "EQUITY",
+"sec": "Infra/Capital goods"
+},
+"ADANIPORTS": {
+"id": "15083",
+"seg": "NSE_EQ",
+"inst": "EQUITY",
+"sec": "Infra/Capital goods"
+},
+"ADANIENT": {
+"id": "25",
+"seg": "NSE_EQ",
+"inst": "EQUITY",
+"sec": "Infra/Capital goods"
+},
+"BEL": {
+"id": "383",
+"seg": "NSE_EQ",
+"inst": "EQUITY",
+"sec": "Infra/Capital goods"
+},
+"GMRAIRPORT": {
+"id": "13528",
+"seg": "NSE_EQ",
+"inst": "EQUITY",
+"sec": "Infra/Capital goods"
+},
+"SBILIFE": {
+"id": "21808",
+"seg": "NSE_EQ",
+"inst": "EQUITY",
+"sec": "Insurance"
+},
+"HDFCLIFE": {
+"id": "467",
+"seg": "NSE_EQ",
+"inst": "EQUITY",
+"sec": "Insurance"
+},
+"LICI": {
+"id": "9480",
+"seg": "NSE_EQ",
+"inst": "EQUITY",
+"sec": "Insurance"
+},
+"MFSL": {
+"id": "2142",
+"seg": "NSE_EQ",
+"inst": "EQUITY",
+"sec": "Insurance"
+},
+"ICICILIFE": {
+"id": "18652",
+"seg": "NSE_EQ",
+"inst": "EQUITY",
+"sec": "Insurance"
+},
+"TATASTEEL": {
+"id": "3499",
+"seg": "NSE_EQ",
+"inst": "EQUITY",
+"sec": "Metals"
+},
+"HINDALCO": {
+"id": "1363",
+"seg": "NSE_EQ",
+"inst": "EQUITY",
+"sec": "Metals"
+},
+"JSWSTEEL": {
+"id": "11723",
+"seg": "NSE_EQ",
+"inst": "EQUITY",
+"sec": "Metals"
+},
+"SAIL": {
+"id": "2963",
+"seg": "NSE_EQ",
+"inst": "EQUITY",
+"sec": "Metals"
+},
+"NATIONALUM": {
+"id": "6364",
+"seg": "NSE_EQ",
+"inst": "EQUITY",
+"sec": "Metals"
+},
+"PNB": {
+"id": "10666",
+"seg": "NSE_EQ",
+"inst": "EQUITY",
+"sec": "PSU Banks"
+},
+"CANBK": {
+"id": "10794",
+"seg": "NSE_EQ",
+"inst": "EQUITY",
+"sec": "PSU Banks"
+},
+"BANKBARODA": {
+"id": "4668",
+"seg": "NSE_EQ",
+"inst": "EQUITY",
+"sec": "PSU Banks"
+},
+"SBIN": {
+"id": "3045",
+"seg": "NSE_EQ",
+"inst": "EQUITY",
+"sec": "PSU Banks"
+},
+"UNIONBANK": {
+"id": "10753",
+"seg": "NSE_EQ",
+"inst": "EQUITY",
+"sec": "PSU Banks"
+},
+"SUNPHARMA": {
+"id": "3351",
+"seg": "NSE_EQ",
+"inst": "EQUITY",
+"sec": "Pharma"
+},
+"LUPIN": {
+"id": "10440",
+"seg": "NSE_EQ",
+"inst": "EQUITY",
+"sec": "Pharma"
+},
+"ZYDUSLIFE": {
+"id": "7929",
+"seg": "NSE_EQ",
+"inst": "EQUITY",
+"sec": "Pharma"
+},
+"AUROPHARMA": {
+"id": "275",
+"seg": "NSE_EQ",
+"inst": "EQUITY",
+"sec": "Pharma"
+},
+"CIPLA": {
+"id": "694",
+"seg": "NSE_EQ",
+"inst": "EQUITY",
+"sec": "Pharma"
+},
+"ICICIBANK": {
+"id": "4963",
+"seg": "NSE_EQ",
+"inst": "EQUITY",
+"sec": "Private Banks"
+},
+"HDFCBANK": {
+"id": "1333",
+"seg": "NSE_EQ",
+"inst": "EQUITY",
+"sec": "Private Banks"
+},
+"AXISBANK": {
+"id": "5900",
+"seg": "NSE_EQ",
+"inst": "EQUITY",
+"sec": "Private Banks"
+},
+"KOTAKBANK": {
+"id": "1922",
+"seg": "NSE_EQ",
+"inst": "EQUITY",
+"sec": "Private Banks"
+},
+"INDUSINDBK": {
+"id": "5258",
+"seg": "NSE_EQ",
+"inst": "EQUITY",
+"sec": "Private Banks"
+},
+"DLF": {
+"id": "14732",
+"seg": "NSE_EQ",
+"inst": "EQUITY",
+"sec": "Realty"
+},
+"GODREJPROP": {
+"id": "17875",
+"seg": "NSE_EQ",
+"inst": "EQUITY",
+"sec": "Realty"
+},
+"OBEROIRLTY": {
+"id": "20242",
+"seg": "NSE_EQ",
+"inst": "EQUITY",
+"sec": "Realty"
+},
+"LODHA": {
+"id": "3220",
+"seg": "NSE_EQ",
+"inst": "EQUITY",
+"sec": "Realty"
+},
+"PRESTIGE": {
+"id": "20302",
+"seg": "NSE_EQ",
+"inst": "EQUITY",
+"sec": "Realty"
+},
+"BHARTIARTL": {
+"id": "10604",
+"seg": "NSE_EQ",
+"inst": "EQUITY",
+"sec": "Telecom"
+},
+"INDUSTOWER": {
+"id": "29135",
+"seg": "NSE_EQ",
+"inst": "EQUITY",
+"sec": "Telecom"
+},
+"IDEA": {
+"id": "14366",
+"seg": "NSE_EQ",
+"inst": "EQUITY",
+"sec": "Telecom"
+}
+}
+}
