@@ -22,7 +22,7 @@ api = L.Dhan(time.monotonic() + 3000, 3); uni, listed = L.universe(requests.get(
 json.dump({k: v for k, v in uni.items() if k in U or v["inst"] == "INDEX"}, open(H / "ids.json", "w"))
 today = date.today()
 try:
-  for n in sorted(set(SEC["index"].values())) + ["NIFTY", "BANKNIFTY"] + miss:
+  for n in sorted(set(SEC["index"].values())) + ["NIFTY"] + miss:
       u = uni.get(n)
       if (out / f"{n}.bin").exists(): continue
       if not u: print("no id", n); continue
