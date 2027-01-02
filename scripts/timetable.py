@@ -21,6 +21,8 @@ SLOTS = [
     (WK, "16:20", "cpr_strategy.yml", {"mode": "picks"}, 240),                       # stock selection for the next session
     (WK, "16:30", "option_history.yml", {"minutes": "320"}, 240),
     (ALL, "22:15", "option_history.yml", {"minutes": "320"}, 120),
+    (ALL, "22:25", "stock_algo.yml", {"mode": "prices"}, 120),                       # real past option prices for the Stock algo backtest; ends at once when all are loaded
+    (SAT + SUN, "10:05", "stock_algo.yml", {"mode": "prices"}, 120),
     (ALL, "03:50", "option_history.yml", {"minutes": "270"}, 120),                   # ends by 08:25 by itself on weekdays
     (SAT, "08:00", "backtest_multi_year.yml", {}, 240),                              # needs Friday's Dhan token, so it must not be late
     (SAT, "10:30", "cpr_strategy.yml", {"mode": "backtest"}, 240),
