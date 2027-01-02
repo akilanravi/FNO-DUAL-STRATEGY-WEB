@@ -180,12 +180,13 @@ def best(q):
 
 # ---------- the day ----------
 def levels_today(hist):
-    """CPR in force today and yesterday's close"""
+    """CPR in force today (on a weekend: on Monday), yesterday's close and the change of that day in %"""
     x = R.daily(R.grid(hist))
     d = pd.Timestamp(A.now().date())
+    d += pd.Timedelta(days=max(0, 7 - d.weekday()) if d.weekday() > 4 else 0)
     x.loc[d] = np.nan
     r = R.cpr(x).loc[d]
-    return {k: round(float(v), 2) for k, v in r.items()}, float(x.c.iloc[-2])
+    return {k: round(float(v), 2) for k, v in r.items()}, float(x.c.iloc[-2]), round(float(x.c.iloc[-2] / x.c.iloc[-3] - 1) * 100, 2)
 
 
 def side(p, c):
@@ -218,7 +219,7 @@ def prepare(s, J):
                 A.log("no candles for", n)
                 continue
             W[n]["hist"] = h
-            W[n]["cpr"], W[n]["pc"] = levels_today(h)
+            W[n]["cpr"], W[n]["pc"], W[n]["last_chg"] = levels_today(h)
     W = {n: x for n, x in W.items() if "cpr" in x}
     old = {**{o["i"]: o for o in s["sectors"]}, **s["stocks"]}
     keep = lambda n: {k: v for k, v in old.get(n, {}).items() if k in ("at930", "p", "chg")}
@@ -402,6 +403,10 @@ def check():
     q = quotes([W[n] for n in W])
     A.log("quotes:", len(q), "sample", str(q.get(("IDX_I", str(W["NIFTYIT"]["id"]))))[:400], str(q.get(("NSE_EQ", str(W["INFY"]["id"]))))[:300])
     board(s, W, q)
+    if A.now().weekday() > 4:                # closed: show the last session's change
+        for n, o in [(o["i"], o) for o in s["sectors"]] + list(s["stocks"].items()):
+            o["p"], o["chg"] = W[n]["pc"], W[n]["last_chg"]
+            o["now"] = side(o["p"], o["cpr"])
     for o in s["sectors"]:
         A.log(f"{o['n']:<20} {o['i']:<22} {o.get('p')} {o.get('chg')}% side {o['now']} {o['cpr']}")
     n = "RELIANCE"
