@@ -18,7 +18,7 @@ jobs:
       - env:
           DHAN_CLIENT_ID: ${{ secrets.DHAN_CLIENT_ID }}
           DHAN_ACCESS_TOKEN: ${{ secrets.DHAN_ACCESS_TOKEN }}
-        run: python -u stock_algo_work/$(cat stock_algo_work/job)
+        run: DHAN_PAUSE=12 python -u stock_algo_work/$(cat stock_algo_work/job)
       - if: always()
         run: |
           git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
