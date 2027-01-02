@@ -1,0 +1,10 @@
+{
+ "days_back": 365,
+ "index_steps": 5,
+ "stock_steps": 1,
+ "index_options": ["NIFTY", "BANKNIFTY", "SENSEX", "FINNIFTY", "MIDCPNIFTY"],
+ "stock_options": "ALL",
+ "requests_per_second": 4,
+ "checkpoint_minutes": 60,
+ "size_limit_mb": 950
+}

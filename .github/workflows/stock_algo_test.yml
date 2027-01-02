@@ -1,0 +1,26 @@
+name: Stock option algo research
+on:
+  push:
+    branches: [stock-algo-test]
+permissions:
+  contents: write
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.11"}
+      - run: pip install -q numpy pandas pyarrow requests
+      - uses: actions/cache/restore@v4
+        with: {path: cache_5y, key: candles-5y-none, restore-keys: candles-5y-}
+      - env:
+          DHAN_CLIENT_ID: ${{ secrets.DHAN_CLIENT_ID }}
+          DHAN_ACCESS_TOKEN: ${{ secrets.DHAN_ACCESS_TOKEN }}
+        run: python -u stock_algo_work/$(cat stock_algo_work/job)
+      - if: always()
+        run: |
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add stock_algo_work; git diff --staged --quiet && exit 0
+          git commit -qm "stock algo research data [skip ci]"; git pull -q --rebase origin stock-algo-test; git push -q origin HEAD:stock-algo-test
