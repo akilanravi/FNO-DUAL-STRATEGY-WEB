@@ -8,7 +8,7 @@
 4 Exit        On NIFTY: first stop 0.25%. After 0.3% in favour the stop trails 3 x ATR(14) of 5-minute candles behind the best price.
               It only moves in favour. Otherwise out at 15:15. One trade at a time. Strike 50 points in the money, nearest weekly expiry.
 
-Paper trades 5 lots (325) at the real Dhan bid and ask: bought at the ask, sold at the bid.
+Paper trades 1 lot (65), 5 lots until 1 January 2027, at the real Dhan bid and ask: bought at the ask, sold at the bid.
 Started by scripts/timetable.py at 09:40 IST (workflow nifty_algo.yml). The state is docs/nifty_algo_live.json, which is also what the page shows,
 so a new job continues the day, including an open trade. Backtest trades: docs/nifty_algo_bt.json (real Dhan premiums).
   python nifty_algo.py            today's paper trading, no git
@@ -21,7 +21,7 @@ from pathlib import Path
 import pandas as pd
 import requests
 
-LOTS = 5
+LOTS = 1
 EMA_ADX = 25                                # an EMA cross counts only with this 5-minute ADX(14) or more
 ITM = 50                                    # points in the money: CE strike = ATM - 50, PE strike = ATM + 50
 SL, TRIGGER, ATR_X = 0.25, 0.30, 3.0         # percent of NIFTY from the entry price; trail distance in ATRs

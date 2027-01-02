@@ -1,4 +1,4 @@
-name: NIFTY algo (paper trade, 5 lots)
+name: NIFTY algo (paper trade, 1 lot)
 # Page tab "NIFTY algo". live = today's paper trading until 15:15 IST, check = connection test.
 # Places no orders. start times: scripts/timetable.py
 on:

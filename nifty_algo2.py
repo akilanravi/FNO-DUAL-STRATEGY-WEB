@@ -3,7 +3,7 @@
 1 Signal  On a closed 5-minute candle: high minus low is more than 3 x ATR(14). Green candle closing above EMA 200 = CE, red candle closing below it = PE.
 2 Entry   At once after that candle closes, 09:20 to 15:10. One trade at a time, at most 2 a day.
 3 Exit    On NIFTY: stop = the signal candle's open. Target = the same distance the other way (1:1). Otherwise out at 15:15.
-Strike 50 points in the money, nearest weekly expiry, 5 lots, bought at the real Dhan ask and sold at the bid, the same as Strategy 1 (nifty_algo.py),
+Strike 50 points in the money, nearest weekly expiry, 1 lot, bought at the real Dhan ask and sold at the bid, the same as Strategy 1 (nifty_algo.py),
 whose connection, prices, charges and saving are used here. There is no VIX or CPR day check.
 
 Started by scripts/timetable.py at 09:10 IST (workflow nifty_algo2.yml). State, which the page also shows: docs/nifty_algo2_live.json.
